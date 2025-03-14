@@ -1,0 +1,28 @@
+{
+  "lead_time": 7.477,
+  "result": [
+    {
+      "original_width": 300,
+      "original_height": 168,
+      "image_rotation": 0,
+      "value": {
+        "x": 31.02290076335878,
+        "y": 38.6041439476554,
+        "width": 41.09923664122138,
+        "height": 48.20065430752453,
+        "rotation": 0,
+        "rectanglelabels": ["Cat"]
+      },
+      "id": "ILcgjQROpG",
+      "from_name": "label",
+      "to_name": "image",
+      "type": "rectanglelabels",
+      "origin": "manual"
+    }
+  ],
+  "draft_id": 0,
+  "parent_prediction": null,
+  "parent_annotation": null,
+  "started_at": "2025-03-04T16:12:40.235Z",
+  "project": "1"
+}

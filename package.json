@@ -1,0 +1,32 @@
+{
+  "name": "defcaptcha",
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend",
+    "backend/mitm_server"
+  ],
+  "devDependencies": {
+    "eslint": "^8.57.1",
+    "typescript": "^5.0.0"
+  },
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "sudo ./scripts/lunch.sh",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.25.0",
+    "@typescript-eslint/parser": "^8.25.0",
+    "eslint-config-prettier": "^10.0.1",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^5.2.3",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.1.0"
+  }
+}
