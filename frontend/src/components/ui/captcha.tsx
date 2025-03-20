@@ -47,10 +47,28 @@ const Captcha = ({
         return;
       }
 
-      const annotationHistory = [];
+      const task = {
+        annotations: [],
+        predictions: [],
+        id: 1,
+        data: {
+          image:
+            'https://htx-pub.s3.us-east-1.amazonaws.com/examples/images/nick-owuor-astro-nic-visuals-wDifg5xc9Z4-unsplash.jpg',
+        },
+      };
 
       const lsfConfig = {
-        description: 'Description',
+        config: `
+        <View>
+  <Style>
+    .htx-ranker-column { background: cornflowerblue; }
+    .htx-ranker-item { background: lightgoldenrodyellow; }
+  </Style>
+  <List name="search" value="$items" title="Search Results" />
+  <Ranker name="rank" toName="search" />
+</View>
+        `,
+        description: 'Descrsfsfsdfsdfsdfs',
         interfaces: [
           'panel',
           'update',
@@ -58,7 +76,7 @@ const Captcha = ({
           // 'skip',
           'controls',
           //"review",
-          // 'infobar',
+          'infobar',
           'topbar',
           'instruction',
           'side-column',
@@ -69,32 +87,52 @@ const Captcha = ({
           // 'annotations:add-new',
           // 'annotations:delete',
           // 'annotations:view-all',
-          'predictions:tabs',
-          'predictions:menu',
+          // 'predictions:tabs',
+          // 'predictions:menu',
           'auto-annotation',
           'edit-history',
           //"topbar:prevnext",
         ],
-        user: {
-          id: 1,
-          first_name: 'Nick',
-          last_name: 'Skriabin',
-          username: 'nick',
-          email: 'nick@heartex.ai',
-          avatar: null,
-          initials: 'ni',
-        },
-        users: [],
         task: {
-          annotations: [],
+          annotations: [
+            {
+              id: 1,
+              lead_time: 0,
+              result: [],
+            },
+          ],
           predictions: [],
           id: 1,
-          data: {
-            image:
-              'https://images.pexels.com/photos/104827/cat-pet-animal-domestic-104827.jpeg?cs=srgb&dl=pexels-pixabay-104827.jpg&fm=jpg',
-          },
+          data: JSON.stringify({
+            items: [
+              {
+                title: 'item 0 title',
+                body: "'item 0 description'",
+                id: '123',
+              },
+              {
+                title: "'item 1 title'",
+                body: "'item 1 description'",
+                id: '1234',
+              },
+              {
+                title: "'item 2 title'",
+                body: "'item 2 description'",
+                id: '12345',
+              },
+              {
+                title: "'item 3 title'",
+                body: "'item 3 description'",
+                id: '123456',
+              },
+              {
+                title: "'item 4 title'",
+                body: "'item 4 description'",
+                id: '1234567',
+              },
+            ],
+          }),
         },
-        history: annotationHistory,
       };
 
       if (window.LabelStudio) {

@@ -48193,37 +48193,33 @@ const getEnvironment = async () => {
 
 // Configure default store
 const configureStore = async (params, events) => {
-  var _params$options, _params, _params2, _params$task, _params$task2, _params$hydrated, _params3, _params$users, _params$history;
+  var _params$options, _params$task, _params$hydrated, _params, _params$users, _params$history;
+  console.log('Configuring store with params:', params);
   if ((_params$options = params.options) !== null && _params$options !== void 0 && _params$options.secureMode) window.LS_SECURE_MODE = true;
   const env = await getEnvironment();
   params = {
     ...params
   };
-  if (!((_params = params) !== null && _params !== void 0 && _params.config) && env.getExample) {
-    const {
-      task,
-      config
-    } = await env.getExample();
-    params.config = config;
-    params.task = task;
-  } else if ((_params2 = params) !== null && _params2 !== void 0 && _params2.task) {
-    params.task = env.getData(params.task);
-  }
-  if ((_params$task = params.task) !== null && _params$task !== void 0 && _params$task.id) {
-    params.taskHistory = [{
-      taskId: params.task.id,
-      annotationId: null
-    }];
-  }
+  console.log('hey2: ', params);
+  // params.task = env.getData(params.task);
+
+  // if (!params?.config && env.getExample) {
+  //   const { task, config } = await env.getExample();
+
+  //   params.config = config;
+  //   params.task = task;
+  // } else if (params?.task) {
+  // }
+
   const store = _stores_AppStore__WEBPACK_IMPORTED_MODULE_0__["default"].create(params, {
     ...env.configureApplication(params),
     events
   });
   store.initializeStore({
-    ...((_params$task2 = params.task) !== null && _params$task2 !== void 0 ? _params$task2 : {}),
+    ...((_params$task = params.task) !== null && _params$task !== void 0 ? _params$task : {}),
     // allow external integrations to control when the app is fully hydrated
     // default behaviour is to consider this point as hydrated
-    hydrated: (_params$hydrated = (_params3 = params) === null || _params3 === void 0 ? void 0 : _params3.hydrated) !== null && _params$hydrated !== void 0 ? _params$hydrated : true,
+    hydrated: (_params$hydrated = (_params = params) === null || _params === void 0 ? void 0 : _params.hydrated) !== null && _params$hydrated !== void 0 ? _params$hydrated : true,
     users: (_params$users = params.users) !== null && _params$users !== void 0 ? _params$users : [],
     annotationHistory: (_params$history = params.history) !== null && _params$history !== void 0 ? _params$history : []
   });
@@ -347280,7 +347276,7 @@ module.exports = JSON.parse('[{"data":{"video":"https://app.heartex.ai/static/sa
 /***/ (function(module) {
 
 "use strict";
-module.exports = JSON.parse('{"annotations":[{"id":"1001","lead_time":15.053,"result":[{"value":{"text":["Hello","World"]},"id":"0yMHFegGSK","from_name":"txt","to_name":"text","type":"textarea","origin":"manual"},{"value":{"choices":["Choice 1"]},"id":"dZyZ7Dx3uS","from_name":"choices","to_name":"text","type":"choices","origin":"manual"},{"value":{"taxonomy":[["Choice 2","Choice 2.1"]]},"id":"4IHbGrfa-P","from_name":"taxonomy","to_name":"text","type":"taxonomy","origin":"manual"}]}],"data":{"image":"https://htx-misc.s3.amazonaws.com/opensource/label-studio/examples/images/nick-owuor-astro-nic-visuals-wDifg5xc9Z4-unsplash.jpg"},"id":1,"predictions":[{"created_ago":"3 hours","model_version":"model 1","result":[{"from_name":"tag","id":"t5sp3TyXPo","source":"$image","to_name":"img","type":"rectanglelabels","value":{"height":11.612284069097889,"rectanglelabels":["Moonwalker"],"rotation":0,"width":39.6,"x":13.2,"y":34.702495201535505}}]},{"created_ago":"4 hours","model_version":"model 2","result":[{"from_name":"tag","id":"t5sp3TyXPo","source":"$image","to_name":"img","type":"rectanglelabels","value":{"height":33.61228406909789,"rectanglelabels":["Moonwalker"],"rotation":0,"width":39.6,"x":13.2,"y":54.702495201535505}}]}]}');
+module.exports = JSON.parse('{"annotations":[{"id":"1001","lead_time":15.053,"result":[{"value":{"number":2},"id":"W7wMwaYoa9","from_name":"num","to_name":"text","type":"number","origin":"manual"},{"value":{"datetime":"1991-05-22T09:17"},"id":"xMvgTyP6e4","from_name":"dt","to_name":"text","type":"datetime","origin":"manual"},{"value":{"text":["Hello","World"]},"id":"0yMHFegGSK","from_name":"txt","to_name":"text","type":"textarea","origin":"manual"},{"value":{"choices":["Choice 1"]},"id":"dZyZ7Dx3uS","from_name":"choices","to_name":"text","type":"choices","origin":"manual"},{"value":{"taxonomy":[["Choice 2","Choice 2.1"]]},"id":"4IHbGrfa-P","from_name":"taxonomy","to_name":"text","type":"taxonomy","origin":"manual"}]}],"data":{"image":"https://htx-misc.s3.amazonaws.com/opensource/label-studio/examples/images/nick-owuor-astro-nic-visuals-wDifg5xc9Z4-unsplash.jpg"},"id":1,"predictions":[{"created_ago":"3 hours","model_version":"model 1","result":[{"from_name":"tag","id":"t5sp3TyXPo","source":"$image","to_name":"img","type":"rectanglelabels","value":{"height":11.612284069097889,"rectanglelabels":["Moonwalker"],"rotation":0,"width":39.6,"x":13.2,"y":34.702495201535505}}]},{"created_ago":"4 hours","model_version":"model 2","result":[{"from_name":"tag","id":"t5sp3TyXPo","source":"$image","to_name":"img","type":"rectanglelabels","value":{"height":33.61228406909789,"rectanglelabels":["Moonwalker"],"rotation":0,"width":39.6,"x":13.2,"y":54.702495201535505}}]}]}');
 
 /***/ }),
 
