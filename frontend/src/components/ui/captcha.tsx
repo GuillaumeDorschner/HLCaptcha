@@ -60,12 +60,11 @@ const Captcha = ({
       const lsfConfig = {
         config: `
         <View>
-  <Style>
-    .htx-ranker-column { background: cornflowerblue; }
-    .htx-ranker-item { background: lightgoldenrodyellow; }
-  </Style>
-  <List name="search" value="$items" title="Search Results" />
-  <Ranker name="rank" toName="search" />
+<Image name="img" value="$image"></Image>
+<RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
+  <Label value="cat"></Label>
+  <Label value="dogs" background="blue"></Label>
+</RectangleLabels>
 </View>
         `,
         description: 'Descrsfsfsdfsdfsdfs',
@@ -104,33 +103,7 @@ const Captcha = ({
           predictions: [],
           id: 1,
           data: JSON.stringify({
-            items: [
-              {
-                title: 'item 0 title',
-                body: "'item 0 description'",
-                id: '123',
-              },
-              {
-                title: "'item 1 title'",
-                body: "'item 1 description'",
-                id: '1234',
-              },
-              {
-                title: "'item 2 title'",
-                body: "'item 2 description'",
-                id: '12345',
-              },
-              {
-                title: "'item 3 title'",
-                body: "'item 3 description'",
-                id: '123456',
-              },
-              {
-                title: "'item 4 title'",
-                body: "'item 4 description'",
-                id: '1234567',
-              },
-            ],
+            image: 'https://picsum.photos/600/400',
           }),
         },
       };
