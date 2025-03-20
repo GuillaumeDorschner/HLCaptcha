@@ -24,7 +24,7 @@ const Captcha = ({
   onClose = () => {},
   onResult = () => {},
 }: CaptchaProps) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(true);
   const [project, setProject] = useState<number | null>(null);
   const [task, setTask] = useState<number | null>(null);
@@ -36,63 +36,90 @@ const Captcha = ({
   const WS_PORT = process.env.WS_PORT || 4000; // FIX: don't use env in the front (next public?)
 
   useEffect(() => {
-    const userId = Cookies.get('user_id');
+    const script = document.createElement('script');
+    script.src = '/main.js';
+    script.defer = true;
+    document.body.appendChild(script);
 
-    if (!userId) {
-      console.error('User ID not found');
-      setError('User ID not found');
-      return; // TODO: return error type user not auth
-    }
+    script.onload = () => {
+      if (window.DISABLE_DEFAULT_LSF_INIT) {
+        console.log('Default initialization prevented');
+        return;
+      }
 
-    const wsClient = new WebSocket(`ws://${DOMAIN}:${WS_PORT}/`);
-    setWs(wsClient);
+      const annotationHistory = [];
 
-    wsClient.onopen = () => {
-      console.log('WebSocket connected');
-
-      wsClient.send(
-        JSON.stringify({
-          event: 'init_captcha',
+      const lsfConfig = {
+        description: 'Description',
+        interfaces: [
+          'panel',
+          'update',
+          'submit',
+          // 'skip',
+          'controls',
+          //"review",
+          // 'infobar',
+          'topbar',
+          'instruction',
+          'side-column',
+          'ground-truth',
+          // 'annotations:tabs',
+          // 'annotations:menu',
+          // 'annotations:current',
+          // 'annotations:add-new',
+          // 'annotations:delete',
+          // 'annotations:view-all',
+          'predictions:tabs',
+          'predictions:menu',
+          'auto-annotation',
+          'edit-history',
+          //"topbar:prevnext",
+        ],
+        user: {
+          id: 1,
+          first_name: 'Nick',
+          last_name: 'Skriabin',
+          username: 'nick',
+          email: 'nick@heartex.ai',
+          avatar: null,
+          initials: 'ni',
+        },
+        users: [],
+        task: {
+          annotations: [],
+          predictions: [],
+          id: 1,
           data: {
-            userId: userId,
-            mode: 'labeling',
+            image:
+              'https://images.pexels.com/photos/104827/cat-pet-animal-domestic-104827.jpeg?cs=srgb&dl=pexels-pixabay-104827.jpg&fm=jpg',
           },
-        }),
-      );
-    };
+        },
+        history: annotationHistory,
+      };
 
-    wsClient.onmessage = (event) => {
-      const message = JSON.parse(event.data);
+      if (window.LabelStudio) {
+        const ls = new window.LabelStudio('label-studio', lsfConfig);
 
-      switch (message.event) {
-        case 'task_assigned':
-          console.log('Task assigned:', message.data);
-          setProject(Number(message.data.project));
-          setTask(Number(message.data.taskId));
-          setLoading(false);
-          setIsOpen(true);
-          break;
-
-        case 'captcha_complete':
-          if (message.data.status === 'done') {
-            Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
-            setIsOpen(false);
-            onResult('success');
-          } else {
-            setError(message.data.message || 'CAPTCHA failed');
-            onResult('error');
-          }
-          break;
+        ls.on('storageInitialized', (store) => {
+          ls.on('selectAnnotation', (next) => {
+            if (next.type === 'annotation') {
+              store.setHistory(annotationHistory);
+            }
+          });
+          ls.on('updateAnnotation', (_, annotation) => {
+            console.log(annotation.serializeAnnotation());
+          });
+          ls.on('regionFinishedDrawing', (region, list) => {
+            console.log('Finish drawing', { region, list });
+          });
+        });
+      } else {
+        console.error('LabelStudio is not available. Check the script loading.');
       }
     };
 
-    wsClient.onerror = (err) => {
-      console.error('WebSocket error:', err); //TODO: make reconnection
-      setError('WebSocket connection failed');
-    };
-
     return () => {
-      wsClient.close();
+      document.body.removeChild(script);
     };
   }, []);
 
@@ -113,21 +140,23 @@ const Captcha = ({
             <DialogTitle>{title}</DialogTitle>
             <p>{description}</p>
           </DialogHeader>
-          <div className="relative w-[1500px] h-[850px] overflow-hidden rounded-md border">
-            {loading ? (
-              <div className="flex items-center justify-center h-full">
-                <p className="text-center">Loading...</p>
-              </div>
-            ) : (
-              <iframe
-                src={`http://${DOMAIN}:${PORT}/projects/${project}/data?tab=1&task=${task}`} // FIX: use deprecated front or put firewall into the backend
-                className="w-full h-full rounded-md border"
-                style={{ width: '1500px', height: '900px', top: '-50px', position: 'absolute' }}
-              />
-            )}
+          <div id="ls-container w-[1500]">
+            <div id="label-studio"></div>
           </div>
         </DialogContent>
       </Dialog>
+      <link rel="stylesheet" href="/main.css" />
+      <style>
+        {`
+          body {
+            height: 100vh;
+          }
+          #label-studio {
+            height: calc(100vh - 200px);
+            width: calc(100vw - 400px);
+          }
+        `}
+      </style>
     </>
   );
 };
