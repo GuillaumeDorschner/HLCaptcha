@@ -3,6 +3,11 @@
 SESSION_NAME="captcha"
 LABEL_STUDIO_DATA_DIR="./backend/label_studio/data"
 
+# load environment variables the launch script needs bash
+set -a
+source .env
+set +a
+
 if [ ! -d "$LABEL_STUDIO_DATA_DIR" ]; then
     echo "Creating Label Studio data dir"
     sudo mkdir -p "$LABEL_STUDIO_DATA_DIR"
