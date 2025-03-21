@@ -30,6 +30,7 @@ const Captcha = ({
   const [task, setTask] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ws, setWs] = useState<WebSocket | null>(null);
+  const [annotationData, setAnnotationData] = useState<any>(null);
 
   const DOMAIN = process.env.DOMAIN || 'localhost'; // FIX: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000; // FIX: don't use env in the front (next public?)
@@ -42,16 +43,6 @@ const Captcha = ({
     document.body.appendChild(script);
 
     script.onload = () => {
-      const task = {
-        annotations: [],
-        predictions: [],
-        id: 1,
-        data: {
-          image:
-            'https://htx-pub.s3.us-east-1.amazonaws.com/examples/images/nick-owuor-astro-nic-visuals-wDifg5xc9Z4-unsplash.jpg',
-        },
-      };
-
       const lsfConfig = {
         config: `
           <View>
@@ -97,7 +88,8 @@ const Captcha = ({
 
         ls.on('storageInitialized', (store) => {
           ls.on('updateAnnotation', (_, annotation) => {
-            console.log('annotation', annotation.serializeAnnotation());
+            const serialized = annotation.serializeAnnotation();
+            setAnnotationData(serialized);
           });
         });
       } else {
@@ -109,6 +101,12 @@ const Captcha = ({
       document.body.removeChild(script);
     };
   }, []);
+
+  useEffect(() => {
+    if (annotationData) {
+      console.log(annotationData);
+    }
+  }, [annotationData]);
 
   return (
     <>
