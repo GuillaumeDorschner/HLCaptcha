@@ -36,12 +36,13 @@ export class APIServer {
   }
 
   private setupProxy() {
+    // TODO: the mitm will be deprecated in the future since captcha integration is done in the frontend
     this.app.use(
       '/',
       createProxyMiddleware({
         target: `${DOMAIN}:${LABEL_PORT}`,
         changeOrigin: true,
-        // pathFilter: ['/projects/*/*'], // TODO: do the firewall add all the necessary paths see https://github.com/chimurai/http-proxy-middleware/blob/master/recipes/pathFilter.md
+        // pathFilter: ['/projects/*/*'],
         on: {
           proxyReq: (proxyReq, req, res) => {
             if (req.method === 'POST' && (req as express.Request).body) {
