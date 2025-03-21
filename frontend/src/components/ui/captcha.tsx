@@ -70,8 +70,6 @@ const Captcha = ({
         task: {
           annotations: [
             {
-              id: 1,
-              lead_time: 0,
               result: [],
             },
           ],
