@@ -1,13 +1,22 @@
 from fastapi import FastAPI
+from fastapi import APIRouter
 from pydantic import BaseModel
 
 from ground_truth import ObjectDetection, Forecasting
 import json
 from utils.Logger import Logger
 
+
+# ------------------ INIT ------------------
 logger = Logger()
-app = FastAPI()
-    
+app = FastAPI(
+    title="Captcha Consensus Engine API",
+    version="1.0.0",
+    description="API to calculate ground truth and verify user annotations."
+)
+api_router = APIRouter()
+
+# ------------------ MODELS ------------------
 class ObjectDetectionRequest(BaseModel):
     goodData: list
     badData: list
@@ -17,11 +26,9 @@ class TimeSeriesRequest(BaseModel):
 ObjectD = ObjectDetection(logger)
 Forecast = Forecasting(logger)
 
-
-@app.post("/objectDetection")
-async def object_detection(request: ObjectDetectionRequest):
-    data = request # TODO: in request there is data and type gt or verify
-    
+# ----------------- computer vision -----------------
+@api_router.post("/objectDetection/gt")
+async def object_detection(data: ObjectDetectionRequest):
     if True :
         gt_generated = ObjectD.compute_gt(data)
         return {"status": "success", "result": gt_generated}
@@ -31,16 +38,32 @@ async def object_detection(request: ObjectDetectionRequest):
     else:
         return {"status": "error", "message": "Invalid request"}
 
-@app.post("/timeSeries")
+@api_router.post("/objectDetection/verify")
+async def object_detection(data: ObjectDetectionRequest):
+    pass
+
+
+# ----------------- time series -----------------
+@api_router.post("/timeSeries/gt")
 async def time_series_analysis(request: TimeSeriesRequest):
     pass
 
+@api_router.post("/timeSeries/verify")
+async def time_series_analysis(request: TimeSeriesRequest):
+    pass
+
+app.include_router(api_router, prefix="/api/v1")
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=5000)
+    uvicorn.run("main:app", host="0.0.0.0", port=5000, reload=True)
 
 
 
+
+##############################
+# OLD TEST
+##############################
 
 def test():
     """
