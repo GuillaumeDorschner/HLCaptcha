@@ -42,11 +42,6 @@ const Captcha = ({
     document.body.appendChild(script);
 
     script.onload = () => {
-      if (window.DISABLE_DEFAULT_LSF_INIT) {
-        console.log('Default initialization prevented');
-        return;
-      }
-
       const task = {
         annotations: [],
         predictions: [],
@@ -59,38 +54,27 @@ const Captcha = ({
 
       const lsfConfig = {
         config: `
-        <View>
-<Image name="img" value="$image"></Image>
-<RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
-  <Label value="cat"></Label>
-  <Label value="dogs" background="blue"></Label>
-</RectangleLabels>
-</View>
+          <View>
+            <Image name="img" value="$image"></Image>
+            <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
+              <Label value="cat"></Label>
+              <Label value="dogs" background="blue"></Label>
+            </RectangleLabels>
+          </View>
         `,
         description: 'Descrsfsfsdfsdfsdfs',
         interfaces: [
           'panel',
           'update',
           'submit',
-          // 'skip',
           'controls',
-          //"review",
           'infobar',
           'topbar',
           'instruction',
           'side-column',
           'ground-truth',
-          // 'annotations:tabs',
-          // 'annotations:menu',
-          // 'annotations:current',
-          // 'annotations:add-new',
-          // 'annotations:delete',
-          // 'annotations:view-all',
-          // 'predictions:tabs',
-          // 'predictions:menu',
           'auto-annotation',
           'edit-history',
-          //"topbar:prevnext",
         ],
         task: {
           annotations: [
@@ -103,7 +87,7 @@ const Captcha = ({
           predictions: [],
           id: 1,
           data: JSON.stringify({
-            image: 'https://picsum.photos/600/400',
+            image: 'https://picsum.photos/1800/900',
           }),
         },
       };
@@ -112,16 +96,8 @@ const Captcha = ({
         const ls = new window.LabelStudio('label-studio', lsfConfig);
 
         ls.on('storageInitialized', (store) => {
-          ls.on('selectAnnotation', (next) => {
-            if (next.type === 'annotation') {
-              store.setHistory(annotationHistory);
-            }
-          });
           ls.on('updateAnnotation', (_, annotation) => {
-            console.log(annotation.serializeAnnotation());
-          });
-          ls.on('regionFinishedDrawing', (region, list) => {
-            console.log('Finish drawing', { region, list });
+            console.log('annotation', annotation.serializeAnnotation());
           });
         });
       } else {
@@ -163,8 +139,8 @@ const Captcha = ({
             height: 100vh;
           }
           #label-studio {
-            height: calc(100vh - 200px);
-            width: calc(100vw - 400px);
+            height: calc(70vh);
+            width: calc(60vw);
           }
         `}
       </style>

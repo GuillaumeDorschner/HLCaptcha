@@ -48194,13 +48194,12 @@ const getEnvironment = async () => {
 // Configure default store
 const configureStore = async (params, events) => {
   var _params$options, _params$task, _params$hydrated, _params, _params$users, _params$history;
-  console.log('Configuring store with params:', params);
   if ((_params$options = params.options) !== null && _params$options !== void 0 && _params$options.secureMode) window.LS_SECURE_MODE = true;
   const env = await getEnvironment();
   params = {
     ...params
   };
-  console.log('hey2: ', params);
+
   // params.task = env.getData(params.task);
 
   // if (!params?.config && env.getExample) {
