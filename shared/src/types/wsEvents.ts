@@ -26,5 +26,11 @@ export interface TaskAssigned {
 
 export interface CaptchaComplete {
   status: 'done' | 'fail' | 'error';
+  type: 'box' | 'ranking' | 'classification';
+  data: [];
+}
+
+export interface CaptchaComplete {
+  status: 'done' | 'fail' | 'error';
   message?: string;
 }
