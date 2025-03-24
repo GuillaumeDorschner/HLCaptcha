@@ -4,10 +4,28 @@ This is the module for a Captcha
 
 ## Getting Started
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use the captcha composent:
+
+```tsx
+<Captcha />
+```
+
+Captcha have a callback function
+
+```tsx
+{
+  showCaptcha && (
+    <Captcha
+      onResult={(status) => {
+        if (status === 'success') {
+        } else {
+        }
+      }}
+    />
+  );
+}
+```
 
 ## Info for dev
 
 I'm using shacdn and raduix for the component and tailwind for the css.
-https://ui.shadcn.com/docs/components/dialog
-https://www.radix-ui.com/primitives/docs/components/dialog
