@@ -123,6 +123,7 @@ const Captcha = ({
             <DialogTitle>{title}</DialogTitle>
             <p>{description}</p>
           </DialogHeader>
+          <h1 className="visible sm:hidden text-red-500">You devices isn't currently supported</h1>
           <div id="ls-container" className="mx-auto h-fit w-fit">
             <div id="label-studio" className="w-full"></div>
           </div>
