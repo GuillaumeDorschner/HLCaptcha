@@ -57,6 +57,19 @@ export class WebSocketManager {
           }
         }
         break;
+      case 'init_captcha':
+        {
+          const { userId, mode } = message.data;
+          console.log(`User ${userId} requested captcha in mode: ${mode}`);
+
+          const task = await this.taskManager.assignTask(userId);
+          if (task) {
+            ws.send(JSON.stringify({ event: 'task_assigned', data: task }));
+          } else {
+            ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
+          }
+        }
+        break;
 
       default:
         console.error('Unknown WebSocket event:', message.event);

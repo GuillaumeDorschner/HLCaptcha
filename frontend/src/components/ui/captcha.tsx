@@ -110,7 +110,7 @@ const Captcha = ({
     <>
       {error && (
         <div className="fixed top-4 right-4 z-[51]">
-          <Alert variant="destructive" className="flex items-center space-x-2 shadow-lg">
+          <Alert variant="destructive" className="flex items-center shadow-lg">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>{error}</AlertDescription>
@@ -118,12 +118,12 @@ const Captcha = ({
         </div>
       )}
       <Dialog open={isOpen}>
-        <DialogContent className="w-screen h-screen max-w-none 2xl:max-w-fit 2xl:h-fit">
+        <DialogContent className="w-[94%] h-[94%] max-w-none  2xl:max-w-fit min-[1635px]:h-fit">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <p>{description}</p>
           </DialogHeader>
-          <div id="ls-container" className="w-full">
+          <div id="ls-container" className="mx-auto h-fit w-fit">
             <div id="label-studio" className="w-full"></div>
           </div>
         </DialogContent>
