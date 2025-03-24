@@ -43,7 +43,8 @@ const Captcha = ({
     document.body.appendChild(script);
 
     script.onload = () => {
-      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+      // if user device (table or phone) close the captcha
+      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
       const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
       if (isMobileDevice) {
