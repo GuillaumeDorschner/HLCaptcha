@@ -53,7 +53,7 @@ const Captcha = ({
             </RectangleLabels>
           </View>
         `,
-        description: 'Descrsfsfsdfsdfsdfs',
+        description: 'descrition',
         interfaces: [
           'panel',
           'update',
@@ -118,16 +118,17 @@ const Captcha = ({
         </div>
       )}
       <Dialog open={isOpen}>
-        <DialogContent className="max-w-fit">
+        <DialogContent className="w-screen h-screen max-w-none 2xl:max-w-fit 2xl:h-fit">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             <p>{description}</p>
           </DialogHeader>
-          <div id="ls-container w-[1500]">
-            <div id="label-studio"></div>
+          <div id="ls-container" className="w-full">
+            <div id="label-studio" className="w-full"></div>
           </div>
         </DialogContent>
       </Dialog>
+
       <link rel="stylesheet" href="/main.css" />
       <style>
         {`
