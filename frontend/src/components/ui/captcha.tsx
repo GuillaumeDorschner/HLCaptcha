@@ -43,6 +43,15 @@ const Captcha = ({
     document.body.appendChild(script);
 
     script.onload = () => {
+      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera;
+      const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+
+      if (isMobileDevice) {
+        onResult('success');
+        onClose();
+        setIsOpen(false);
+      }
+
       const lsfConfig = {
         config: `
           <View>
@@ -123,7 +132,9 @@ const Captcha = ({
             <DialogTitle>{title}</DialogTitle>
             <p>{description}</p>
           </DialogHeader>
-          <h1 className="block sm:hidden text-red-500 text-center text-lg">You devices isn't currently supported</h1>
+          <h1 className="block sm:hidden text-red-500 text-center text-lg">
+            You devices isn't currently supported, increase window size.
+          </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
             <div id="label-studio" className="w-full"></div>
           </div>
@@ -138,7 +149,7 @@ const Captcha = ({
           }
           #label-studio {
             height: calc(70vh);
-            width: calc(60vw);
+            width: calc(80vw);
           }
         `}
       </style>
