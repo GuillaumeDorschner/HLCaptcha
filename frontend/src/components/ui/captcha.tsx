@@ -21,7 +21,6 @@ interface CaptchaProps {
 const Captcha = ({
   title = 'Captcha',
   description = 'Complete the captcha to continue.',
-  onClose = () => {},
   onResult = () => {},
 }: CaptchaProps) => {
   const [isOpen, setIsOpen] = useState(true);
@@ -36,6 +35,11 @@ const Captcha = ({
   const PORT = process.env.MITM_PORT || 3000; // FIX: don't use env in the front (next public?)
   const WS_PORT = process.env.WS_PORT || 4000; // FIX: don't use env in the front (next public?)
 
+  const handleSuccess = (status: 'success' | 'error') => {
+    onResult(status);
+    setIsOpen(false);
+  };
+
   useEffect(() => {
     const script = document.createElement('script');
     script.src = '/main.js';
@@ -48,9 +52,7 @@ const Captcha = ({
       const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
       if (isMobileDevice) {
-        onResult('success');
-        onClose();
-        setIsOpen(false);
+        handleSuccess('success');
       }
 
       const lsfConfig = {
