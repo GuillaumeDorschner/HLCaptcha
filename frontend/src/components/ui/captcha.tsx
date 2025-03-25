@@ -81,7 +81,6 @@ const Captcha = ({
           setLsfConfig(message.data.lsfConfig);
           console.log('LSF Config:', message.data.lsfConfig);
           setLoading(false);
-          setIsOpen(true);
           break;
 
         case 'captcha_complete':
@@ -107,9 +106,6 @@ const Captcha = ({
       const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
       const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
-      if (isMobileDevice) {
-        handleSuccess('success');
-      }
       if (window.LabelStudio) {
         const ls = new window.LabelStudio('label-studio', lsfConfig);
 
@@ -135,6 +131,21 @@ const Captcha = ({
       console.log(annotationData);
     }
   }, [annotationData]);
+
+  useEffect(() => {
+    if (lsfConfig && window.LabelStudio) {
+      const ls = new window.LabelStudio('label-studio', lsfConfig);
+
+      ls.on('storageInitialized', (store) => {
+        ls.on('updateAnnotation', (_, annotation) => {
+          const serialized = annotation.serializeAnnotation();
+          setAnnotationData(serialized);
+        });
+      });
+    } else if (!window.LabelStudio) {
+      console.error('LabelStudio is not available. Check the script loading.');
+    }
+  }, [lsfConfig]);
 
   return (
     <>
