@@ -15,20 +15,42 @@ export class RedisHandler {
     return this.client;
   }
 
-  async setUserStep(userId: string, step: string): Promise<void> {
-    await this.client.hset(`user:${userId}`, 'step', step);
+  /**
+   * General Redis commands
+   */
+  async getAllCampaignIds(): Promise<string[]> {
+    return await this.client.smembers('campaigns:all');
   }
 
+  async getCampaignGTTasks(campaignId: string): Promise<string[]> {
+    return await this.client.lrange(`campaign:${campaignId}:GT`, 0, -1);
+  }
+
+  async getCampaignNGTTasks(campaignId: string): Promise<string[]> {
+    return await this.client.lrange(`campaign:${campaignId}:NGT`, 0, -1);
+  }
+
+  /**
+   * User commands
+   */
   async getUserStep(userId: string): Promise<string | null> {
     return await this.client.hget(`user:${userId}`, 'step');
+  }
+
+  async setUserStep(userId: string, step: string): Promise<void> {
+    await this.client.hset(`user:${userId}`, 'step', step);
   }
 
   async getUserCampaign(userId: string): Promise<string | null> {
     return await this.client.hget(`user:${userId}`, 'campagne_en_cours');
   }
 
-  async assignRandomCampaign(userId: string, campagneId: string): Promise<void> {
-    await this.client.hset(`user:${userId}`, 'campagne_en_cours', campagneId);
+  async setUserCampaign(userId: string, campaignId: string): Promise<void> {
+    await this.client.hset(`user:${userId}`, 'campagne_en_cours', campaignId);
+  }
+
+  async assignTaskToUser(userId: string, taskId: string): Promise<void> {
+    await this.client.hset(`user:${userId}`, 'current_task', taskId);
   }
 
   async removeUser(userId: string): Promise<void> {

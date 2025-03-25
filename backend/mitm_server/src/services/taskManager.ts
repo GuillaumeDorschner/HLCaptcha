@@ -20,44 +20,76 @@ export class TaskManager {
 
       switch (step) {
         case null:
-          if (campaignId == null) {
-            const ansCampaignId: string = this.getRandomCampaign();
-            // TODO: assign random campaign to user
-            const ansTaskId = this.getRandomTask(ansCampaignId);
+          if (campaignId != null) {
+            throw new Error('User has campaign assigned but no step, this should not happen');
           }
-          break;
 
-        case 'verfiy':
-          if (campaignId == null) {
-            throw new Error('User has no campaign assigned');
-          }
-          assignedCampaignId = campaignId;
-          assignedTaskId = this.getRandomTask(campaignId); // TODO: get task from campaign
+          // pick random campaign
+          const allCampaigns = await this.redis.getAllCampaignIds();
+          const randomIndex = Math.floor(Math.random() * allCampaigns.length);
+          const randomCampaignId = allCampaigns[randomIndex];
+          assignedCampaignId = randomCampaignId;
+
+          // assgin GT task from campaign
+          const gtTasks = await this.redis.getCampaignGTTasks(randomCampaignId);
+          const randomGTIndex = Math.floor(Math.random() * gtTasks.length);
+          assignedTaskId = gtTasks[randomGTIndex];
+
+          // TODO: check if campagn don't have ngt tasks
+          // else remove campaign from list remove the user campagn
+          // and recursively call assignTask
+
+          // Save in Redis
+          await this.redis.setUserCampaign(userId, assignedCampaignId);
+          await this.redis.setUserStep(userId, 'verify');
+          await this.redis.assignTaskToUser(userId, assignedTaskId);
+
           break;
+        case 'verify':
         case 'annotation':
           if (campaignId == null) {
             throw new Error('User has no campaign assigned');
           }
           assignedCampaignId = campaignId;
-          assignedTaskId = this.getRandomTask(campaignId);
+
+          const taskList =
+            step === 'verify'
+              ? await this.redis.getCampaignGTTasks(assignedCampaignId)
+              : await this.redis.getCampaignNGTTasks(assignedCampaignId);
+
+          // TODO: check if campagn don't have ngt tasks
+          // else remove campaign from list remove the user campagn
+          // and recursively call assignTask
+
+          assignedTaskId = taskList[Math.floor(Math.random() * taskList.length)];
+
           break;
+
         default:
           throw new Error('Invalid step');
-          break;
       }
 
-      return Promise.resolve({ campaignId: assignedCampaignId, taskId: assignedTaskId });
+      return { campaignId: assignedCampaignId, taskId: assignedTaskId };
     } catch (error) {
       console.error('Error assigning task:', error);
-      return Promise.resolve({ error: `Error assigning task: ${error}` });
+      return { error: `Error assigning task: ${error}` };
     }
   }
 
-  private getRandomCampaign(): string {
-    return `camp-${Math.floor(Math.random() * 10)}`;
-  }
+  async verifyTask(
+    userId: string,
+    taskId: string,
+    result: JSON,
+  ): Promise<{ campaignId: string; taskId: string } | { error: string }> {
+    fetch(`http://localhost:5000/${userId}/verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ userId, taskId, result }),
+    });
 
-  private getRandomTask(campaignId: string): string {
-    return `${campaignId}-task-${Math.floor(Math.random() * 100)}`;
+    // this.mongo.saveAnnotation(userId, taskId, result);
+    return this.assignTask(userId);
   }
 }
