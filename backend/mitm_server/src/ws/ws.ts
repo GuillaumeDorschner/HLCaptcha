@@ -46,28 +46,61 @@ export class WebSocketManager {
     switch (message.event) {
       case 'init_captcha':
         {
-          const { userId, mode } = message.data;
-          console.log(`User ${userId} requested captcha in mode: ${mode}`);
+          const lsfConfig = {
+            config: `
+              <View>
+                <Image name="img" value="$image"></Image>
+                <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
+                  <Label value="cat"></Label>
+                  <Label value="dogs" background="blue"></Label>
+                </RectangleLabels>
+              </View>
+            `,
+            description: 'descrition',
+            interfaces: [
+              'panel',
+              'update',
+              'submit',
+              'controls',
+              'infobar',
+              'topbar',
+              'instruction',
+              'side-column',
+              'ground-truth',
+              'auto-annotation',
+              'edit-history',
+            ],
+            task: {
+              annotations: [
+                {
+                  result: [],
+                },
+              ],
+              predictions: [],
+              id: 1,
+              data: JSON.stringify({
+                image: 'https://picsum.photos/1800/900',
+              }),
+            },
+          };
 
-          const task = await this.taskManager.assignTask(userId);
-          if (task) {
-            ws.send(JSON.stringify({ event: 'task_assigned', data: task }));
-          } else {
-            ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
-          }
-        }
-        break;
-      case 'init_captcha':
-        {
-          const { userId, mode } = message.data;
-          console.log(`User ${userId} requested captcha in mode: ${mode}`);
+          const data = {
+            project: 1,
+            taskId: 1,
+            lsfConfig: lsfConfig,
+          };
 
-          const task = await this.taskManager.assignTask(userId);
-          if (task) {
-            ws.send(JSON.stringify({ event: 'task_assigned', data: task }));
-          } else {
-            ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
-          }
+          ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+
+          // const { userId, mode } = message.data;
+          // console.log(`User ${userId} requested captcha in mode: ${mode}`);
+
+          // const task = await this.taskManager.assignTask(userId);
+          // if (task) {
+          //   ws.send(JSON.stringify({ event: 'task_assigned', data: task }));
+          // } else {
+          //   ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
+          // }
         }
         break;
 

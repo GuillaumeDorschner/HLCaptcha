@@ -9,8 +9,6 @@ import dotenv from 'dotenv';
 import path from 'path';
 import Cookies from 'js-cookie';
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') }); // FIX: don't use env in the front (next public?)
-
 interface CaptchaProps {
   title?: string;
   description?: string;
@@ -29,11 +27,12 @@ const Captcha = ({
   const [task, setTask] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ws, setWs] = useState<WebSocket | null>(null);
+  const [lsfConfig, setLsfConfig] = useState<any>(null);
   const [annotationData, setAnnotationData] = useState<any>(null);
 
   const DOMAIN = process.env.DOMAIN || 'localhost'; // FIX: don't use env in the front (next public?)
-  const PORT = process.env.MITM_PORT || 3000; // FIX: don't use env in the front (next public?)
-  const WS_PORT = process.env.WS_PORT || 4000; // FIX: don't use env in the front (next public?)
+  const PORT = process.env.MITM_PORT || 3000;
+  const WS_PORT = process.env.WS_PORT || 4000;
 
   const handleSuccess = (status: 'success' | 'error') => {
     onResult(status);
@@ -46,6 +45,63 @@ const Captcha = ({
     script.defer = true;
     document.body.appendChild(script);
 
+    const userId = 'guillaume'; // Dev but set to Cookies.get('user_id');
+
+    if (!userId) {
+      console.error('User ID not found in cookies');
+      setError('User ID not found in cookies');
+      return; // return to the oauth
+    }
+
+    const wsClient = new WebSocket(`ws://${DOMAIN}:${WS_PORT}/`);
+    setWs(wsClient);
+
+    wsClient.onopen = () => {
+      console.log('WebSocket connected');
+
+      wsClient.send(
+        JSON.stringify({
+          event: 'init_captcha',
+          data: {
+            userId: userId,
+            mode: 'labeling',
+          },
+        }),
+      );
+    };
+
+    wsClient.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+
+      switch (message.event) {
+        case 'task_assigned':
+          console.log('Task assigned:', message.data);
+          setProject(Number(message.data.project));
+          setTask(Number(message.data.taskId));
+          setLsfConfig(message.data.lsfConfig);
+          console.log('LSF Config:', message.data.lsfConfig);
+          setLoading(false);
+          setIsOpen(true);
+          break;
+
+        case 'captcha_complete':
+          if (message.data.status === 'done') {
+            Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
+            setIsOpen(false);
+            onResult('success');
+          } else {
+            setError(message.data.message || 'CAPTCHA failed');
+            onResult('error');
+          }
+          break;
+      }
+    };
+
+    wsClient.onerror = (err) => {
+      console.error('WebSocket error:', err); //TODO: make reconnection
+      setError('WebSocket connection failed');
+    };
+
     script.onload = () => {
       // if user device (table or phone) close the captcha
       const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
@@ -54,45 +110,6 @@ const Captcha = ({
       if (isMobileDevice) {
         handleSuccess('success');
       }
-
-      const lsfConfig = {
-        config: `
-          <View>
-            <Image name="img" value="$image"></Image>
-            <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
-              <Label value="cat"></Label>
-              <Label value="dogs" background="blue"></Label>
-            </RectangleLabels>
-          </View>
-        `,
-        description: 'descrition',
-        interfaces: [
-          'panel',
-          'update',
-          'submit',
-          'controls',
-          'infobar',
-          'topbar',
-          'instruction',
-          'side-column',
-          'ground-truth',
-          'auto-annotation',
-          'edit-history',
-        ],
-        task: {
-          annotations: [
-            {
-              result: [],
-            },
-          ],
-          predictions: [],
-          id: 1,
-          data: JSON.stringify({
-            image: 'https://picsum.photos/1800/900',
-          }),
-        },
-      };
-
       if (window.LabelStudio) {
         const ls = new window.LabelStudio('label-studio', lsfConfig);
 
@@ -108,6 +125,7 @@ const Captcha = ({
     };
 
     return () => {
+      wsClient.close();
       document.body.removeChild(script);
     };
   }, []);
