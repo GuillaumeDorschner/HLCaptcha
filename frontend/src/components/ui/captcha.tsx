@@ -1,15 +1,12 @@
+// TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
-import dotenv from 'dotenv';
-import path from 'path';
 import Cookies from 'js-cookie';
 import { DialogDescription } from '@radix-ui/react-dialog';
-import { count } from 'console';
 
 declare global {
   interface Window {
@@ -38,7 +35,6 @@ const Captcha = ({
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [lsfConfig, setLsfConfig] = useState<any>(null);
   const [annotationData, setAnnotationData] = useState<any>(null);
-  const [count, setCount] = useState<number>(1);
 
   const DOMAIN = process.env.DOMAIN || 'localhost'; // FIX: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
@@ -120,33 +116,33 @@ const Captcha = ({
 
   useEffect(() => {
     if (annotationData && ws) {
+      const data = {
+        project: project,
+        taskId: task,
+        data: annotationData,
+      };
+
       ws.send(
         JSON.stringify({
           event: 'tasks_completed',
-          data: annotationData,
+          data,
         }),
       );
-      console.log(annotationData);
     }
   }, [annotationData]);
 
   useEffect(() => {
-    if (scriptLoading == true) {
-      // script.onload = () => {
-      console.log('LabelStudio script loaded');
-      if (lsfConfig && window.LabelStudio) {
-        const ls = new window.LabelStudio(`label-studio${count}`, lsfConfig);
+    if (scriptLoading && lsfConfig && window.LabelStudio) {
+      const ls = new window.LabelStudio('label-studio', lsfConfig);
 
-        setCount(count + 1);
-        ls.on('storageInitialized', (store: any) => {
-          ls.on('updateAnnotation', (_: any, annotation: any) => {
-            const serialized = annotation.serializeAnnotation();
-            setAnnotationData(serialized);
-          });
+      ls.on('storageInitialized', (store: any) => {
+        ls.on('updateAnnotation', (_: any, annotation: any) => {
+          const serialized = annotation.serializeAnnotation();
+          setAnnotationData(serialized);
         });
-      } else if (!window.LabelStudio) {
-        console.error('LabelStudio is not available. Check the script loading.');
-      }
+      });
+    } else if (!window.LabelStudio) {
+      console.error('LabelStudio is not available. Check the script loading.');
     }
   }, [lsfConfig, scriptLoading]);
 
@@ -173,8 +169,7 @@ const Captcha = ({
             Your device isn't currently supported, please increase window size.
           </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
-            <div id="label-studio1" className="w-full"></div>
-            <div id="label-studio2" className="w-full"></div>
+            <div id="label-studio" className="w-full"></div>
           </div>
         </DialogContent>
       </Dialog>
