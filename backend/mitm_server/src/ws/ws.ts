@@ -79,7 +79,7 @@ export class WebSocketManager {
               predictions: [],
               id: 1,
               data: JSON.stringify({
-                image: 'https://picsum.photos/1800/900',
+                image: 'http://localhost:8080/data/upload/2/f35d9b4e-cat1.jpeg',
               }),
             },
           };
@@ -101,6 +101,15 @@ export class WebSocketManager {
           // } else {
           //   ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
           // }
+        }
+        break;
+
+      case 'tasks_completed':
+        {
+          console.log('User completed tasks:', message.data);
+          // const { project, taskId, data } = message.data;
+          // console.log(`User completed task ${taskId} in project ${project}`);
+          // await this.taskManager.completeTask(project, taskId, data);
         }
         break;
 
