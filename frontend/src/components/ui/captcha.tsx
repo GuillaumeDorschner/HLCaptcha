@@ -134,20 +134,21 @@ const Captcha = ({
   useEffect(() => {
     if (!scriptLoading || !lsfConfig || !window.LabelStudio) return;
 
-    // Destroy the old container if it exists
-    const container = document.getElementById('ls-container');
-    const oldStudio = document.getElementById('label-studio');
-    if (oldStudio) oldStudio.remove();
+    // Destroy ls instance
+    const oldStudio = document.querySelector('.label-studio');
+    if (oldStudio) {
+      oldStudio.parentNode?.removeChild(oldStudio);
+    }
 
-    // Create a new div with a unique id
-    const newId = `label-studio-${Date.now()}`;
+    // Create new div ls
+    const container = document.getElementById('ls-container');
     const newDiv = document.createElement('div');
-    newDiv.id = newId;
+    newDiv.id = 'label-studio';
     newDiv.className = 'label-studio w-full';
     container?.appendChild(newDiv);
 
-    // Initialize Label Studio in the new div
-    const ls = new window.LabelStudio(newId, lsfConfig);
+    // init ls instance
+    const ls = new window.LabelStudio('label-studio', lsfConfig);
 
     ls.on('storageInitialized', (store: any) => {
       ls.on('updateAnnotation', (_: any, annotation: any) => {
