@@ -155,9 +155,6 @@ export class WebSocketManager {
       case 'tasks_completed':
         {
           console.log('User completed tasks:', message.data);
-          // const { project, taskId, data } = message.data;
-          // console.log(`User completed task ${taskId} in project ${project}`);
-          // await this.taskManager.completeTask(project, taskId, data);
         }
         break;
 

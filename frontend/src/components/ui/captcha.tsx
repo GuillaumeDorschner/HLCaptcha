@@ -117,7 +117,13 @@ const Captcha = ({
   }, []);
 
   useEffect(() => {
-    if (annotationData) {
+    if (annotationData && ws) {
+      ws.send(
+        JSON.stringify({
+          event: 'tasks_completed',
+          data: annotationData,
+        }),
+      );
       console.log(annotationData);
     }
   }, [annotationData]);
