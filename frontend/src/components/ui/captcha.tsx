@@ -8,12 +8,19 @@ import { AlertCircle } from 'lucide-react';
 import dotenv from 'dotenv';
 import path from 'path';
 import Cookies from 'js-cookie';
+import { DialogDescription } from '@radix-ui/react-dialog';
+
+declare global {
+  interface Window {
+    LabelStudio?: any;
+  }
+}
 
 interface CaptchaProps {
   title?: string;
   description?: string;
   onClose?: () => void;
-  onResult?: (status: 'success' | 'error') => void;
+  onResult?: (status: 'success' | 'phone' | 'error') => void;
 }
 
 const Captcha = ({
@@ -34,17 +41,12 @@ const Captcha = ({
   const PORT = process.env.MITM_PORT || 3000;
   const WS_PORT = process.env.WS_PORT || 4000;
 
-  const handleSuccess = (status: 'success' | 'error') => {
+  const handleSuccess = (status: 'success' | 'phone' | 'error') => {
     onResult(status);
     setIsOpen(false);
   };
 
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = '/main.js';
-    script.defer = true;
-    document.body.appendChild(script);
-
     const userId = 'guillaume'; // Dev but set to Cookies.get('user_id');
 
     if (!userId) {
@@ -101,28 +103,16 @@ const Captcha = ({
       setError('WebSocket connection failed');
     };
 
-    script.onload = () => {
-      // if user device (table or phone) close the captcha
-      const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
-      const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+    // if user device (table or phone) close the captcha
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
+    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
-      if (window.LabelStudio) {
-        const ls = new window.LabelStudio('label-studio', lsfConfig);
-
-        ls.on('storageInitialized', (store) => {
-          ls.on('updateAnnotation', (_, annotation) => {
-            const serialized = annotation.serializeAnnotation();
-            setAnnotationData(serialized);
-          });
-        });
-      } else {
-        console.error('LabelStudio is not available. Check the script loading.');
-      }
-    };
+    if (isMobileDevice) {
+      handleSuccess('phone');
+    }
 
     return () => {
       wsClient.close();
-      document.body.removeChild(script);
     };
   }, []);
 
@@ -133,18 +123,29 @@ const Captcha = ({
   }, [annotationData]);
 
   useEffect(() => {
-    if (lsfConfig && window.LabelStudio) {
-      const ls = new window.LabelStudio('label-studio', lsfConfig);
+    console.log('Loading LSF script');
+    const script = document.createElement('script');
+    script.src = '/main.js';
+    script.defer = true;
+    document.body.appendChild(script);
+    console.log('Script loaded');
 
-      ls.on('storageInitialized', (store) => {
-        ls.on('updateAnnotation', (_, annotation) => {
-          const serialized = annotation.serializeAnnotation();
-          setAnnotationData(serialized);
+    script.onload = () => {
+      console.log('LabelStudio script loaded');
+      if (lsfConfig && window.LabelStudio) {
+        const ls = new window.LabelStudio('label-studio', lsfConfig);
+
+        ls.on('storageInitialized', (store: any) => {
+          ls.on('updateAnnotation', (_: any, annotation: any) => {
+            const serialized = annotation.serializeAnnotation();
+            setAnnotationData(serialized);
+          });
         });
-      });
-    } else if (!window.LabelStudio) {
-      console.error('LabelStudio is not available. Check the script loading.');
-    }
+      } else if (!window.LabelStudio) {
+        console.error('LabelStudio is not available. Check the script loading.');
+      }
+    };
+    document.body.removeChild(script);
   }, [lsfConfig]);
 
   return (
@@ -162,8 +163,9 @@ const Captcha = ({
         <DialogContent className="w-[94%] h-[94%] max-w-none  2xl:max-w-fit min-[1635px]:h-fit">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <p>{description}</p>
+            <DialogDescription>{description}</DialogDescription>
           </DialogHeader>
+
           <h1 className="block sm:hidden text-red-500 text-center text-lg">
             You devices isn't currently supported, increase window size.
           </h1>

@@ -92,6 +92,54 @@ export class WebSocketManager {
 
           ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
 
+          setTimeout(() => {
+            const lsfConfig = {
+              config: `
+                <View>
+                  <Image name="img" value="$image"></Image>
+                  <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
+                    <Label value="cat"></Label>
+                    <Label value="dogs" background="blue"></Label>
+                  </RectangleLabels>
+                </View>
+              `,
+              description: 'descrition',
+              interfaces: [
+                'panel',
+                'update',
+                'submit',
+                'controls',
+                'infobar',
+                'topbar',
+                'instruction',
+                'side-column',
+                'ground-truth',
+                'auto-annotation',
+                'edit-history',
+              ],
+              task: {
+                annotations: [
+                  {
+                    result: [],
+                  },
+                ],
+                predictions: [],
+                id: 1,
+                data: JSON.stringify({
+                  image: 'http://localhost:8080/data/upload/2/3e6be5ec-iiuyjo.jpeg',
+                }),
+              },
+            };
+
+            const data = {
+              project: 1,
+              taskId: 1,
+              lsfConfig: lsfConfig,
+            };
+
+            ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+          }, 5000);
+
           // const { userId, mode } = message.data;
           // console.log(`User ${userId} requested captcha in mode: ${mode}`);
 
