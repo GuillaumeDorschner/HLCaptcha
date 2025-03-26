@@ -132,19 +132,30 @@ const Captcha = ({
   }, [annotationData]);
 
   useEffect(() => {
-    if (scriptLoading && lsfConfig && window.LabelStudio) {
-      const ls = new window.LabelStudio('label-studio', lsfConfig);
+    if (!scriptLoading || !lsfConfig || !window.LabelStudio) return;
 
-      ls.on('storageInitialized', (store: any) => {
-        ls.on('updateAnnotation', (_: any, annotation: any) => {
-          const serialized = annotation.serializeAnnotation();
-          setAnnotationData(serialized);
-        });
+    // Destroy the old container if it exists
+    const container = document.getElementById('ls-container');
+    const oldStudio = document.getElementById('label-studio');
+    if (oldStudio) oldStudio.remove();
+
+    // Create a new div with a unique id
+    const newId = `label-studio-${Date.now()}`;
+    const newDiv = document.createElement('div');
+    newDiv.id = newId;
+    newDiv.className = 'label-studio w-full';
+    container?.appendChild(newDiv);
+
+    // Initialize Label Studio in the new div
+    const ls = new window.LabelStudio(newId, lsfConfig);
+
+    ls.on('storageInitialized', (store: any) => {
+      ls.on('updateAnnotation', (_: any, annotation: any) => {
+        const serialized = annotation.serializeAnnotation();
+        setAnnotationData(serialized);
       });
-    } else if (!window.LabelStudio) {
-      console.error('LabelStudio is not available. Check the script loading.');
-    }
-  }, [lsfConfig, scriptLoading]);
+    });
+  }, [lsfConfig, scriptLoading, task]);
 
   return (
     <>
@@ -169,7 +180,7 @@ const Captcha = ({
             Your device isn't currently supported, please increase window size.
           </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
-            <div id="label-studio" className="w-full"></div>
+            <div id="label-studio" className="label-studio w-full"></div>
           </div>
         </DialogContent>
       </Dialog>
@@ -180,7 +191,7 @@ const Captcha = ({
           body {
             height: 100vh;
           }
-          #label-studio {
+          .label-studio {
             height: calc(70vh);
             width: calc(80vw);
           }
