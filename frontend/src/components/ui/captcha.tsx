@@ -58,8 +58,6 @@ const Captcha = ({
     setWs(wsClient);
 
     wsClient.onopen = () => {
-      console.log('WebSocket connected');
-
       wsClient.send(
         JSON.stringify({
           event: 'init_captcha',
@@ -75,11 +73,9 @@ const Captcha = ({
 
       switch (message.event) {
         case 'task_assigned':
-          console.log('Task assigned:', message.data);
           setProject(Number(message.data.project));
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);
-          console.log('LSF Config:', message.data.lsfConfig);
           setLoading(false);
           break;
 
