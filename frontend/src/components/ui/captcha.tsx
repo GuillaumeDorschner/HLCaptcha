@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -67,7 +67,7 @@ const Captcha = ({
       wsClient.send(
         JSON.stringify({
           event: 'init_captcha',
-          data: {
+          data: { userId, mode: 'labeling' },
             userId: userId,
             mode: 'labeling',
           },
@@ -91,7 +91,7 @@ const Captcha = ({
         case 'captcha_complete':
           if (message.data.status === 'done') {
             Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
-            setIsOpen(false);
+            handleSuccess('success');
             onResult('success');
           } else {
             setError(message.data.message || 'CAPTCHA failed');
@@ -171,7 +171,7 @@ const Captcha = ({
           </DialogHeader>
 
           <h1 className="block sm:hidden text-red-500 text-center text-lg">
-            You devices isn't currently supported, increase window size.
+            Your device isn't currently supported, please increase window size.
           </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
             <div id="label-studio1" className="w-full"></div>
