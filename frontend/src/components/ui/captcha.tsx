@@ -68,9 +68,8 @@ const Captcha = ({
         JSON.stringify({
           event: 'init_captcha',
           data: { userId, mode: 'labeling' },
-            userId: userId,
-            mode: 'labeling',
-          },
+          userId: userId,
+          mode: 'labeling',
         }),
       );
     };
