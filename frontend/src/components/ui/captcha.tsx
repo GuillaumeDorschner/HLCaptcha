@@ -123,28 +123,28 @@ const Captcha = ({
   }, [annotationData]);
 
   useEffect(() => {
-    console.log('Loading LSF script');
     const script = document.createElement('script');
     script.src = '/main.js';
     script.defer = true;
     document.body.appendChild(script);
-    console.log('Script loaded');
 
-    script.onload = () => {
-      console.log('LabelStudio script loaded');
-      if (lsfConfig && window.LabelStudio) {
-        const ls = new window.LabelStudio('label-studio', lsfConfig);
+    if (!window.LabelStudio) {
+      script.onload = () => {
+        console.log('LabelStudio script loaded');
+        if (lsfConfig && window.LabelStudio) {
+          const ls = new window.LabelStudio('label-studio', lsfConfig);
 
-        ls.on('storageInitialized', (store: any) => {
-          ls.on('updateAnnotation', (_: any, annotation: any) => {
-            const serialized = annotation.serializeAnnotation();
-            setAnnotationData(serialized);
+          ls.on('storageInitialized', (store: any) => {
+            ls.on('updateAnnotation', (_: any, annotation: any) => {
+              const serialized = annotation.serializeAnnotation();
+              setAnnotationData(serialized);
+            });
           });
-        });
-      } else if (!window.LabelStudio) {
-        console.error('LabelStudio is not available. Check the script loading.');
-      }
-    };
+        } else if (!window.LabelStudio) {
+          console.error('LabelStudio is not available. Check the script loading.');
+        }
+      };
+    }
     document.body.removeChild(script);
   }, [lsfConfig]);
 
