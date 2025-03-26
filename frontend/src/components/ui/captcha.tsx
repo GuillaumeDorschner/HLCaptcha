@@ -9,6 +9,7 @@ import dotenv from 'dotenv';
 import path from 'path';
 import Cookies from 'js-cookie';
 import { DialogDescription } from '@radix-ui/react-dialog';
+import { count } from 'console';
 
 declare global {
   interface Window {
@@ -30,12 +31,14 @@ const Captcha = ({
 }: CaptchaProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [scriptLoading, setScriptLoading] = useState(true);
   const [project, setProject] = useState<number | null>(null);
   const [task, setTask] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [lsfConfig, setLsfConfig] = useState<any>(null);
   const [annotationData, setAnnotationData] = useState<any>(null);
+  const [count, setCount] = useState<number>(1);
 
   const DOMAIN = process.env.DOMAIN || 'localhost'; // FIX: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
@@ -129,33 +132,28 @@ const Captcha = ({
   }, [annotationData]);
 
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = '/main.js';
-    script.defer = true;
-    document.body.appendChild(script);
+    if (scriptLoading == true) {
+      // script.onload = () => {
+      console.log('LabelStudio script loaded');
+      if (lsfConfig && window.LabelStudio) {
+        const ls = new window.LabelStudio(`label-studio${count}`, lsfConfig);
 
-    if (!window.LabelStudio) {
-      script.onload = () => {
-        console.log('LabelStudio script loaded');
-        if (lsfConfig && window.LabelStudio) {
-          const ls = new window.LabelStudio('label-studio', lsfConfig);
-
-          ls.on('storageInitialized', (store: any) => {
-            ls.on('updateAnnotation', (_: any, annotation: any) => {
-              const serialized = annotation.serializeAnnotation();
-              setAnnotationData(serialized);
-            });
+        setCount(count + 1);
+        ls.on('storageInitialized', (store: any) => {
+          ls.on('updateAnnotation', (_: any, annotation: any) => {
+            const serialized = annotation.serializeAnnotation();
+            setAnnotationData(serialized);
           });
-        } else if (!window.LabelStudio) {
-          console.error('LabelStudio is not available. Check the script loading.');
-        }
-      };
+        });
+      } else if (!window.LabelStudio) {
+        console.error('LabelStudio is not available. Check the script loading.');
+      }
     }
-    document.body.removeChild(script);
-  }, [lsfConfig]);
+  }, [lsfConfig, scriptLoading]);
 
   return (
     <>
+      <script src="/main.js" onLoad={() => setScriptLoading(false)} />
       {error && (
         <div className="fixed top-4 right-4 z-[51]">
           <Alert variant="destructive" className="flex items-center shadow-lg">
@@ -176,7 +174,8 @@ const Captcha = ({
             You devices isn't currently supported, increase window size.
           </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
-            <div id="label-studio" className="w-full"></div>
+            <div id="label-studio1" className="w-full"></div>
+            <div id="label-studio2" className="w-full"></div>
           </div>
         </DialogContent>
       </Dialog>
