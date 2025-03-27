@@ -120,7 +120,7 @@ const Captcha = ({
 
       ws.send(
         JSON.stringify({
-          event: 'tasks_completed',
+          event: 'task_completed',
           data,
         }),
       );

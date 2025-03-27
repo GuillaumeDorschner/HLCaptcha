@@ -1,4 +1,4 @@
-export type WSEvent = 'init_captcha' | 'task_assigned' | 'tasks_completed' | 'captcha_complete';
+export type WSEvent = 'init_captcha' | 'task_assigned' | 'task_completed' | 'captcha_complete';
 
 export interface WSMessageBase<T, E extends WSEvent> {
   event: E;
@@ -12,7 +12,7 @@ export type WSServerToClient = TaskAssignedMessage | CaptchaCompleteMessage;
 
 export type InitCaptchaMessage = WSMessageBase<InitCaptcha, 'init_captcha'>;
 export type TaskAssignedMessage = WSMessageBase<TaskAssigned, 'task_assigned'>;
-export type TasksCompletedMessage = WSMessageBase<TasksCompleted, 'tasks_completed'>;
+export type TasksCompletedMessage = WSMessageBase<TasksCompleted, 'task_completed'>;
 export type CaptchaCompleteMessage = WSMessageBase<CaptchaComplete, 'captcha_complete'>;
 
 export interface InitCaptcha {

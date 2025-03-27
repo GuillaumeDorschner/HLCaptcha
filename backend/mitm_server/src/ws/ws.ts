@@ -138,6 +138,9 @@ export class WebSocketManager {
             };
 
             ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+            setTimeout(() => {
+              ws.send(JSON.stringify({ event: 'captcha_complete', data: { status: 'done' } }));
+            }, 5000);
           }, 5000);
 
           // const { userId, mode } = message.data;
@@ -152,7 +155,7 @@ export class WebSocketManager {
         }
         break;
 
-      case 'tasks_completed':
+      case 'task_completed':
         {
           console.log('User completed tasks:', message.data);
         }
