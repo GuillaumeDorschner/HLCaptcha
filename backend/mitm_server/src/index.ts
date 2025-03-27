@@ -4,11 +4,6 @@ import { WebSocketManager } from './ws/ws';
 import { RedisHandler } from './services/redisHandler';
 import { MongoHandler } from './services/MongoHandler';
 import { TaskManager } from './services/taskManager';
-import { spawn } from 'child_process';
-import dotenv from 'dotenv';
-import path from 'path';
-
-dotenv.config();
 
 const PORT = process.env.MITM_PORT || 3000;
 
