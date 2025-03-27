@@ -131,13 +131,13 @@ const Captcha = ({
     if (!scriptLoading || !lsfConfig || !window.LabelStudio) return;
 
     // Destroy ls instance
+    const container = document.getElementById('ls-container');
     const oldStudio = document.querySelector('.label-studio');
     if (oldStudio) {
-      oldStudio.parentNode?.removeChild(oldStudio);
+      container?.removeChild(oldStudio);
     }
 
     // Create new div ls
-    const container = document.getElementById('ls-container');
     const newDiv = document.createElement('div');
     newDiv.id = 'label-studio';
     newDiv.className = 'label-studio w-full';
@@ -177,6 +177,7 @@ const Captcha = ({
             Your device isn't currently supported, please increase window size.
           </h1>
           <div id="ls-container" className="hidden sm:block mx-auto h-fit w-fit">
+            {/* placeholder div, will be replaced dynamically */}
             <div id="label-studio" className="label-studio w-full"></div>
           </div>
         </DialogContent>
