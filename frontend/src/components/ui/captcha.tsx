@@ -17,14 +17,15 @@ declare global {
 interface CaptchaProps {
   title?: string;
   description?: string;
-  onClose?: () => void;
   onResult?: (status: 'success' | 'phone' | 'error') => void;
+  onTaskComplete?: (data: any) => void;
 }
 
 const Captcha = ({
   title = 'Captcha',
   description = 'Complete the captcha to continue.',
   onResult = () => {},
+  onTaskComplete = () => {},
 }: CaptchaProps) => {
   const [isOpen, setIsOpen] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -35,23 +36,25 @@ const Captcha = ({
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [lsfConfig, setLsfConfig] = useState<any>(null);
   const [annotationData, setAnnotationData] = useState<any>(null);
+  const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIX: don't use env in the front (next public?)
+  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
   const WS_PORT = process.env.WS_PORT || 4000;
 
   const handleSuccess = (status: 'success' | 'phone' | 'error') => {
     onResult(status);
     setIsOpen(false);
+    setIsDestroyed(true);
   };
 
   useEffect(() => {
-    const userId = 'guillaume'; // Dev but set to Cookies.get('user_id');
+    const userId = 'guillaume'; // FIXME: Dev but set to Cookies.get('user_id');
 
     if (!userId) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
-      return; // return to the oauth
+      return; // TODO: return to the oauth
     }
 
     const wsClient = new WebSocket(`ws://${DOMAIN}:${WS_PORT}/`);
@@ -124,6 +127,8 @@ const Captcha = ({
           data,
         }),
       );
+
+      onTaskComplete(data);
     }
   }, [annotationData]);
 
@@ -153,6 +158,13 @@ const Captcha = ({
       });
     });
   }, [lsfConfig, scriptLoading, task]);
+
+  useEffect(() => {
+    if (isDestroyed) {
+      ws?.close();
+      return;
+    }
+  }, [isDestroyed]);
 
   return (
     <>
