@@ -32,15 +32,16 @@
   }
 })();
 
+// const url = `${process.env.DOMAIN}${process.env.LABELSUTDIO_PORT}/api/projects/`;
+
 async function fetchAllProjectLS(): Promise<any> {
-  const url = `${process.env.DOMAIN}${process.env.LABELSUTDIO_PORT}/api/projects/`;
+  const url = `http://localhost:8080/api/projects/`;
 
   try {
     const response = await fetch(url, {
       method: 'GET',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
+        Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
       },
     });
 
