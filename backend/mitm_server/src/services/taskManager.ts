@@ -4,10 +4,15 @@ import { MongoHandler } from './MongoHandler';
 export class TaskManager {
   private redis: RedisHandler;
   private mongo: MongoHandler;
+  private CONSENSUS_ENGINE_PORT;
+  private DOMAIN;
 
   constructor(redis: RedisHandler, mongo: MongoHandler) {
     this.redis = redis;
     this.mongo = mongo;
+
+    this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;
+    this.DOMAIN = process.env.DOMAIN;
   }
 
   async assignTask(userId: string): Promise<{ campaignId: string; taskId: string } | { error: string }> {
@@ -81,7 +86,8 @@ export class TaskManager {
     taskId: string,
     result: JSON,
   ): Promise<{ campaignId: string; taskId: string } | { error: string }> {
-    fetch(`http://localhost:5000/${userId}/verify`, {
+    fetch(`${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+      // TODO: do
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
