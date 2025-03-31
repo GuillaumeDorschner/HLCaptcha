@@ -1,7 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-import { RedisHandler } from '../services/redisHandler';
-import { MongoHandler } from '../services/MongoHandler';
+import { RedisHandler } from 'shared';
+import { MongoHandler } from 'shared';
 
 const WS_PORT = Number(process.env.WS_PORT) || 4000;
 

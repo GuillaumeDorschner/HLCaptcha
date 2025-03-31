@@ -3,18 +3,19 @@
   "version": "1.0.0",
   "workspaces": [
     "frontend",
-    "backend/mitm_server"
+    "backend/mitm_server",
+    "shared"
   ],
-  "devDependencies": {
-    "eslint": "^8.57.1",
-    "typescript": "^5.0.0"
-  },
-  "description": "",
+  "description": "Captcha for generating crowdsourcing annotations.",
   "main": "index.js",
   "scripts": {
-    "dev": "sudo ./scripts/lunch.sh",
-    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "pnpm --filter front run dev",
+    "build": "pnpm -r run build",
+    "clean": "pnpm -r exec rm -rf dist",
+    "rebuild": "pnpm run clean && pnpm run build",
+    "test": "pnpm -r run test",
+    "lint": "pnpm -r run lint",
+    "format": "pnpm -r exec prettier --write ."
   },
   "keywords": [],
   "author": "",
@@ -28,5 +29,15 @@
     "eslint-plugin-prettier": "^5.2.3",
     "eslint-plugin-react": "^7.37.4",
     "eslint-plugin-react-hooks": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.16",
+    "typescript": "^5.7.3",
+    "tsx": "^4.19.2",
+    "eslint": "^9.19.0",
+    "@eslint/eslintrc": "^3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.3.0",
+    "@types/jest": "^29.5.14"
   }
 }
