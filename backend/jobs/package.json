@@ -4,18 +4,15 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "tsx watch campaignManager.ts",
+    "dev": "tsx watch src",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.5.2",
-  "devDependencies": {
-    "@types/node": "^22.13.14",
-    "tsx": "^4.19.2"
-  },
   "dependencies": {
-    "dotenv": "^16.4.7"
-  }
+    "shared": "workspace:*"
+  },
+  "devDependencies": {}
 }

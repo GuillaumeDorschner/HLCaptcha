@@ -4,9 +4,8 @@
     "rootDir": "./src",
     "outDir": "./dist",
     "declaration": true,
-    "module": "ESNext",
-    "moduleResolution": "Node",
-    "target": "ESNext",
+    "module": "CommonJS",
+    "target": "es6",
     "strict": true
   },
   "include": ["src/**/*", "src/tests/**/*"],

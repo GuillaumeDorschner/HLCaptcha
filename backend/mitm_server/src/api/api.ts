@@ -20,8 +20,9 @@ export class APIServer {
     this.redisHandler = redisHandler;
     this.mongoHandler = mongoHandler;
     this.taskManager = taskManager;
-    this.configureMiddleware();
+    // this.configureMiddleware();
     this.setupProxy();
+    this.route();
   }
 
   private configureMiddleware() {
@@ -60,6 +61,33 @@ export class APIServer {
 
     this.app.use((req, res) => {
       res.status(404).send('Not found');
+    });
+  }
+
+  public route(): void {
+    this.app.get('/', (req, res) => {
+      res.send('See the API server running on /api');
+    });
+    this.app.get('/api', (req, res) => {
+      res.send('Hello from API server');
+    });
+    this.app.get('/api/health', async (req, res) => {
+      try {
+        const redisHealthy = await this.redisHandler.healthCheck();
+        const mongoHealthy = await this.mongoHandler.healthCheck();
+
+        if (!redisHealthy || !mongoHealthy) {
+          return res.status(500).json({
+            status: 'unhealthy',
+            services: { redis: redisHealthy, mongo: mongoHealthy },
+          });
+        }
+
+        res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
+      } catch (error) {
+        console.error('Health check error:', error);
+        res.status(500).json({ status: 'unhealthy', error: error.message });
+      }
     });
   }
 

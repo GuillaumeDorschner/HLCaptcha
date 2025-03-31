@@ -1,8 +1,8 @@
 import http from 'http';
 import { APIServer } from './api/api';
 import { WebSocketManager } from './ws/ws';
-import { RedisHandler } from './services/redisHandler';
-import { MongoHandler } from './services/MongoHandler';
+import { RedisHandler } from 'shared';
+import { MongoHandler } from 'shared';
 import { TaskManager } from './services/taskManager';
 
 const PORT = process.env.MITM_PORT || 3000;
