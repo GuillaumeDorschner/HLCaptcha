@@ -1,4 +1,4 @@
-import http from 'http';
+import * as http from 'http';
 import { APIServer } from './api/api';
 import { WebSocketManager } from './ws/ws';
 import { RedisHandler } from 'shared';
