@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   consensus_engine:
     build:
@@ -35,7 +33,7 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label_studio
+      - label-studio
 
   label-studio:
     image: heartexlabs/label-studio:20250213.185826-ls-release-1-16-0-ef891872a
@@ -83,6 +81,6 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label_studio
+      - label-studio
       - mitm_server
       - consensus_engine
