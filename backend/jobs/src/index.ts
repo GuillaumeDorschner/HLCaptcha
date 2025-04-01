@@ -1,4 +1,4 @@
-import { run as runCampaignGt } from './campaignGt';
+import {} from './campaignManager';
 import { run as runSyncRedis } from './jobs/syncRedis';
 
 async function main() {

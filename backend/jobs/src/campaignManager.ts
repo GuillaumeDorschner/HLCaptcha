@@ -13,7 +13,7 @@ async function createLSInMongoDB(): Promise<void> {
       },
     });
 
-    const body = await response.json();
+    const  await response.json();
     console.log(body);
     console.log('Creating LS in MongoDB with projects:', projects);
     // Perform creation logic here with 'projects'
