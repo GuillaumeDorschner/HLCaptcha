@@ -1,0 +1,17 @@
+FROM python:3-slim AS build-env
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --upgrade pip \
+ && pip install --target=/app/libs -r requirements.txt
+
+COPY . .
+
+FROM gcr.io/distroless/python3
+COPY --from=build-env /app /app
+WORKDIR /app
+ENV PYTHONPATH=/app/libs
+CMD ["/app/src/main.py"]
+# TODO: problem with pydantic and distroless image   File "/app/libs/pydantic_core/__init__.py", line 6, in <module>
+#    from ._pydantic_core import (
+#        ModuleNotFoundError: No module named 'pydantic_core._pydantic_core'

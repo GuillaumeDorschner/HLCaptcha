@@ -12,6 +12,8 @@ To dev on the project, there are 2 approaches:
 - Kubernetes with Skaffold
 - launch all services a la mano
 
+All the images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
+
 ### Kubernetes
 
 Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload

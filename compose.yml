@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  consensus_engine:
+    build:
+      context: ./backend/consensus_engine
+    env_file:
+      - .env
+    ports:
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label-studio
+
+  jobs:
+    build:
+      context: ./backend/jobs
+    env_file:
+      - .env
+    ports:
+      - '${JOBS_PORT}:${JOBS_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label-studio
+
+  mitm_server:
+    build:
+      context: ./backend/mitm_server
+    env_file:
+      - .env
+    ports:
+      - '${MITM_PORT}:${MITM_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label_studio
+
+  label-studio:
+    image: heartexlabs/label-studio:20250213.185826-ls-release-1-16-0-ef891872a
+    env_file:
+      - .env
+    ports:
+      - '${LABELSUTDIO_PORT}:${LABELSUTDIO_PORT}'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl --fail http://localhost:8080/api/ || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - ./backend/label_studio/data:/label-studio/data
+    depends_on:
+      - redis
+      - mongodb
+
+  redis:
+    image: redis:7
+    env_file:
+      - .env
+    ports:
+      - '${REDIS_PORT}:${REDIS_PORT}'
+    volumes:
+      - ./database/redis/data:/data
+
+  mongodb:
+    image: mongo:6
+    env_file:
+      - .env
+    ports:
+      - '${MONGODB_PORT}:${MONGODB_PORT}'
+    volumes:
+      - ./database/mongoDB/data:/data
+
+  frontend:
+    build:
+      context: ./frontend
+    env_file:
+      - .env
+    ports:
+      - '${FRONT_PORT}:${FRONT_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label_studio
+      - mitm_server
+      - consensus_engine
+
+volumes:
+  redis_data:
+  mongo_data:
