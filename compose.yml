@@ -9,7 +9,7 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label-studio
+      - label_studio
 
   jobs:
     build:
@@ -21,7 +21,7 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label-studio
+      - label_studio
 
   mitm_server:
     build:
@@ -33,10 +33,10 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label-studio
+      - label_studio
 
-  label-studio:
-    image: heartexlabs/label-studio:20250213.185826-ls-release-1-16-0-ef891872a
+  label_studio:
+    image: heartexlabs/label_studio:20250213.185826-ls-release-1-16-0-ef891872a
     env_file:
       - .env
     ports:
@@ -48,7 +48,7 @@ services:
       retries: 5
       start_period: 30s
     volumes:
-      - ./backend/label_studio/data:/label-studio/data
+      - ./backend/label_studio/data:/label_studio/data
     depends_on:
       - redis
       - mongodb
@@ -81,6 +81,6 @@ services:
     depends_on:
       - redis
       - mongodb
-      - label-studio
+      - label_studio
       - mitm_server
       - consensus_engine
