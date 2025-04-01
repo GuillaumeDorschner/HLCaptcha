@@ -19,7 +19,7 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
     tmux new-session -d -s $SESSION_NAME
 
 
-    LABEL_STUDIO_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 "^${label_studio}" || true)
+    LABEL_STUDIO_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 -oE "^${label_studio}.*$")
   
     if [ -n "$LABEL_STUDIO_CONTAINER" ]; then
         tmux send-keys -t $SESSION_NAME "cd backend/label_studio && docker compose up -d && docker compose logs --tail=10 -f" C-m
@@ -29,7 +29,7 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
 
 
     tmux split-window -h -t $SESSION_NAME
-    REDIS_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 "^${redis}" || true)
+    REDIS_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 -oE "^${redis}.*$")
   
     if [ -n "$REDIS_CONTAINER" ]; then
         tmux send-keys -t $SESSION_NAME "cd database/redis && docker compose up -d && docker compose logs -f" C-m
@@ -39,7 +39,7 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
 
 
     tmux split-window -h -t $SESSION_NAME
-    MONGODB_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 "^${mongoDB}" || true)
+    MONGODB_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 -oE "^${mongoDB}.*$")
   
     if [ -n "$MONGODB_CONTAINER" ]; then
         tmux send-keys -t $SESSION_NAME "cd database/mongoDB && docker compose up -d && docker compose logs -f" C-m
