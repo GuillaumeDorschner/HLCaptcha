@@ -12,7 +12,7 @@ EXPOSE 5000
 CMD ["python", "src/main.py"]
 
 
-# For the futur distroless
+# TODO: For the futur distroless
 
 # FROM python:3-slim AS build-env
 # WORKDIR /app
