@@ -42,7 +42,7 @@ services:
     env_file:
       - .env
     ports:
-      - '${LABELSUTDIO_PORT}:${LABELSUTDIO_PORT}'
+      - '${LABELSTUDIO_PORT}:${LABELSTUDIO_PORT}'
     healthcheck:
       test: ['CMD-SHELL', 'curl --fail http://localhost:8080/api/ || exit 1']
       interval: 10s
@@ -86,7 +86,3 @@ services:
       - label_studio
       - mitm_server
       - consensus_engine
-
-volumes:
-  redis_data:
-  mongo_data:
