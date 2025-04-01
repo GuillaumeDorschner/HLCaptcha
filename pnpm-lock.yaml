@@ -7,13 +7,25 @@ settings:
 importers:
 
   .:
-    dependencies:
+    devDependencies:
+      '@eslint/eslintrc':
+        specifier: ^3.3.1
+        version: 3.3.1
+      '@types/jest':
+        specifier: ^29.5.14
+        version: 29.5.14
+      '@types/node':
+        specifier: ^20.17.29
+        version: 20.17.29
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.29.0
         version: 8.29.0(@typescript-eslint/parser@8.29.0(eslint@9.23.0(jiti@1.21.7))(typescript@5.8.2))(eslint@9.23.0(jiti@1.21.7))(typescript@5.8.2)
       '@typescript-eslint/parser':
         specifier: ^8.29.0
         version: 8.29.0(eslint@9.23.0(jiti@1.21.7))(typescript@5.8.2)
+      eslint:
+        specifier: ^9.23.0
+        version: 9.23.0(jiti@1.21.7)
       eslint-config-prettier:
         specifier: ^10.1.1
         version: 10.1.1(eslint@9.23.0(jiti@1.21.7))
@@ -32,19 +44,6 @@ importers:
       eslint-plugin-react-hooks:
         specifier: ^5.2.0
         version: 5.2.0(eslint@9.23.0(jiti@1.21.7))
-    devDependencies:
-      '@eslint/eslintrc':
-        specifier: ^3.3.1
-        version: 3.3.1
-      '@types/jest':
-        specifier: ^29.5.14
-        version: 29.5.14
-      '@types/node':
-        specifier: ^20.17.29
-        version: 20.17.29
-      eslint:
-        specifier: ^9.23.0
-        version: 9.23.0(jiti@1.21.7)
       jest:
         specifier: ^29.7.0
         version: 29.7.0(@types/node@20.17.29)(ts-node@10.9.2(@types/node@20.17.29)(typescript@5.8.2))
@@ -66,9 +65,6 @@ importers:
 
   backend/mitm_server:
     dependencies:
-      '@types/jsdom':
-        specifier: ^21.1.7
-        version: 21.1.7
       body-parser:
         specifier: ^1.20.3
         version: 1.20.3
@@ -94,6 +90,9 @@ importers:
         specifier: ^8.18.1
         version: 8.18.1
     devDependencies:
+      '@types/jsdom':
+        specifier: ^21.1.7
+        version: 21.1.7
       '@types/ws':
         specifier: ^8.18.1
         version: 8.18.1
@@ -161,9 +160,6 @@ importers:
 
   shared:
     dependencies:
-      '@types/mongoose':
-        specifier: ^5.11.97
-        version: 5.11.97
       ioredis:
         specifier: ^5.6.0
         version: 5.6.0
@@ -174,6 +170,9 @@ importers:
       '@types/ioredis':
         specifier: ^5.0.0
         version: 5.0.0
+      '@types/mongoose':
+        specifier: ^5.11.97
+        version: 5.11.97
 
 packages:
 
