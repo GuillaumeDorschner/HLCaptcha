@@ -22,9 +22,9 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
     LABEL_STUDIO_CONTAINER=$(docker ps --format '{{.Names}}' | grep -m1 -oE "^${label_studio}.*$")
   
     if [ -n "$LABEL_STUDIO_CONTAINER" ]; then
-        tmux send-keys -t $SESSION_NAME "cd backend/label_studio && docker compose up -d && docker compose logs -f" C-m
+        tmux send-keys -t $SESSION_NAME "cd backend/label_studio && docker compose up -d && docker compose logs --tail=10 -f" C-m
     else
-        tmux send-keys -t $SESSION_NAME "cd backend/label_studio && docker compose logs -f" C-m
+        tmux send-keys -t $SESSION_NAME "cd backend/label_studio && docker compose logs --tail=10 -f" C-m
     fi
 
 
@@ -34,7 +34,7 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
     if [ -n "$REDIS_CONTAINER" ]; then
         tmux send-keys -t $SESSION_NAME "cd database/redis && docker compose up -d && docker compose logs -f" C-m
     else
-        tmux send-keys -t $SESSION_NAME "cd database/redis && docker compose logs -f" C-m
+        tmux send-keys -t $SESSION_NAME "cd database/redis && docker compose logs logs --tail=10 -f" C-m
     fi
 
 

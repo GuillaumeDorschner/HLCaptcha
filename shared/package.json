@@ -6,12 +6,22 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "clean": "rm -rf dist",
+    "rebuild": "pnpm run clean && pnpm run build",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint 'src/**/*.{ts,tsx}'",
+    "prepare": "pnpm run build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "dependencies": {
+    "ioredis": "^5.5.0",
+    "mongoose": "^8.10.2",
+    "@types/mongoose": "^5.11.97"
+  },
   "devDependencies": {
-    "typescript": "^5.7.3"
+    "@types/ioredis": "^5.0.0"
   }
 }
