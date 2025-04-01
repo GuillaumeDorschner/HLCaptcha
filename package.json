@@ -11,6 +11,8 @@
   "scripts": {
     "dev": "pnpm --filter front run dev",
     "build": "pnpm -r run build",
+    "up": "pnpm up -r",
+    "update": "pnpm up -r",
     "clean": "pnpm -r exec rm -rf dist",
     "rebuild": "pnpm run clean && pnpm run build",
     "test": "pnpm -r run test",
