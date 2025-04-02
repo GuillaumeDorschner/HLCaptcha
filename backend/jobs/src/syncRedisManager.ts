@@ -3,15 +3,16 @@ import { RedisHandler } from 'shared';
 
 async function createLSInMongoDB(): Promise<void> {
   try {
+    console.log('TODO');
   } catch (error) {
     throw new Error('Error creating LS in MongoDB: ' + error);
   }
 }
 
-(async function main(): Promise<void> {
+export async function run(): Promise<void> {
   try {
     await createLSInMongoDB();
   } catch (error) {
-    console.error(error);
+    throw new Error('Error running syncRedisManager: ' + error);
   }
-})();
+}
