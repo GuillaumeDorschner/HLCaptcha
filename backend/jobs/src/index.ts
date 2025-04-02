@@ -1,24 +1,29 @@
-import {} from './campaignManager';
-import { run as runSyncRedis } from './jobs/syncRedis';
+import { run as runCampaignManager } from './campaignsManager';
+import { run as runGroundTruth } from './groundTruthManager';
+import { run as runSyncRedis } from './syncRedisManager';
 
 async function main() {
   try {
     console.log('Starting campaign gt job...');
-    await runCampaignGt();
-    console.log('Campaign gt job completed successfully');
+    await runCampaignManager();
+    console.log('Campaign gt job completed successfully ✅');
+
+    console.log('Starting GroundTruth job...');
+    await runGroundTruth();
+    console.log('GroundTruth job completed successfully ✅');
 
     console.log('Starting syncredis job...');
     await runSyncRedis();
-    console.log('Syncredis job completed successfully');
+    console.log('Syncredis job completed successfully ✅');
+
+    console.log('All jobs completed successfully! ✅');
+    process.exit(0);
   } catch (error) {
-    console.error('Error running jobs:', error);
-    or('Error running jobs:', error);
-    process.exit(1);
+    throw new Error(`Error in jobs: ${error}`);
   }
 }
 
-// Execute the main function
 main().catch((error) => {
-  console.error('Unhandled error:', error);
+  console.error(error);
   process.exit(1);
 });
