@@ -1,11 +1,25 @@
 services:
-  consensus_engine:
+  frontend:
     build:
-      context: ./backend/consensus_engine
+      context: front.Dokerfile
     env_file:
       - .env
     ports:
-      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+      - '${FRONT_PORT}:${FRONT_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label_studio
+      - mitm_server
+      - consensus_engine
+
+  mitm_server:
+    build:
+      context: mitm_server.Dokerfile
+    env_file:
+      - .env
+    ports:
+      - '${MITM_PORT}:${MITM_PORT}'
     depends_on:
       - redis
       - mongodb
@@ -13,23 +27,11 @@ services:
 
   jobs:
     build:
-      context: ./backend/jobs
+      context: jobs.Dokerfile
     env_file:
       - .env
     ports:
       - '${JOBS_PORT}:${JOBS_PORT}'
-    depends_on:
-      - redis
-      - mongodb
-      - label_studio
-
-  mitm_server:
-    build:
-      context: ./backend/mitm_server
-    env_file:
-      - .env
-    ports:
-      - '${MITM_PORT}:${MITM_PORT}'
     depends_on:
       - redis
       - mongodb
@@ -53,6 +55,18 @@ services:
       - redis
       - mongodb
 
+  consensus_engine:
+    build:
+      context: consensus_engine.Dokerfile
+    env_file:
+      - .env
+    ports:
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label_studio
+
   redis:
     image: redis:7
     env_file:
@@ -70,17 +84,3 @@ services:
       - '${MONGODB_PORT}:${MONGODB_PORT}'
     volumes:
       - ./database/mongoDB/data:/data
-
-  frontend:
-    build:
-      context: ./frontend
-    env_file:
-      - .env
-    ports:
-      - '${FRONT_PORT}:${FRONT_PORT}'
-    depends_on:
-      - redis
-      - mongodb
-      - label_studio
-      - mitm_server
-      - consensus_engine
