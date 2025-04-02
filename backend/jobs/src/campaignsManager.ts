@@ -18,8 +18,8 @@ async function createLSInMongoDB(): Promise<void> {
     // console.log('Creating LS in MongoDB with projects:', projects);
 
     const mongo = await MongoHandler.get();
-    const chats = await mongo.find('task', { project: 'chat' });
-    const isHealthy = await mongo.healthCheck();
+    // const chats = await mongo.find('task', { project: 'chat' });
+    // const isHealthy = await mongo.healthCheck();
 
     // Logique de création ici : vérifier si le projet existe déjà dans MongoDB
     // for (const project of projects) {
