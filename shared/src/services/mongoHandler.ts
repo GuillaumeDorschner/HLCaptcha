@@ -114,61 +114,65 @@ let AnnotationModel: Model<IAnnotation>;
  * MongoHandler
  * A simple wrapper around the Mongoose connection and data models.
  */
+
 export class MongoHandler {
   private static instance: MongoHandler;
-  private static isConnected = false;
+  private connection!: Connection;
 
-  public models: Record<string, Model<any>> = {};
-
-  private constructor() {
-    console.log(`mongodb://${process.env.DOMAIN}:${process.env.MONGO_DB_PORT}/${process.env.MONGO_DB_NAME}`);
-    // this.models['user'] = connection.model('User', UserSchema);
-    // this.models['campagne'] = connection.model('Campagne', CampagneSchema);
-    // this.models['task'] = connection.model('Task', TaskSchema);
-    // this.models['annotation'] = connection.model('Annotation', AnnotationSchema);
-  }
+  private constructor() {}
 
   public static async get(): Promise<MongoHandler> {
-    console.log(`mongodb://${process.env.DOMAIN}:${process.env.MONGO_DB_PORT}/${process.env.MONGO_DB_NAME}`);
     if (!MongoHandler.instance) {
-      const mongoUri = `mongodb://${process.env.DOMAIN}:${process.env.MONGO_DB_PORT}/${process.env.MONGO_DB_NAME}`;
-      if (!this.isConnected) {
-        await mongoose.connect(mongoUri);
-        this.isConnected = true;
-        console.log('[MongoHandler] Connected to MongoDB');
-      }
-      MongoHandler.instance = new MongoHandler(mongoose.connection);
+      MongoHandler.instance = new MongoHandler();
+      await MongoHandler.instance.connect();
     }
     return MongoHandler.instance;
   }
 
-  // Utilisation très simple : mongoHandler.find('user', {id: '1234'})
-  public async find(collection: string, query: Record<string, unknown> = {}) {
-    return this.models[collection].find(query).lean().exec();
-  }
+  private async connect() {
+    const uri = `mongodb://${process.env.DOMAIN}:${process.env.MONGO_DB_PORT}/${process.env.MONGO_DB_NAME}`;
 
-  // Insert simple : mongoHandler.insert('user', {id: '1234', score: 10})
-  public async insert(collection: string, data: Record<string, unknown>) {
-    return this.models[collection].create(data);
-  }
-
-  // Update simple : mongoHandler.update('user', {id: '1234'}, {score: 20})
-  public async update(collection: string, query: Record<string, unknown>, data: Record<string, unknown>) {
-    return this.models[collection].updateMany(query, data);
-  }
-
-  // Delete simple : mongoHandler.delete('user', {id: '1234'})
-  public async delete(collection: string, query: Record<string, unknown>) {
-    return this.models[collection].deleteMany(query);
-  }
-
-  public async healthCheck(): Promise<boolean> {
-    try {
-      await this.connection.db.admin().ping();
-      return true;
-    } catch (err) {
-      console.error('[MongoHandler] Health check failed:', err);
-      return false;
+    if (!this.connection || mongoose.connection.readyState === 0) {
+      await mongoose.connect(uri);
+      this.connection = mongoose.connection;
+      console.log('[MongoHandler] Connected');
     }
   }
+
+  public getModel(name: string, schema: mongoose.Schema) {
+    if (mongoose.models[name]) {
+      return mongoose.models[name];
+    }
+    return mongoose.model(name, schema);
+  }
+
+  // public async find<T>(modelName: string, schema: mongoose.Schema, query = {}): Promise<T[]> {
+  //   const model = this.getModel(modelName, schema);
+  //   return model.find(query).lean();
+  // }
+
+  // public async add<T>(modelName: string, schema: mongoose.Schema, data: T): Promise<T> {
+  //   const model = this.getModel(modelName, schema);
+  //   return model.create(data);
+  // }
+
+  public async update(modelName: string, schema: mongoose.Schema, query = {}, data = {}) {
+    const model = this.getModel(modelName, schema);
+    return model.updateMany(query, data);
+  }
+
+  public async delete(modelName: string, schema: mongoose.Schema, query = {}) {
+    const model = this.getModel(modelName, schema);
+    return model.deleteMany(query);
+  }
+
+  // public async healthCheck(): Promise<boolean> {
+  //   try {
+  //     await this.connection.db.admin().ping();
+  //     return true;
+  //   } catch (err) {
+  //     console.error('[MongoHandler] Health check failed:', err);
+  //     return false;
+  //   }
+  // }
 }

@@ -1,10 +1,8 @@
-FROM node:20 AS build-env
-COPY . /app
-WORKDIR /app
+FROM node:18-alpine
 
-RUN npm ci --omit=dev
-
-FROM gcr.io/distroless/nodejs20-debian12
-COPY --from=build-env /app /app
 WORKDIR /app
-CMD ["hello.js"]
+COPY package*.json ./
+RUN npm install
+COPY . .
+
+CMD ["npm", "start"]
