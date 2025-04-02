@@ -1,7 +1,8 @@
 services:
   frontend:
     build:
-      context: front.Dokerfile
+      context: .
+      dockerfile: front.Dockerfile
     env_file:
       - .env
     ports:
@@ -15,7 +16,8 @@ services:
 
   mitm_server:
     build:
-      context: mitm_server.Dokerfile
+      context: .
+      dockerfile: mitm_server.Dockerfile
     env_file:
       - .env
     ports:
@@ -27,7 +29,8 @@ services:
 
   jobs:
     build:
-      context: jobs.Dokerfile
+      context: .
+      dockerfile: jobs.Dockerfile
     env_file:
       - .env
     ports:
@@ -38,7 +41,7 @@ services:
       - label_studio
 
   label_studio:
-    image: heartexlabs/label_studio:20250213.185826-ls-release-1-16-0-ef891872a
+    image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
     env_file:
       - .env
     ports:
@@ -57,7 +60,8 @@ services:
 
   consensus_engine:
     build:
-      context: consensus_engine.Dokerfile
+      context: .
+      dockerfile: consensus_engine.Dokerfile
     env_file:
       - .env
     ports:

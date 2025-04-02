@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src",
+    "build": "tsc",
     "test": "jest",
     "test:watch": "jest --watch"
   },

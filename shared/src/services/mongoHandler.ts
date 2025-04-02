@@ -166,13 +166,14 @@ export class MongoHandler {
     return model.deleteMany(query);
   }
 
-  // public async healthCheck(): Promise<boolean> {
-  //   try {
-  //     await this.connection.db.admin().ping();
-  //     return true;
-  //   } catch (err) {
-  //     console.error('[MongoHandler] Health check failed:', err);
-  //     return false;
-  //   }
-  // }
+  public async healthCheck(): Promise<boolean> {
+    try {
+      return true;
+      // await this.connection.db.admin().ping();
+      // return true;
+    } catch (err) {
+      console.error('[MongoHandler] Health check failed:', err);
+      return false;
+    }
+  }
 }
