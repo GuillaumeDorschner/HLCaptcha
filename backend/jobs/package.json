@@ -14,7 +14,10 @@
   "license": "ISC",
   "packageManager": "pnpm@10.5.2",
   "dependencies": {
+    "mongodb": "^6.15.0",
     "shared": "workspace:*"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/mongodb": "^4.0.7"
+  }
 }

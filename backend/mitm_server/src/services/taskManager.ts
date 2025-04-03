@@ -86,7 +86,7 @@ export class TaskManager {
     taskId: string,
     result: JSON,
   ): Promise<{ campaignId: string; taskId: string } | { error: string }> {
-    fetch(`${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+    fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
       // TODO: do
       method: 'POST',
       headers: {
