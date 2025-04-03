@@ -40,6 +40,19 @@ services:
       - mongodb
       - label_studio
 
+  consensus_engine:
+    build:
+      context: .
+      dockerfile: consensus_engine.Dockerfile
+    env_file:
+      - .env
+    ports:
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+    depends_on:
+      - redis
+      - mongodb
+      - label_studio
+
   label_studio:
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
     env_file:
@@ -57,19 +70,6 @@ services:
     depends_on:
       - redis
       - mongodb
-
-  consensus_engine:
-    build:
-      context: .
-      dockerfile: consensus_engine.Dokerfile
-    env_file:
-      - .env
-    ports:
-      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
-    depends_on:
-      - redis
-      - mongodb
-      - label_studio
 
   redis:
     image: redis:7

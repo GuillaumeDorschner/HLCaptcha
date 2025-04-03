@@ -8,11 +8,22 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 To dev on the project, there are 2 approaches:
 
-- launch script Docker Compose and pnpm run dev
+- Docker Compose
 - Kubernetes with Skaffold
-- launch all services a la mano
 
 All the images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
+
+### Docker Compose
+
+basic simple launch:
+
+```bash
+docker compose up
+```
+
+If you want to dev on specific service, you will need to comment the other services in the `compose.yml` file. and run it with separately.
+
+Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
 ### Kubernetes
 
@@ -26,35 +37,9 @@ prequisite:
 - pnpm
 - Minikube or kind
 - kubectl
-
-### Launch & Tmux
-
-prequisite:
-
-- Docker & Docker Compose
-- pnpm
-- Tmux
-
-Use the following command to launch all services.
-
-```bash
-sudo ./sript/lunch.sh
-```
+  in the furuture...
 
 Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
-
-### Launch like this
-
-basic simple launch:
-
-```bash
-cd backend/label_studio && docker compose up -d
-cd database/redis && docker compose up -d
-cd database/mongoDB && docker compose up -d
-cd backend/consensus_engine/src && python main.py
-cd backend/mitm_server && pnpm run dev
-cd frontend && pnpm run dev
-```
 
 ## Contributing
 
