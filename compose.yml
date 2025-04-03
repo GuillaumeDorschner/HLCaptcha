@@ -85,6 +85,6 @@ services:
     env_file:
       - .env
     ports:
-      - '${MONGO_DB_PORT}:${MONGO_DB_PORT}'
+      - '${MONGODB_PORT}:${MONGODB_PORT}'
     volumes:
       - ./database/mongoDB/data:/data
