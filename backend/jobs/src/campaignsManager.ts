@@ -40,7 +40,7 @@ export async function syncLSProjects(): Promise<void> {
         // insert project
         project.tasks = [];
         project.GTtasks = [];
-        projectsColl.insertOne(project);
+        await projectsColl.insertOne(project);
         console.log(`🆕 Inserted new project`);
       }
 
@@ -56,6 +56,8 @@ export async function syncLSProjects(): Promise<void> {
       if (tasksToRemove.length > 0) {
         const deleteResult = await tasksColl.deleteMany({ id: { $in: tasksToRemove } });
         const deletedTaskObjectIds = Object.values(deleteResult.deletedCount);
+        // remove References in the project
+        await projectsColl.updateOne({ id: project.id }, { $set: { tasks: deletedTaskObjectIds } });
         console.log(`🗑️ Removed ${tasksToRemove.length} old tasks`);
       }
 
@@ -65,12 +67,10 @@ export async function syncLSProjects(): Promise<void> {
       if (tasksToAdd.length > 0) {
         const insertResult = await tasksColl.insertMany(tasksToAdd);
         const insertedTaskObjectIds = Object.values(insertResult.insertedIds);
+        // add References in the project
+        await projectsColl.updateOne({ id: project.id }, { $addToSet: { tasks: insertedTaskObjectIds } });
         console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
       }
-
-      // References in project
-      await projectsColl.updateOne({ id: project.id }, { $set: { tasks: deletedTaskObjectIds } });
-      await projectsColl.updateOne({ id: project.id }, { $addToSet: { tasks: insertedTaskObjectIds } });
     }
 
     await client.close();
