@@ -170,7 +170,7 @@ export class MongoHandler {
 //   }
 
 //   private async connect() {
-//     const uri = `mongodb://${process.env.DOMAIN}:${process.env.MONGODB_PORT}/${process.env.MONGO_DB_NAME}`;
+//     const uri = `mongodb://${process.env.DOMAIN}:${process.env.MONGO_PORT}/${process.env.MONGO_DB_NAME}`;
 
 //     if (!this.connection || mongoose.connection.readyState === 0) {
 //       await mongoose.connect(uri);
