@@ -1,6 +1,6 @@
 import { MongoHandler } from 'shared';
 import { RedisHandler } from 'shared';
-import { MongoClient } from 'mongodb';
+import { MongoClient, ObjectId } from 'mongodb';
 
 export async function syncLSProjects(): Promise<void> {
   try {
@@ -22,9 +22,11 @@ export async function syncLSProjects(): Promise<void> {
     const projects = dataProjects.results;
 
     // loop insert projects
+    // TODO: If deletes and adds happen simultaneously, be careful as Label Studio creates IDs for deletions.
+    // We may need to add timestamp verification or accept this limitation.
     for (let project of projects) {
+      console.log('Project: ', project.id);
       const existing = await projectsColl.findOne({ id: project.id });
-      console.log(project.id);
       const tasksResponse = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
         method: 'GET',
         headers: {
@@ -32,32 +34,43 @@ export async function syncLSProjects(): Promise<void> {
         },
       });
 
-      let tasks = await tasksResponse.json();
-      tasks = tasks.tasks;
+      const tasks = (await tasksResponse.json()).tasks;
 
       if (!existing) {
+        // insert project
         project.tasks = [];
         project.GTtasks = [];
+        projectsColl.insertOne(project);
+        console.log(`🆕 Inserted new project`);
       }
 
-      if (existing) {
-        await projectsColl.updateOne({ id: project.id }, { $set: project });
-        console.log(`🔁 Updated project ${project.id}`);
-      } else {
-        await projectsColl.insertOne(project);
-        console.log(`🆕 Inserted project ${project.id}`);
-      }
-
-      // Loop insert tasks
       const tasksColl = db.collection('Tasks');
-      for (let task of tasks) {
-        const existingTask = await tasksColl.findOne({ id: task.id });
-        if (!existingTask) {
-          task.project = project.id;
-          await tasksColl.insertOne(task);
-          console.log(`🆕 Inserted task ${task.id}`);
-        }
+
+      // check ls and mongo
+      const lsTaskIds = tasks.map((t: any) => t.id);
+      const mongoTasks = await tasksColl.find({ project: project.id }).toArray();
+      const mongoTasksId = mongoTasks.map((t) => t.id);
+
+      // Tasks delete (no longer exists in LS)
+      const tasksToRemove = mongoTasksId.filter((t) => !lsTaskIds.includes(t));
+      if (tasksToRemove.length > 0) {
+        const deleteResult = await tasksColl.deleteMany({ id: { $in: tasksToRemove } });
+        const deletedTaskObjectIds = Object.values(deleteResult.deletedCount);
+        console.log(`🗑️ Removed ${tasksToRemove.length} old tasks`);
       }
+
+      // Tasks à ajouter
+      const tasksToAdd = tasks.filter((t: any) => !mongoTasksId.includes(t.id));
+
+      if (tasksToAdd.length > 0) {
+        const insertResult = await tasksColl.insertMany(tasksToAdd);
+        const insertedTaskObjectIds = Object.values(insertResult.insertedIds);
+        console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
+      }
+
+      // References in project
+      await projectsColl.updateOne({ id: project.id }, { $set: { tasks: deletedTaskObjectIds } });
+      await projectsColl.updateOne({ id: project.id }, { $addToSet: { tasks: insertedTaskObjectIds } });
     }
 
     await client.close();
