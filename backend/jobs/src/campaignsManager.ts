@@ -52,23 +52,24 @@ export async function syncLSProjects(): Promise<void> {
       const mongoTasksId = mongoTasks.map((t) => t.id);
 
       // Tasks delete (no longer exists in LS)
-      const tasksToRemove = mongoTasksId.filter((t) => !lsTaskIds.includes(t));
-      if (tasksToRemove.length > 0) {
-        const deleteResult = await tasksColl.deleteMany({ id: { $in: tasksToRemove } });
-        const deletedTaskObjectIds = Object.values(deleteResult.deletedCount);
-        // remove References in the project
-        await projectsColl.updateOne({ id: project.id }, { $set: { tasks: deletedTaskObjectIds } });
-        console.log(`🗑️ Removed ${tasksToRemove.length} old tasks`);
+      const tasksToRemoveDocs = mongoTasks.filter((t) => !lsTaskIds.includes(t.id));
+      const taskIdsToRemove = tasksToRemoveDocs.map((t) => t.id);
+      const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
+
+      if (taskIdsToRemove.length > 0) {
+        await tasksColl.deleteMany({ id: { $in: taskIdsToRemove } });
+        await projectsColl.updateOne({ id: project.id }, { $pull: { tasks: { $in: taskObjectIdsToRemove } } } as any);
+        console.log(`🗑️ Removed ${taskIdsToRemove.length} old tasks`);
       }
 
       // Tasks à ajouter
       const tasksToAdd = tasks.filter((t: any) => !mongoTasksId.includes(t.id));
-
       if (tasksToAdd.length > 0) {
         const insertResult = await tasksColl.insertMany(tasksToAdd);
         const insertedTaskObjectIds = Object.values(insertResult.insertedIds);
-        // add References in the project
-        await projectsColl.updateOne({ id: project.id }, { $addToSet: { tasks: insertedTaskObjectIds } });
+        console.log(`Inserted ${insertedTaskObjectIds.length} new tasks`);
+
+        await projectsColl.updateOne({ id: project.id }, { $push: { tasks: { $each: insertedTaskObjectIds } } } as any);
         console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
       }
     }
