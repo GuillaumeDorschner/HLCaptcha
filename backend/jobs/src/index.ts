@@ -1,9 +1,14 @@
 import { run as runCampaignManager } from './campaignsManager';
 import { run as runGroundTruth } from './groundTruthManager';
 import { run as runSyncRedis } from './syncRedisManager';
+import { run as runDelete } from './deleteMongo';
 
 async function main() {
   try {
+    console.log('Starting delete job...');
+    await runDelete();
+    console.log('Delete job completed successfully ✅');
+
     console.log('Starting campaign gt job...');
     await runCampaignManager();
     console.log('Campaign gt job completed successfully ✅');

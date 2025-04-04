@@ -9,28 +9,28 @@ export async function syncLSProjects(): Promise<void> {
     );
     await client.connect();
     const db = client.db('mydatabase');
-    const campaign = db.collection('Campaign');
+    const campaign = db.collection('Projects');
 
-    const response = await fetch(`${process.env.DOMAIN}:${process.env.LABELSUTDIO_PORT}/api/projects/`, {
+    const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSUTDIO_PORT}/api/projects/`, {
       method: 'GET',
       headers: {
         Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
       },
     });
 
-    const dataProjects = await response.json();
+    const dataProjects = await projectResponse.json();
     const projects = dataProjects.results;
 
     for (const project of projects) {
       const existing = await campaign.findOne({ id: project.id });
-      const dataans = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
+      const tasksResponse = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
         method: 'GET',
         headers: {
           Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
         },
       });
 
-      const body = await response.json();
+      const body = await tasksResponse.json();
       const tasks = body.results;
       console.log(tasks);
 

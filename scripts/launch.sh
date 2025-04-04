@@ -50,8 +50,8 @@ if ! tmux has-session -t $SESSION_NAME 2>/dev/null; then
     tmux split-window -h -t $SESSION_NAME
     tmux send-keys -t $SESSION_NAME "cd backend/consensus_engine/src && python main.py" C-m
 
-    tmux split-window -h -t $SESSION_NAME
-    tmux send-keys -t $SESSION_NAME "cd backend/mitm_server && pnpm run dev" C-m
+    # tmux split-window -h -t $SESSION_NAME
+    # tmux send-keys -t $SESSION_NAME "cd backend/mitm_server && pnpm run dev" C-m
 
     tmux split-window -h -t $SESSION_NAME
     tmux send-keys -t $SESSION_NAME "cd backend/jobs && pnpm run dev" C-m
