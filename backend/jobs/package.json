@@ -1,6 +1,11 @@
 {
   "name": "jobs",
   "version": "1.0.0",
+  "license": "EUPL-1.2",
+  "author": {
+    "name": "Guillaume Dorschner",
+    "email": "guillaume.dorschner@gmail.com"
+  },
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -10,8 +15,6 @@
     "test:watch": "jest --watch"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
   "packageManager": "pnpm@10.5.2",
   "dependencies": {
     "mongodb": "^6.15.0",

@@ -1,6 +1,11 @@
 {
-  "name": "popup_captcha",
+  "name": "captcha",
   "version": "0.1.0",
+  "license": "EUPL-1.2",
+  "author": {
+    "name": "Guillaume Dorschner",
+    "email": "guillaume.dorschner@gmail.com"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
