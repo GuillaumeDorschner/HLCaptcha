@@ -9,7 +9,7 @@ export async function syncLSProjects(): Promise<void> {
     );
     await client.connect();
     const db = client.db('mydatabase');
-    const campaign = db.collection('Projects');
+    const projectsColl = db.collection('Projects');
 
     const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSUTDIO_PORT}/api/projects/`, {
       method: 'GET',
@@ -21,8 +21,10 @@ export async function syncLSProjects(): Promise<void> {
     const dataProjects = await projectResponse.json();
     const projects = dataProjects.results;
 
-    for (const project of projects) {
-      const existing = await campaign.findOne({ id: project.id });
+    // loop insert projects
+    for (let project of projects) {
+      const existing = await projectsColl.findOne({ id: project.id });
+      console.log(project.id);
       const tasksResponse = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
         method: 'GET',
         headers: {
@@ -30,16 +32,31 @@ export async function syncLSProjects(): Promise<void> {
         },
       });
 
-      const body = await tasksResponse.json();
-      const tasks = body.results;
-      console.log(tasks);
+      let tasks = await tasksResponse.json();
+      tasks = tasks.tasks;
+
+      if (!existing) {
+        project.tasks = [];
+        project.GTtasks = [];
+      }
 
       if (existing) {
-        await campaign.updateOne({ id: project.id }, { $set: project });
+        await projectsColl.updateOne({ id: project.id }, { $set: project });
         console.log(`🔁 Updated project ${project.id}`);
       } else {
-        await campaign.insertOne(project);
+        await projectsColl.insertOne(project);
         console.log(`🆕 Inserted project ${project.id}`);
+      }
+
+      // Loop insert tasks
+      const tasksColl = db.collection('Tasks');
+      for (let task of tasks) {
+        const existingTask = await tasksColl.findOne({ id: task.id });
+        if (!existingTask) {
+          task.project = project.id;
+          await tasksColl.insertOne(task);
+          console.log(`🆕 Inserted task ${task.id}`);
+        }
       }
     }
 

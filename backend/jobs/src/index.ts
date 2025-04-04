@@ -9,7 +9,7 @@ async function main() {
     await runDelete();
     console.log('Delete job completed successfully ✅');
 
-    console.log('Starting campaign gt job...');
+    console.log('Starting campaign Projects job...');
     await runCampaignManager();
     console.log('Campaign gt job completed successfully ✅');
 
