@@ -7,7 +7,7 @@ import { RedisHandler } from 'shared';
 import { MongoHandler } from 'shared';
 import { TaskManager } from '../services/taskManager';
 
-const DOMAIN = process.env.DOMAIN || 'http://localhost';
+const DOMAIN = process.env.DOMAIN;
 const LABEL_PORT = process.env.LABELSUTDIO_PORT || 8080;
 
 export class APIServer {
@@ -41,7 +41,7 @@ export class APIServer {
     // this.app.use(
     //   '/',
     //   createProxyMiddleware({
-    //     target: `${DOMAIN}:${LABEL_PORT}`,
+    //     target: `http://${DOMAIN}:${LABEL_PORT}`,
     //     changeOrigin: true,
     //     // pathFilter: ['/projects/*/*'],
     //     on: {

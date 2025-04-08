@@ -1,9 +1,3 @@
-https://excalidraw.com/
-
-# Annotation
-
-ce that the text is drawn from the data set we imported. There will be a directive to choose from the sentiment options. To the right of the screen, there are additional buttons to “Skip” or “Submit” an annotation.
-
 # Label Studio to read
 
 <!-- TODO: better front implementation -->
@@ -20,18 +14,9 @@ https://github.com/HumanSignal/label-studio/tree/develop/web
 https://github.com/HumanSignal/label-studio/blob/develop/web/libs/editor/README.md
 
 ![alt text](<Screenshot from 2025-02-10 16-36-54.png>)
-new frontend
-https://labelstud.io/guide/setup
-https://labelstud.io/guide/frontend.html
-https://github.com/HumanSignal/label-studio-frontend
-https://github.com/HumanSignal/label-studio/tree/develop/web/libs/editor
-https://github.com/HumanSignal/label-studio/tree/develop/web
-https://labelstud.io/guide/frontend_reference
 
 heartex
-https://app.heartex.ai/docs/guide/onprem-setup.html
 https://app.heartex.ai/docs/guide/introduction.html
-https://app.heartex.ai/docs/guide/jssdk.html
 
 # Futur
 

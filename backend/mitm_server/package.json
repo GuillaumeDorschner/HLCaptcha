@@ -1,16 +1,20 @@
 {
   "name": "mitm_server",
   "version": "1.0.0",
+  "license": "EUPL-1.2",
+  "author": {
+    "name": "Guillaume Dorschner",
+    "email": "guillaume.dorschner@gmail.com"
+  },
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src",
+    "build": "tsc",
     "test": "jest",
     "test:watch": "jest --watch"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "body-parser": "^1.20.3",
     "cookie-parser": "^1.4.7",
