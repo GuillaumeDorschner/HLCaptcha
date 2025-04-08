@@ -26,6 +26,10 @@
     "ws": "^8.18.1"
   },
   "devDependencies": {
+    "@types/body-parser": "^1.19.5",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
     "@types/jsdom": "^21.1.7",
     "@types/ws": "^8.18.1"
   }

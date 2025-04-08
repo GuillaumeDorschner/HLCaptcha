@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { Request, Response, Application } from 'express';
 import { createProxyMiddleware } from 'http-proxy-middleware';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -32,7 +32,7 @@ export class APIServer {
     this.app.use(bodyParser.json());
   }
 
-  public getApp() {
+  public getApp(): Application {
     return this.app;
   }
 
@@ -70,7 +70,7 @@ export class APIServer {
     this.app.get('/api', (req, res) => {
       res.send('nothing here for now');
     });
-    this.app.get('/api/health', async (req, res) => {
+    this.app.get('/api/health', async (req: any, res: any) => {
       try {
         const redisHealthy = await this.redisHandler.healthCheck();
         const mongoHealthy = await this.mongoHandler.healthCheck();
@@ -83,16 +83,17 @@ export class APIServer {
         }
 
         res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Health check error:', error);
-        res.status(500).json({ status: 'unhealthy', error: error.message });
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        res.status(500).json({ status: 'unhealthy', error: errorMessage });
       }
     });
   }
 
   // --- Health check ---
   public healthCheck(): void {
-    this.app.get('/health', async (req, res) => {
+    this.app.get('/health', async (req: any, res: any) => {
       try {
         const redisHealthy = await this.redisHandler.healthCheck();
         const mongoHealthy = await this.mongoHandler.healthCheck();
@@ -107,7 +108,8 @@ export class APIServer {
 
         res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
       } catch (error) {
-        res.status(500).json({ status: 'unhealthy', error: error.message });
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        res.status(500).json({ status: 'unhealthy', error: errorMessage });
       }
     });
   }

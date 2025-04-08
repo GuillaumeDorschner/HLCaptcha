@@ -1,20 +1,15 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-import { RedisHandler } from 'shared';
-import { MongoHandler } from 'shared';
 
 const WS_PORT = Number(process.env.WS_PORT) || 4000;
 
 export class WebSocketManager {
   private ws: WebSocketServer;
   private taskManager: TaskManager;
-  private redisHandler: RedisHandler;
-  private mongo = new MongoHandler();
   private clients: Set<WebSocket> = new Set();
 
-  constructor(redisHandler: RedisHandler, mongo: MongoHandler, taskManager: TaskManager) {
-    this.redisHandler = redisHandler;
-    this.taskManager = taskManager;
+  constructor() {
+    this.taskManager = new TaskManager();
 
     this.ws = new WebSocketServer({ port: WS_PORT });
     console.log(`WebSocket server running on port: ${WS_PORT}`);
