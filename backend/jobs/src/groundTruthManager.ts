@@ -5,8 +5,6 @@ import { MongoClient, ObjectId } from 'mongodb';
 const thresholdBeforeVerify = parseInt(process.env.JOBS_THRESHOLD_BEFORE_GT || '') || 50;
 const timeout = 1000 * 60;
 
-console.log('Threshold before verify:', thresholdBeforeVerify);
-
 async function createGT(): Promise<void> {
   try {
     const client = new MongoClient(
