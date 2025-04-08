@@ -1,6 +1,3 @@
-import { RedisHandler } from 'shared';
-import { MongoHandler } from 'shared';
-
 export class TaskManager {
   private redis: RedisHandler;
   private mongo: MongoHandler;
