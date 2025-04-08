@@ -10,8 +10,8 @@ async function resetDatabase() {
     const db = client.db('mydatabase');
     await db.dropDatabase(); // delete all 💣
     console.log(`Database dropped.`);
-  } catch (err) {
-    console.error('Erreur :', err);
+  } catch (error) {
+    throw error;
   } finally {
     await client.close();
   }
@@ -21,6 +21,6 @@ export async function run(): Promise<void> {
   try {
     await resetDatabase();
   } catch (error) {
-    throw new Error('Error running campaignManager: ' + error);
+    throw 'in delete Mongo: ' + error;
   }
 }

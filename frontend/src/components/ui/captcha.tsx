@@ -1,3 +1,6 @@
+// TODO: remove the useless component
+// TODO: remove radixui
+// TODO: update shacdnui to shacdn
 // TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 

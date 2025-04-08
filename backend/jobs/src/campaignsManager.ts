@@ -11,7 +11,7 @@ export async function syncLSProjects(): Promise<void> {
     const db = client.db('mydatabase');
     const projectsColl = db.collection('Projects');
 
-    const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSUTDIO_PORT}/api/projects/`, {
+    const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSTUDIO_PORT}/api/projects/`, {
       method: 'GET',
       headers: {
         Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
@@ -25,7 +25,8 @@ export async function syncLSProjects(): Promise<void> {
     // TODO: If deletes and adds happen simultaneously, be careful as Label Studio creates IDs for deletions.
     // We may need to add timestamp verification or accept this limitation.
     for (let project of projects) {
-      console.log('Project: ', project.id);
+      let idProject = null;
+      console.log(`\n--- Project: ${project.id} ---`);
       const existing = await projectsColl.findOne({ id: project.id });
       const tasksResponse = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
         method: 'GET',
@@ -37,11 +38,11 @@ export async function syncLSProjects(): Promise<void> {
       const tasks = (await tasksResponse.json()).tasks;
 
       if (!existing) {
-        // insert project
-        project.tasks = [];
-        project.GTtasks = [];
-        await projectsColl.insertOne(project);
+        const result = await projectsColl.insertOne(project);
+        idProject = result.insertedId;
         console.log(`🆕 Inserted new project`);
+      } else {
+        idProject = existing._id;
       }
 
       const tasksColl = db.collection('Tasks');
@@ -58,26 +59,28 @@ export async function syncLSProjects(): Promise<void> {
 
       if (taskIdsToRemove.length > 0) {
         await tasksColl.deleteMany({ id: { $in: taskIdsToRemove } });
-        await projectsColl.updateOne({ id: project.id }, { $pull: { tasks: { $in: taskObjectIdsToRemove } } } as any);
         console.log(`🗑️ Removed ${taskIdsToRemove.length} old tasks`);
       }
 
       // Tasks à ajouter
-      const tasksToAdd = tasks.filter((t: any) => !mongoTasksId.includes(t.id));
+      let tasksToAdd = tasks.filter((t: any) => !mongoTasksId.includes(t.id));
+      tasksToAdd = tasksToAdd.map((t: any) => {
+        return {
+          ...t,
+          // project_id: project.id,
+          ground_truth: null,
+        };
+      });
+
       if (tasksToAdd.length > 0) {
         const insertResult = await tasksColl.insertMany(tasksToAdd);
-        const insertedTaskObjectIds = Object.values(insertResult.insertedIds);
-        console.log(`Inserted ${insertedTaskObjectIds.length} new tasks`);
-
-        await projectsColl.updateOne({ id: project.id }, { $push: { tasks: { $each: insertedTaskObjectIds } } } as any);
         console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
       }
     }
 
     await client.close();
-    console.log('✅ MongoDB sync completed');
   } catch (error) {
-    throw new Error('❌ Error syncing LS projects: ' + error);
+    throw error;
   }
 }
 
@@ -85,6 +88,6 @@ export async function run(): Promise<void> {
   try {
     await syncLSProjects();
   } catch (error) {
-    throw new Error('Error running campaignManager: ' + error);
+    throw 'in campaignManager: ' + error;
   }
 }

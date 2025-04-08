@@ -1,13 +1,18 @@
 import { run as runCampaignManager } from './campaignsManager';
 import { run as runGroundTruth } from './groundTruthManager';
 import { run as runSyncRedis } from './syncRedisManager';
-import { run as runDelete } from './deleteMongo';
+import { run as runDeleteMongo } from './deleteMongo';
+import { run as runDeleteRedis } from './deleteRedis';
 
 async function main() {
   try {
-    console.log('Starting delete job...');
-    // await runDelete();
-    // console.log('Delete job completed successfully ✅');
+    console.log('Starting delete Mongo job...');
+    await runDeleteMongo(); // For dev only
+    console.log('Delete job completed successfully ✅');
+
+    console.log('Starting delete Redis job...');
+    await runDeleteRedis(); // For dev only
+    console.log('Delete Redis job completed successfully ✅');
 
     console.log('Starting campaign Projects job...');
     await runCampaignManager();
@@ -24,7 +29,7 @@ async function main() {
     console.log('All jobs completed successfully! ✅');
     process.exit(0);
   } catch (error) {
-    throw new Error(`Error in jobs: ${error}`);
+    throw new Error(`in jobs: ${error}`);
   }
 }
 
