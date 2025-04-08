@@ -1,8 +1,11 @@
+// TODO: remove the useless component
+// TODO: remove radixui
+// TODO: update shacdnui to shacdn
 // TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import Cookies from 'js-cookie';
@@ -56,7 +59,7 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
+  const DOMAIN = process.env.DOMAIN; // FIXME: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
   const WS_PORT = process.env.WS_PORT || 4000;
 

@@ -17,9 +17,12 @@ app = FastAPI(
 api_router = APIRouter()
 
 # ------------------ MODELS ------------------
-class ObjectDetectionRequest(BaseModel):
-    goodData: list
-    badData: list
+class ObjectDetectionRequestGT(BaseModel):
+    data: list
+
+class ObjectDetectionRequestVerify(BaseModel):
+    gt: list
+    verify: list
 class TimeSeriesRequest(BaseModel):
     data: list
 
@@ -28,18 +31,18 @@ Forecast = Forecasting(logger)
 
 # ----------------- computer vision -----------------
 @api_router.post("/objectDetection/gt")
-async def object_detection(data: ObjectDetectionRequest):
-    if True :
-        gt_generated = ObjectD.compute_gt(data)
-        return {"status": "success", "result": gt_generated}
-    elif False:
-        verification_result = ObjectD.verify_annotations(data)
-        return {"status": "success", "result": verification_result}
-    else:
-        return {"status": "error", "message": "Invalid request"}
+async def object_detection(data: ObjectDetectionRequestGT):
+    try:
+        if data is None:
+            return {"status": "error", "message": "No data provided"}
+        result = ObjectD.compute_gt(data)
+        return {"status": "success", "result": result}
+    except Exception as e:
+        logger.error(f"Error in object detection: {e}")
+        return {"status": "error", "message": str(e)}
 
 @api_router.post("/objectDetection/verify")
-async def object_detection(data: ObjectDetectionRequest):
+async def object_detection(data: ObjectDetectionRequestVerify):
     pass
 
 

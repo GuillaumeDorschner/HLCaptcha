@@ -1,6 +1,11 @@
 {
   "name": "defcaptcha",
   "version": "1.0.0",
+  "license": "EUPL-1.2",
+  "author": {
+    "name": "Guillaume Dorschner",
+    "email": "guillaume.dorschner@gmail.com"
+  },
   "workspaces": [
     "frontend",
     "backend/mitm_server",
@@ -11,6 +16,8 @@
   "scripts": {
     "dev": "pnpm --filter front run dev",
     "build": "pnpm -r run build",
+    "up": "pnpm up -r",
+    "update": "pnpm up -r",
     "clean": "pnpm -r exec rm -rf dist",
     "rebuild": "pnpm run clean && pnpm run build",
     "test": "pnpm -r run test",
@@ -18,8 +25,6 @@
     "format": "pnpm -r exec prettier --write ."
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {},
   "devDependencies": {
     "@types/node": "^20.17.29",
