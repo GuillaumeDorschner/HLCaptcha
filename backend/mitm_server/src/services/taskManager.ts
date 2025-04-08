@@ -8,8 +8,8 @@ export class TaskManager {
   private DOMAIN;
 
   constructor() {
-    this.redis = redis;
-    this.mongo = mongo;
+    this.redis = ;
+    this.mongo = ;
 
     this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;
     this.DOMAIN = process.env.DOMAIN;

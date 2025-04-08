@@ -1,7 +1,5 @@
-import { MongoHandler } from 'shared';
-import { RedisHandler } from 'shared';
 import { Redis } from 'ioredis';
-import { MongoClient, ObjectId } from 'mongodb';
+import { MongoClient } from 'mongodb';
 
 async function createLSInMongoDB(): Promise<void> {
   try {
