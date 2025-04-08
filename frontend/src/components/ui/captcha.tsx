@@ -59,7 +59,7 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN; // FIXME: don't use env in the front (next public?)
+  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
   const WS_PORT = process.env.WS_PORT || 4000;
 
