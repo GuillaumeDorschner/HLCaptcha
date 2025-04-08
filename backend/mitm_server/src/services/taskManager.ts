@@ -1,10 +1,13 @@
+import { Redis } from 'ioredis';
+import { MongoClient, ObjectId } from 'mongodb';
+
 export class TaskManager {
-  private redis: RedisHandler;
-  private mongo: MongoHandler;
+  private redis: Redis;
+  private mongo: MongoClient;
   private CONSENSUS_ENGINE_PORT;
   private DOMAIN;
 
-  constructor(redis: RedisHandler, mongo: MongoHandler) {
+  constructor() {
     this.redis = redis;
     this.mongo = mongo;
 
