@@ -8,8 +8,15 @@ export class TaskManager {
   private DOMAIN;
 
   constructor() {
-    this.redis = ;
-    this.mongo = ;
+    this.redis = new Redis({
+      host: process.env.REDIS_HOST,
+      port: Number(process.env.REDIS_PORT),
+      password: process.env.REDIS_PASSWORD,
+    });
+
+    this.mongo = new MongoClient(
+      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+    );
 
     this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;
     this.DOMAIN = process.env.DOMAIN;
