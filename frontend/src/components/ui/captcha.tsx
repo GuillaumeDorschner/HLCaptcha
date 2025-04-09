@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import Cookies from 'js-cookie';
-import { DialogDescription } from '@radix-ui/react-dialog';
 
 declare global {
   interface Window {
@@ -221,7 +220,7 @@ const Captcha = ({
         <DialogContent className="w-[94%] h-[94%] max-w-none  2xl:max-w-fit min-[1635px]:h-fit">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {description}
           </DialogHeader>
 
           <h1 className="block sm:hidden text-red-500 text-center text-lg">
