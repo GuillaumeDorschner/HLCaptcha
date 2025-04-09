@@ -77,6 +77,15 @@ const Captcha = ({
    * WebSocket setup: connects and listens for task & result messages
    */
   useEffect(() => {
+    // if user device (table or phone) close the captcha
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
+    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+
+    if (isMobileDevice) {
+      handleSuccess('phone');
+      return;
+    }
+
     const userId = 'guillaume'; // FIXME: Dev but set to Cookies.get('user_id');
 
     if (!userId) {
@@ -128,14 +137,6 @@ const Captcha = ({
       console.error('WebSocket error:', err); //TODO: make reconnection
       setError('WebSocket connection failed');
     };
-
-    // if user device (table or phone) close the captcha
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
-    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
-
-    if (isMobileDevice) {
-      handleSuccess('phone');
-    }
 
     return () => {
       wsClient.close();
