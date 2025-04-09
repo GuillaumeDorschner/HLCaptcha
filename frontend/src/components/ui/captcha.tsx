@@ -104,6 +104,7 @@ const Captcha = ({
 
       switch (message.event) {
         case 'task_assigned':
+          console.log('Task assigned:', message.data);
           setProject(Number(message.data.project));
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);

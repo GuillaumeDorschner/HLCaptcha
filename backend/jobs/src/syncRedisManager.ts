@@ -56,6 +56,12 @@ async function createLSInMongoDB(): Promise<void> {
       await redisClient.hset(`project:${projectId}`, 'tasks', JSON.stringify(tasksId));
       await redisClient.hset(`project:${projectId}`, 'gt', JSON.stringify(gtTasksId));
     }
+
+    console.log('test');
+    let test = await redisClient.hgetall('user:234');
+    // => { session: "...", step: "...", score: "42", ... }
+
+    console.log(test);
   } catch (error) {
     throw error;
   }

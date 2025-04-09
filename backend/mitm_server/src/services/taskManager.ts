@@ -1,5 +1,12 @@
+import { promises } from 'dns';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
+
+interface data {
+  project: any;
+  taskId: any;
+  lsfConfig: any;
+}
 
 export class TaskManager {
   private redis: Redis;
@@ -22,87 +29,87 @@ export class TaskManager {
     this.DOMAIN = process.env.DOMAIN;
   }
 
-  async assignTask(userId: string): Promise<{ campaignId: string; taskId: string } | { error: string }> {
-    try {
-      const step: string | null = await this.redis.getUserStep(userId);
-      const campaignId: string | null = await this.redis.getUserCampaign(userId);
+  async taskAssigned(userId: string): Promise<data> {
+    const lsfConfig = {
+      config: `
+        <View>
+          <Image name="img" value="$image"></Image>
+          <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
+            <Label value="cat"></Label>
+            <Label value="dogs" background="blue"></Label>
+          </RectangleLabels>
+        </View>
+      `,
+      description: 'descrition',
+      interfaces: [
+        'panel',
+        'update',
+        'submit',
+        'controls',
+        'infobar',
+        'topbar',
+        'instruction',
+        'side-column',
+        'ground-truth',
+        'auto-annotation',
+        'edit-history',
+      ],
+      task: {
+        annotations: [
+          {
+            result: [],
+          },
+        ],
+        predictions: [],
+        id: 1,
+        data: JSON.stringify({
+          image:
+            'https://images.pexels.com/photos/2071882/pexels-photo-2071882.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',
+        }),
+      },
+    };
 
-      let assignedCampaignId: string = '';
-      let assignedTaskId: string = '';
+    const data = {
+      project: 1,
+      taskId: 1,
+      lsfConfig: lsfConfig,
+    };
 
-      switch (step) {
-        case null:
-          if (campaignId != null) {
-            throw new Error('User has campaign assigned but no step, this should not happen');
-          }
-
-          // pick random campaign
-          const allCampaigns = await this.redis.getAllCampaignIds();
-          const randomIndex = Math.floor(Math.random() * allCampaigns.length);
-          const randomCampaignId = allCampaigns[randomIndex];
-          assignedCampaignId = randomCampaignId;
-
-          // assgin GT task from campaign
-          const gtTasks = await this.redis.getCampaignGTTasks(randomCampaignId);
-          const randomGTIndex = Math.floor(Math.random() * gtTasks.length);
-          assignedTaskId = gtTasks[randomGTIndex];
-
-          // TODO: check if campagn don't have ngt tasks
-          // else remove campaign from list remove the user campagn
-          // and recursively call assignTask
-
-          // Save in Redis
-          await this.redis.setUserCampaign(userId, assignedCampaignId);
-          await this.redis.setUserStep(userId, 'verify');
-          await this.redis.assignTaskToUser(userId, assignedTaskId);
-
-          break;
-        case 'verify':
-        case 'annotation':
-          if (campaignId == null) {
-            throw new Error('User has no campaign assigned');
-          }
-          assignedCampaignId = campaignId;
-
-          const taskList =
-            step === 'verify'
-              ? await this.redis.getCampaignGTTasks(assignedCampaignId)
-              : await this.redis.getCampaignNGTTasks(assignedCampaignId);
-
-          // TODO: check if campagn don't have ngt tasks
-          // else remove campaign from list remove the user campagn
-          // and recursively call assignTask
-
-          assignedTaskId = taskList[Math.floor(Math.random() * taskList.length)];
-
-          break;
-
-        default:
-          throw new Error('Invalid step');
-      }
-
-      return { campaignId: assignedCampaignId, taskId: assignedTaskId };
-    } catch (error) {
-      console.error('Error assigning task:', error);
-      return { error: `Error assigning task: ${error}` };
-    }
+    return data;
   }
 
-  async verifyTask(
-    userId: string,
-    taskId: string,
-    result: JSON,
-  ): Promise<{ campaignId: string; taskId: string } | { error: string }> {
-    fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
-      // TODO: do
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ userId, taskId, result }),
-    });
+  async verifyTask(userId: string, annotation: JSON): Promise<data | { error: string }> {
+    const data = await this.redis.hgetall(`user:${userId}`);
+    const projectId = data.projectId;
+    const taskId = data.taskId;
+    const step = data.step;
+    if (step === 'verify') {
+      const mongoClient = await this.mongo.connect();
+      const db = mongoClient.db('mydatabase');
+      const tasksColl = db.collection('Tasks');
+      const task = await tasksColl.findOne({ project: projectId, id: taskId });
 
-    // this.mongo.saveAnnotation(userId, taskId, result);
-    return this.assignTask(userId);
+      if (!task) {
+        return { error: 'Task not found' };
+      }
+      const groundTruth = task.ground_truth;
+      if (!groundTruth) {
+        console.error('Ground truth not found');
+        return { error: 'Ground truth not found' };
+      }
+
+      fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ groundTruth, annotation }),
+      });
+      // TODO: change score and the step of the user
+      // this.mongo.saveAnnotation(userId, taskId, result);
+    } else if (step === 'gt') {
+      // TODO: save the result to the database
+    }
+    return this.taskAssigned(userId);
   }
 }
