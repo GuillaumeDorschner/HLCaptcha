@@ -1,10 +1,12 @@
 FROM node:18-alpine
+WORKDIR /workspace
+RUN npm install -g pnpm
+COPY package.json pnpm-lock.yaml tsconfig.json pnpm-workspace.yaml ./
+COPY frontend/ frontend/.
+COPY shared/ shared/.
 
-WORKDIR /app
-COPY frontend/package*.json ./
 RUN echo $(ls)
-RUN npm install
-COPY frontend/. .
-RUN echo $(ls)
+RUN pnpm install
+RUN cd frontend && pnpm install
 
-CMD ["npm", "start"]
+CMD ["pnpm", "--filter=./frontend", "run", "dev"]
