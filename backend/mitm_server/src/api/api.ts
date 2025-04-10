@@ -60,43 +60,42 @@ export class APIServer {
     this.app.get('/api', (req, res) => {
       res.send('nothing here for now');
     });
-    // this.app.get('/api/health', async (req: any, res: any) => {
-    //   try {
-    //     const redisHealthy = await this.redisHandler.healthCheck();
-    //     const mongoHealthy = await this.mongoHandler.healthCheck();
-
-    //     if (!redisHealthy || !mongoHealthy) {
-    //       return res.status(500).json({
-    //         status: 'unhealthy',
-    //         services: { redis: redisHealthy, mongo: mongoHealthy },
-    //       });
-    //     }
-
-    //     res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
-    //   } catch (error: unknown) {
-    //     console.error('Health check error:', error);
-    //     const errorMessage = error instanceof Error ? error.message : String(error);
-    //     res.status(500).json({ status: 'unhealthy', error: errorMessage });
-    //   }
-    // });
+    this.app.get('/health', async (req: any, res: any) => {
+      try {
+        res.json({ status: 'healthy' });
+      } catch (error: unknown) {
+        console.error('Health check error:', error);
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        res.status(500).json({ status: 'unhealthy', error: errorMessage });
+      }
+    });
+    this.app.get('/api/health', async (req: any, res: any) => {
+      try {
+        res.json({ status: 'healthy' });
+      } catch (error: unknown) {
+        console.error('Health check error:', error);
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        res.status(500).json({ status: 'unhealthy', error: errorMessage });
+      }
+    });
   }
 
   // // --- Health check ---
   // public healthCheck(): void {
   //   this.app.get('/health', async (req: any, res: any) => {
   //     try {
-  //       const redisHealthy = await this.redisHandler.healthCheck();
-  //       const mongoHealthy = await this.mongoHandler.healthCheck();
-  //       // TODO: const ground_truth = await this ground_truth.healthCheck();
+  //       // const redisHealthy = await this.redisHandler.healthCheck();
+  //       // const mongoHealthy = await this.mongoHandler.healthCheck();
+  //       // // TODO: const ground_truth = await this ground_truth.healthCheck();
 
-  //       if (!redisHealthy || !mongoHealthy) {
-  //         return res.status(500).json({
-  //           status: 'unhealthy',
-  //           services: { redis: redisHealthy, mongo: mongoHealthy },
-  //         });
-  //       }
+  //       // if (!redisHealthy || !mongoHealthy) {
+  //       //   return res.status(500).json({
+  //       //     status: 'unhealthy',
+  //       //     services: { redis: redisHealthy, mongo: mongoHealthy },
+  //       //   });
+  //       // }
 
-  //       res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
+  //       // res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
   //     } catch (error) {
   //       const errorMessage = error instanceof Error ? error.message : String(error);
   //       res.status(500).json({ status: 'unhealthy', error: errorMessage });
