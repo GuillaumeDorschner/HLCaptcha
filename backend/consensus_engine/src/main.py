@@ -21,8 +21,8 @@ class ObjectDetectionRequestGT(BaseModel):
     data: list
 
 class ObjectDetectionRequestVerify(BaseModel):
-    gt: list
-    verify: list
+    groundTruth: list
+    annotations: list
 class TimeSeriesRequest(BaseModel):
     data: list
 
@@ -43,7 +43,17 @@ async def object_detection(data: ObjectDetectionRequestGT):
 
 @api_router.post("/objectDetection/verify")
 async def object_detection(data: ObjectDetectionRequestVerify):
-    pass
+    try:
+        if data is None or data.groundTruth is None or data.annotations is None:
+            return {"status": "error", "message": "Missing data"}
+        answer = ObjectD.verify_annotations(data.groundTruth, data.annotations)
+        if answer:
+            return {"status": "success", "answer": answer}
+        else:
+            return {"status": "failed", "message": "Annotations do not match ground truth"}
+    except Exception as e:
+        logger.error(f"Error in object detection: {e}")
+        return {"status": "error", "message": str(e)}
 
 
 # ----------------- time series -----------------
@@ -55,6 +65,16 @@ async def time_series_analysis(request: TimeSeriesRequest):
 async def time_series_analysis(request: TimeSeriesRequest):
     pass
 
+# ----------------- health check -----------------
+@app.get("/health", tags=["Health"])
+async def health_check():
+    return {
+        "status": "ok",
+        "service": "Captcha Consensus Engine",
+        "version": "1.0.0"
+    }
+
+# ----------------- router -----------------
 app.include_router(api_router, prefix="/api/v1")
 
 if __name__ == "__main__":
