@@ -51,7 +51,7 @@ export class WebSocketManager {
 
             const answer = await this.taskManager.verifyTask(userId, data);
 
-            ws.send(JSON.stringify({ event: 'task_assigned', data: answer })); // TODO: send the answer to the client
+            ws.send(JSON.stringify({ event: 'task_assigned', data: answer }));
           }
           break;
 

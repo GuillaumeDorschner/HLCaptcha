@@ -29,24 +29,28 @@ export class TaskManager {
     const redisData = await this.redis.hgetall(`user:${userId}`);
 
     if (Object.keys(redisData).length === 0) {
-      await this.redis.hset(`user:${userId}`, {
-        id: userId, // redundant, but you can store it
-        score: '50', // Redis stores strings
-        step: 'verify',
-        current_project: currentProjectId,
-        current_task: currentTaskId,
-      });
+      const randIdProject = await this.redis.srandmember('projects');
+      console.log(randIdProject);
+      const randIdTask = await this.redis.hget(`projects:${randIdProject}`, 'tasks');
+      console.log(randIdTask);
+      //   await this.redis.hset(`user:${userId}`, {
+      //     id: userId,
+      //     score: '50',
+      //     step: 'verify',
+      //     current_project: randIdProject,
+      //     current_task: currentTaskId,
+      //   });
     }
 
-    const annotation = data.data;
-    console.log(annotation);
-    const score = redisData.score;
-    const projectId = redisData.projectId;
-    const taskId = redisData.taskId;
-    const step = redisData.step;
-    const mongoClient = await this.mongo.connect();
-    const db = mongoClient.db(this.dbName);
-    const tasksColl = db.collection('Tasks');
+    // const annotation = data.data;
+    // console.log(annotation);
+    // const score = redisData.score;
+    // const projectId = redisData.projectId;
+    // const taskId = redisData.taskId;
+    // const step = redisData.step;
+    // const mongoClient = await this.mongo.connect();
+    // const db = mongoClient.db(this.dbName);
+    // const tasksColl = db.collection('Tasks');
     const lsfConfig = {
       config: `
         <View>
@@ -99,6 +103,7 @@ export class TaskManager {
   async verifyTask(userId: string, data: any): Promise<TaskAssigned | CaptchaComplete | { error: string }> {
     try {
       const redisData = await this.redis.hgetall(`user:${userId}`);
+      const redisProject = await this.redis.hgetall(`project:${redisData.projectId}`);
       const annotation = data.data;
       console.log(annotation);
       const score = redisData.score;
@@ -109,40 +114,46 @@ export class TaskManager {
       const db = mongoClient.db(this.dbName);
       const tasksColl = db.collection('Tasks');
 
-      // TODO; if no gt save (begin of the campaign)
       if (step === 'verify') {
-        const task = await tasksColl.findOne({ project: projectId, id: taskId });
+        if (redisProject.gt.length > 0) {
+          const task = await tasksColl.findOne({ project: projectId, id: taskId });
 
-        if (!task) {
-          return { error: 'Task not found' };
-        }
-        const groundTruth = task.ground_truth;
-        if (!groundTruth) {
-          console.error('Ground truth not found');
-          return { error: 'Ground truth not found' };
-        }
+          if (!task) {
+            return { error: 'Task not found' };
+          }
+          const groundTruth = task.ground_truth;
+          if (!groundTruth) {
+            console.error('Ground truth not found');
+            return { error: 'Ground truth not found' };
+          }
 
-        // TODO: test the consensus response
-        const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ groundTruth, annotation }),
-        });
+          // TODO: test the consensus response
+          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ groundTruth, annotation }),
+          });
 
-        if (consensusEngineData.status === 'error') {
-          console.error('Error in consensus engine:', consensusEngineData.status);
-          return { error: 'Error in consensus engine' };
-        }
+          if (consensusEngineData.status === 'error') {
+            console.error('Error in consensus engine:', consensusEngineData.status);
+            return { error: 'Error in consensus engine' };
+          }
 
-        if (consensusEngineData.answer) {
-          if (Number(score) < 100) {
-            await this.redis.hincrby(`user:${userId}`, 'score', 10);
+          if (consensusEngineData.answer) {
+            if (Number(score) < 100) {
+              await this.redis.hincrby(`user:${userId}`, 'score', 10);
+            }
+            await this.redis.hset(`user:${userId}`, 'step', 'gt');
+          } else {
+            await this.redis.hincrby(`user:${userId}`, 'score', -10);
+          }
+        } else {
+          if (Number(score) > 40) {
+            await tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
-        } else {
-          await this.redis.hincrby(`user:${userId}`, 'score', -10);
         }
 
         return this.taskAssigned(userId);
