@@ -1,12 +1,6 @@
-import { promises } from 'dns';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
-
-interface data {
-  project: any;
-  taskId: any;
-  lsfConfig: any;
-}
+import { TaskAssigned, CaptchaComplete } from 'shared';
 
 export class TaskManager {
   private redis: Redis;
@@ -29,7 +23,7 @@ export class TaskManager {
     this.DOMAIN = process.env.DOMAIN;
   }
 
-  async taskAssigned(userId: string): Promise<data> {
+  async taskAssigned(userId: string): Promise<TaskAssigned> {
     const lsfConfig = {
       config: `
         <View>
@@ -69,47 +63,83 @@ export class TaskManager {
       },
     };
 
-    const data = {
-      project: 1,
-      taskId: 1,
+    const data: TaskAssigned = {
+      project: '1',
+      taskId: '1',
       lsfConfig: lsfConfig,
     };
 
     return data;
   }
 
-  async verifyTask(userId: string, annotation: JSON): Promise<data | { error: string }> {
-    const data = await this.redis.hgetall(`user:${userId}`);
-    const projectId = data.projectId;
-    const taskId = data.taskId;
-    const step = data.step;
-    if (step === 'verify') {
+  async verifyTask(userId: string, data: any): Promise<TaskAssigned | CaptchaComplete | { error: string }> {
+    try {
+      const redisData = await this.redis.hgetall(`user:${userId}`);
+      const annotation = data.data;
+      console.log(data);
+      console.log(annotation);
+      const score = redisData.score;
+      const projectId = redisData.projectId;
+      const taskId = redisData.taskId;
+      const step = redisData.step;
       const mongoClient = await this.mongo.connect();
       const db = mongoClient.db('mydatabase');
       const tasksColl = db.collection('Tasks');
-      const task = await tasksColl.findOne({ project: projectId, id: taskId });
+      if (step === 'verify') {
+        const task = await tasksColl.findOne({ project: projectId, id: taskId });
 
-      if (!task) {
-        return { error: 'Task not found' };
-      }
-      const groundTruth = task.ground_truth;
-      if (!groundTruth) {
-        console.error('Ground truth not found');
-        return { error: 'Ground truth not found' };
-      }
+        if (!task) {
+          return { error: 'Task not found' };
+        }
+        const groundTruth = task.ground_truth;
+        if (!groundTruth) {
+          console.error('Ground truth not found');
+          return { error: 'Ground truth not found' };
+        }
 
-      fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ groundTruth, annotation }),
-      });
-      // TODO: change score and the step of the user
-      // this.mongo.saveAnnotation(userId, taskId, result);
-    } else if (step === 'gt') {
-      // TODO: save the result to the database
+        const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ groundTruth, annotation }),
+        });
+
+        if (consensusEngineData.status) {
+          console.error('Error in consensus engine:', consensusEngineData.status);
+          return { error: 'Error in consensus engine' };
+        }
+
+        if (consensusEngineData.answer) {
+          const newScore = Number(score) + 10;
+          await this.redis.hincrby(`user:${userId}`, 'score', 10);
+          await this.redis.hset(`user:${userId}`, 'step', 'gt');
+        } else {
+          await this.redis.hincrby(`user:${userId}`, 'score', -10);
+        }
+
+        return this.taskAssigned(userId);
+      } else if (step === 'gt') {
+        if (Number(score) > 40) {
+          tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
+        }
+
+        await this.redis.hset(`user:${userId}`, 'step', '');
+
+        const answer: CaptchaComplete = {
+          status: 'done',
+        };
+        return answer;
+      } else {
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: 'Invalid step',
+        };
+        return answer;
+      }
+    } catch (error) {
+      console.error('Error in verifyTask:', error);
+      return { error: 'Internal server error' };
     }
-    return this.taskAssigned(userId);
   }
 }

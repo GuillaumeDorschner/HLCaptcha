@@ -14,7 +14,7 @@ async function main() {
     // await runDeleteRedis(); // For dev only
     // console.log('Delete Redis job completed successfully ✅');
 
-    console.log('Starting campaign Projects job...');
+    console.log('Starting Projects job...');
     await runCampaignManager();
     console.log('Campaign gt job completed successfully ✅');
 
