@@ -7,8 +7,10 @@ export class TaskManager {
   private mongo: MongoClient;
   private CONSENSUS_ENGINE_PORT;
   private DOMAIN;
+  private dbName;
 
   constructor() {
+    this.dbName = process.env.MONGO_DB_NAME;
     this.redis = new Redis({
       host: process.env.REDIS_HOST,
       port: Number(process.env.REDIS_PORT),
@@ -24,6 +26,27 @@ export class TaskManager {
   }
 
   async taskAssigned(userId: string): Promise<TaskAssigned> {
+    const redisData = await this.redis.hgetall(`user:${userId}`);
+
+    if (Object.keys(redisData).length === 0) {
+      await this.redis.hset(`user:${userId}`, {
+        id: userId, // redundant, but you can store it
+        score: '50', // Redis stores strings
+        step: 'verify',
+        current_project: currentProjectId,
+        current_task: currentTaskId,
+      });
+    }
+
+    const annotation = data.data;
+    console.log(annotation);
+    const score = redisData.score;
+    const projectId = redisData.projectId;
+    const taskId = redisData.taskId;
+    const step = redisData.step;
+    const mongoClient = await this.mongo.connect();
+    const db = mongoClient.db(this.dbName);
+    const tasksColl = db.collection('Tasks');
     const lsfConfig = {
       config: `
         <View>
@@ -68,6 +91,7 @@ export class TaskManager {
       taskId: '1',
       lsfConfig: lsfConfig,
     };
+    // TODO: redis set step and projectId taskId
 
     return data;
   }
@@ -76,15 +100,16 @@ export class TaskManager {
     try {
       const redisData = await this.redis.hgetall(`user:${userId}`);
       const annotation = data.data;
-      console.log(data);
       console.log(annotation);
       const score = redisData.score;
       const projectId = redisData.projectId;
       const taskId = redisData.taskId;
       const step = redisData.step;
       const mongoClient = await this.mongo.connect();
-      const db = mongoClient.db('mydatabase');
+      const db = mongoClient.db(this.dbName);
       const tasksColl = db.collection('Tasks');
+
+      // TODO; if no gt save (begin of the campaign)
       if (step === 'verify') {
         const task = await tasksColl.findOne({ project: projectId, id: taskId });
 
@@ -97,6 +122,7 @@ export class TaskManager {
           return { error: 'Ground truth not found' };
         }
 
+        // TODO: test the consensus response
         const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
           method: 'POST',
           headers: {
@@ -105,14 +131,15 @@ export class TaskManager {
           body: JSON.stringify({ groundTruth, annotation }),
         });
 
-        if (consensusEngineData.status) {
+        if (consensusEngineData.status === 'error') {
           console.error('Error in consensus engine:', consensusEngineData.status);
           return { error: 'Error in consensus engine' };
         }
 
         if (consensusEngineData.answer) {
-          const newScore = Number(score) + 10;
-          await this.redis.hincrby(`user:${userId}`, 'score', 10);
+          if (Number(score) < 100) {
+            await this.redis.hincrby(`user:${userId}`, 'score', 10);
+          }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         } else {
           await this.redis.hincrby(`user:${userId}`, 'score', -10);
