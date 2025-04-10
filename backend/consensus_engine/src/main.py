@@ -48,7 +48,7 @@ async def object_detection(data: ObjectDetectionRequestVerify):
             return {"status": "error", "message": "Missing data"}
         answer = ObjectD.verify_annotations(data.groundTruth, data.annotations)
         if answer:
-            return {"status": "success", "result": result}
+            return {"status": "success", "answer": answer}
         else:
             return {"status": "failed", "message": "Annotations do not match ground truth"}
     except Exception as e:
