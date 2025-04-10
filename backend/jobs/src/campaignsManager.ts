@@ -1,6 +1,4 @@
-import { MongoHandler } from 'shared';
-import { RedisHandler } from 'shared';
-import { MongoClient, ObjectId } from 'mongodb';
+import { MongoClient } from 'mongodb';
 
 export async function syncLSProjects(): Promise<void> {
   try {

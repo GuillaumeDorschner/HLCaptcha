@@ -6,6 +6,8 @@
     "declaration": true,
     "module": "CommonJS",
     "target": "es6",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "strict": true
   },
   "include": ["src/**/*", "src/tests/**/*"],

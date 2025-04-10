@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
 import Cookies from 'js-cookie';
-import { DialogDescription } from '@radix-ui/react-dialog';
 
 declare global {
   interface Window {
@@ -59,7 +58,7 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN; // FIXME: don't use env in the front (next public?)
+  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
   const PORT = process.env.MITM_PORT || 3000;
   const WS_PORT = process.env.WS_PORT || 4000;
 
@@ -77,6 +76,15 @@ const Captcha = ({
    * WebSocket setup: connects and listens for task & result messages
    */
   useEffect(() => {
+    // if user device (table or phone) close the captcha
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
+    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+
+    if (isMobileDevice) {
+      handleSuccess('phone');
+      return;
+    }
+
     const userId = 'guillaume'; // FIXME: Dev but set to Cookies.get('user_id');
 
     if (!userId) {
@@ -104,6 +112,7 @@ const Captcha = ({
 
       switch (message.event) {
         case 'task_assigned':
+          console.log('Task assigned:', message.data);
           setProject(Number(message.data.project));
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);
@@ -127,14 +136,6 @@ const Captcha = ({
       console.error('WebSocket error:', err); //TODO: make reconnection
       setError('WebSocket connection failed');
     };
-
-    // if user device (table or phone) close the captcha
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
-    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
-
-    if (isMobileDevice) {
-      handleSuccess('phone');
-    }
 
     return () => {
       wsClient.close();
@@ -219,7 +220,7 @@ const Captcha = ({
         <DialogContent className="w-[94%] h-[94%] max-w-none  2xl:max-w-fit min-[1635px]:h-fit">
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {description}
           </DialogHeader>
 
           <h1 className="block sm:hidden text-red-500 text-center text-lg">

@@ -1,6 +1,4 @@
-import { MongoHandler } from 'shared';
-import { RedisHandler } from 'shared';
-import { MongoClient, ObjectId } from 'mongodb';
+import { MongoClient } from 'mongodb';
 
 const thresholdBeforeVerify = parseInt(process.env.JOBS_THRESHOLD_BEFORE_GT || '') || 50;
 const timeout = 1000 * 60;

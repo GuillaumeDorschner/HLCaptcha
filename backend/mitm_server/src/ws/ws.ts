@@ -1,20 +1,15 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-import { RedisHandler } from 'shared';
-import { MongoHandler } from 'shared';
 
 const WS_PORT = Number(process.env.WS_PORT) || 4000;
 
 export class WebSocketManager {
   private ws: WebSocketServer;
   private taskManager: TaskManager;
-  private redisHandler: RedisHandler;
-  private mongo = new MongoHandler();
   private clients: Set<WebSocket> = new Set();
 
-  constructor(redisHandler: RedisHandler, mongo: MongoHandler, taskManager: TaskManager) {
-    this.redisHandler = redisHandler;
-    this.taskManager = taskManager;
+  constructor() {
+    this.taskManager = new TaskManager();
 
     this.ws = new WebSocketServer({ port: WS_PORT });
     console.log(`WebSocket server running on port: ${WS_PORT}`);
@@ -40,76 +35,34 @@ export class WebSocketManager {
   }
 
   private async handleMessage(ws: WebSocket, message: any) {
-    switch (message.event) {
-      case 'init_captcha':
-        {
-          const lsfConfig = {
-            config: `
-              <View>
-                <Image name="img" value="$image"></Image>
-                <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
-                  <Label value="cat"></Label>
-                  <Label value="dogs" background="blue"></Label>
-                </RectangleLabels>
-              </View>
-            `,
-            description: 'descrition',
-            interfaces: [
-              'panel',
-              'update',
-              'submit',
-              'controls',
-              'infobar',
-              'topbar',
-              'instruction',
-              'side-column',
-              'ground-truth',
-              'auto-annotation',
-              'edit-history',
-            ],
-            task: {
-              annotations: [
-                {
-                  result: [],
-                },
-              ],
-              predictions: [],
-              id: 1,
-              data: JSON.stringify({
-                image: 'http://localhost:8080/data/upload/2/f35d9b4e-cat1.jpeg',
-              }),
-            },
-          };
+    try {
+      switch (message.event) {
+        case 'init_captcha':
+          {
+            const data = await this.taskManager.taskAssigned(message.data.userId);
+            ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+          }
+          break;
 
-          const data = {
-            project: 1,
-            taskId: 1,
-            lsfConfig: lsfConfig,
-          };
+        case 'task_completed':
+          {
+            const userId = message.data.userId;
+            const data = message.data;
 
-          ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+            const answer = await this.taskManager.verifyTask(userId, data);
 
-          // const { userId, mode } = message.data;
-          // console.log(`User ${userId} requested captcha in mode: ${mode}`);
+            ws.send(JSON.stringify({ event: 'task_assigned', data: answer }));
+          }
+          break;
 
-          // const task = await this.taskManager.assignTask(userId);
-          // if (task) {
-          //   ws.send(JSON.stringify({ event: 'task_assigned', data: task }));
-          // } else {
-          //   ws.send(JSON.stringify({ event: 'error', message: 'No tasks available' }));
-          // }
-        }
-        break;
-
-      case 'task_completed':
-        {
-          console.log('User completed tasks:', message.data);
-        }
-        break;
-
-      default:
-        console.error('Unknown WebSocket event:', message.event);
-        ws.send(JSON.stringify({ event: 'error', message: 'Unknown event' }));
+        default:
+          console.error('Unknown WebSocket event:', message.event);
+          ws.send(JSON.stringify({ event: 'error', message: 'Unknown event' }));
+      }
+    } catch (error) {
+      console.error('Error handling WebSocket message:', error);
+      ws.send(JSON.stringify({ event: 'error', message: 'Internal server error' }));
+      return;
     }
   }
 

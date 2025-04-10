@@ -1,7 +1,5 @@
-import { MongoHandler } from 'shared';
-import { RedisHandler } from 'shared';
 import { Redis } from 'ioredis';
-import { MongoClient, ObjectId } from 'mongodb';
+import { MongoClient } from 'mongodb';
 
 async function createLSInMongoDB(): Promise<void> {
   try {
@@ -21,7 +19,7 @@ async function createLSInMongoDB(): Promise<void> {
       password: process.env.REDIS_PASSWORD,
     });
 
-    const answerCurrentProjectRedis = await redisClient.scan(0, 'MATCH', 'project:*');
+    const answerCurrentProjectRedis = await redisClient.scan(0, 'MATCH', 'projects:*');
     const projectRedis = answerCurrentProjectRedis[1].map((project) => {
       return project.split(':')[1];
     });
@@ -30,7 +28,7 @@ async function createLSInMongoDB(): Promise<void> {
     const projectNotFinishIdStrings = projectNotFinishId.map((id) => id.toString());
     const projectToRemove = projectRedis.filter((projectId) => !projectNotFinishIdStrings.includes(projectId));
     for (const projectId of projectToRemove) {
-      await redisClient.del(`project:${projectId}`);
+      await redisClient.del(`projects:${projectId}`);
       console.log(`Project ${projectId} removed from Redis`);
     }
 
@@ -50,13 +48,21 @@ async function createLSInMongoDB(): Promise<void> {
       const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
       if (taskIdsToRemove.length > 0) {
         await tasksColl.deleteMany({ _id: { $in: taskObjectIdsToRemove } });
-        await redisClient.hdel(`project:${projectId}`, 'tasks', JSON.stringify(taskIdsToRemove));
-        await redisClient.hdel(`project:${projectId}`, 'gt', JSON.stringify(taskIdsToRemove));
+        await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(taskIdsToRemove));
+        await redisClient.hdel(`projects:${projectId}`, 'gt', JSON.stringify(taskIdsToRemove));
       }
 
       // Add
-      await redisClient.hset(`project:${projectId}`, 'tasks', JSON.stringify(tasksId));
-      await redisClient.hset(`project:${projectId}`, 'gt', JSON.stringify(gtTasksId));
+      await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(tasksId));
+      await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(gtTasksId));
+
+      // TODO: add console log info
+    }
+
+    // Update list of projects
+    await redisClient.del('projects'); // optional: clean old set
+    for (const projectId of projectNotFinishIdStrings) {
+      await redisClient.sadd('projects', projectId);
     }
   } catch (error) {
     throw error;
