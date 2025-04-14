@@ -70,23 +70,9 @@ export class TaskManager {
     console.log('project', project);
     console.log('task', task);
 
-    // const data = {
-    //   project: String(currentProjectId),
-    //   taskId: String(currentTaskId),
-    //   lsfConfig: lsfConfig,
-    // };
-
     const lsfConfig = {
-      config: `
-        <View>
-          <Image name="img" value="$image"></Image>
-          <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
-            <Label value="cat"></Label>
-            <Label value="dogs" background="blue"></Label>
-          </RectangleLabels>
-        </View>
-      `,
-      description: 'descrition',
+      config: project?.label_config,
+      description: project?.description,
       interfaces: [
         'panel',
         'update',
@@ -109,15 +95,14 @@ export class TaskManager {
         predictions: [],
         id: 1,
         data: JSON.stringify({
-          image:
-            'https://images.pexels.com/photos/2071882/pexels-photo-2071882.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',
+          image: `http://localhost:8080/${task?.data.image}`,
         }),
       },
     };
 
     const data: TaskAssigned = {
-      project: '1',
-      taskId: '1',
+      project: String(project?.id),
+      taskId: String(task?.id),
       lsfConfig: lsfConfig,
     };
 
