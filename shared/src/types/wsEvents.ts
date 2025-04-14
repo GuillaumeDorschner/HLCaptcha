@@ -23,7 +23,7 @@ export interface InitCaptcha {
 export interface TaskAssigned {
   project: string;
   taskId: string;
-  lsfConfig: {};
+  lsfConfig: any;
 }
 
 export interface TasksCompleted {

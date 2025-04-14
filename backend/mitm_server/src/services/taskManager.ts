@@ -27,30 +27,55 @@ export class TaskManager {
 
   async taskAssigned(userId: string): Promise<TaskAssigned> {
     const redisData = await this.redis.hgetall(`user:${userId}`);
+    const mongoClient = await this.mongo.connect();
+    const db = mongoClient.db(this.dbName);
+    const projectsColl = db.collection('Projects');
+    const tasksColl = db.collection('Tasks');
+    const step = redisData.step;
 
+    let currentProjectId = redisData.current_project;
+    let currentTaskId;
+    let allIdTask;
+
+    // no user
     if (Object.keys(redisData).length === 0) {
-      const randIdProject = await this.redis.srandmember('projects');
-      console.log(randIdProject);
-      const randIdTask = await this.redis.hget(`projects:${randIdProject}`, 'tasks');
-      console.log(randIdTask);
-      //   await this.redis.hset(`user:${userId}`, {
-      //     id: userId,
-      //     score: '50',
-      //     step: 'verify',
-      //     current_project: randIdProject,
-      //     current_task: currentTaskId,
-      //   });
-    }
+      currentProjectId = await this.redis.srandmember('projects');
+      if (!currentProjectId) throw new Error('No projects available');
 
-    // const annotation = data.data;
-    // console.log(annotation);
-    // const score = redisData.score;
-    // const projectId = redisData.projectId;
-    // const taskId = redisData.taskId;
-    // const step = redisData.step;
-    // const mongoClient = await this.mongo.connect();
-    // const db = mongoClient.db(this.dbName);
-    // const tasksColl = db.collection('Tasks');
+      allIdTask = await this.redis.hget(`projects:${currentProjectId}`, 'tasks');
+      if (!allIdTask) throw new Error(`No tasks for project ${currentProjectId}`);
+
+      currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
+
+      await this.redis.hset(`user:${userId}`, {
+        id: userId,
+        score: '50',
+        step: 'verify',
+        current_project: currentProjectId,
+      });
+    } else {
+      let projectRedis = await this.redis.hgetall(`project:${currentProjectId}`);
+      if (step === 'gt' && projectRedis.gt.length > 0) {
+        if (!allIdTask) throw new Error(`No tasks for project ${currentProjectId}`);
+      } else if (step === 'verify') {
+      } else {
+        throw new Error('Invalid step');
+      }
+      console.log('allIdTask', allIdTask);
+      // currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
+    }
+    const project = await projectsColl.findOne({ id: 1 });
+    const task = await tasksColl.findOne({ project: 1, id: 1 });
+
+    console.log('project', project);
+    console.log('task', task);
+
+    // const data = {
+    //   project: String(currentProjectId),
+    //   taskId: String(currentTaskId),
+    //   lsfConfig: lsfConfig,
+    // };
+
     const lsfConfig = {
       config: `
         <View>
@@ -95,7 +120,6 @@ export class TaskManager {
       taskId: '1',
       lsfConfig: lsfConfig,
     };
-    // TODO: redis set step and projectId taskId
 
     return data;
   }
