@@ -85,7 +85,7 @@ const Captcha = ({
       return;
     }
 
-    const userId = 'guillaume'; // FIXME: Dev but set to Cookies.get('user_id');
+    const userId = Cookies.get('access_token'); // TODO: implement a JWT to verify the userId authentication
 
     if (!userId) {
       console.error('User ID not found in cookies');
