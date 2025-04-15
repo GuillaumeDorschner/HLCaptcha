@@ -75,9 +75,14 @@ export class TaskManager {
       allIdTask = gtList;
     } else if (step === 'gt') {
       allIdTask = taskList;
+      if (gtList.length <= 0 && taskList.length > 0) {
+        currentTaskId = taskList[0];
+      }
     }
 
-    currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
+    if (!currentTaskId) {
+      currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
+    }
     await this.redis.hset(`user:${userId}`, 'current_task', currentTaskId);
 
     const project = await projectsColl.findOne({ id: Number(currentProjectId) });
@@ -192,10 +197,15 @@ export class TaskManager {
           }
         } else {
           if (Number(score) > 40) {
-            await tasksColl.updateOne(
-              { project: Number(projectId), id: Number(taskId) },
-              { $push: { annotations: annotation } },
-            );
+            const data = {
+              created_username: userId,
+              started_at: new Date().toISOString(),
+              result: annotation,
+              project: String(projectId),
+            };
+            await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
+              $push: { annotations: data },
+            } as any);
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         }
@@ -203,13 +213,15 @@ export class TaskManager {
         return this.taskAssigned(userId);
       } else if (step === 'gt') {
         if (Number(score) > 40) {
-          console.log(projectId, taskId);
-          await tasksColl.updateOne(
-            { project: Number(projectId), id: Number(taskId) },
-            { $push: { annotations: { $each: annotation } } },
-          );
-
-          console.log('Annotation added');
+          const data = {
+            created_username: userId,
+            started_at: new Date().toISOString(),
+            result: annotation,
+            project: String(projectId),
+          };
+          await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
+            $push: { annotations: data },
+          } as any);
         }
 
         await this.redis.hset(`user:${userId}`, 'step', '');
