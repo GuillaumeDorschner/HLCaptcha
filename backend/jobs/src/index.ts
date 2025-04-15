@@ -7,11 +7,9 @@ import { run as runDeleteRedis } from './deleteRedis';
 async function main() {
   try {
     // console.log('Starting delete Mongo job...');
-    // await runDeleteMongo(); // For dev only
     // console.log('Delete job completed successfully ✅');
 
     // console.log('Starting delete Redis job...');
-    // await runDeleteRedis(); // For dev only
     // console.log('Delete Redis job completed successfully ✅');
 
     console.log('Starting Projects job...');
