@@ -1,6 +1,8 @@
+import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
 
+const SECRET = process.env.OIDC_SECRET || 'a-string-secret-at-least-256-bits-long';
 const WS_PORT = Number(process.env.WS_PORT) || 4000;
 
 export class WebSocketManager {
@@ -36,19 +38,33 @@ export class WebSocketManager {
 
   private async handleMessage(ws: WebSocket, message: any) {
     try {
+      const token = message.data.token;
+      if (!token) {
+        ws.send(JSON.stringify({ event: 'error', message: 'Token is required' }));
+        return;
+      }
+
+      let decoded: any;
+      try {
+        decoded = jwt.verify(token, SECRET);
+      } catch (err) {
+        ws.send(JSON.stringify({ event: 'error', message: 'Invalid token' }));
+        return;
+      }
+
+      const userId = decoded.sub;
+
       switch (message.event) {
         case 'init_captcha':
           {
-            const data = await this.taskManager.taskAssigned(message.data.userId);
+            const data = await this.taskManager.taskAssigned(userId);
             ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
           }
           break;
 
         case 'task_completed':
           {
-            const userId = message.data.userId;
             const data = message.data;
-
             const answer = await this.taskManager.verifyTask(userId, data);
 
             ws.send(JSON.stringify({ event: 'task_assigned', data: answer }));

@@ -23,6 +23,8 @@ interface CaptchaProps {
   onTaskComplete?: (data: any) => void;
 }
 
+const token = Cookies.get('access_token');
+
 /**
  * Captcha Component
  *
@@ -85,13 +87,14 @@ const Captcha = ({
       return;
     }
 
-    const userId = Cookies.get('access_token'); // TODO: implement a JWT to verify the userId authentication
-
-    if (!userId) {
+    // TODO: implement a JWT to verify the userId authentication
+    // TODO: make a general approach to get the id
+    if (!token) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
-      return; // TODO: return to the oauth
+      return;
     }
+    console.log(token);
 
     const wsClient = new WebSocket(`ws://${DOMAIN}:${WS_PORT}/`);
     setWs(wsClient);
@@ -100,9 +103,7 @@ const Captcha = ({
       wsClient.send(
         JSON.stringify({
           event: 'init_captcha',
-          data: { userId, mode: 'labeling' },
-          userId: userId,
-          mode: 'labeling',
+          data: { token, mode: 'labeling' },
         }),
       );
     };
@@ -150,6 +151,7 @@ const Captcha = ({
       const data = {
         project: project,
         taskId: task,
+        token,
         data: annotationData,
       };
 

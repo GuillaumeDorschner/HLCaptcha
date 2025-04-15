@@ -16,7 +16,7 @@ export type TasksCompletedMessage = WSMessageBase<TasksCompleted, 'task_complete
 export type CaptchaCompleteMessage = WSMessageBase<CaptchaComplete, 'captcha_complete'>;
 
 export interface InitCaptcha {
-  userId: string;
+  token: string;
   mode: 'labeling' | 'labeling_and_bot_detection' | 'bot_detection';
 }
 
@@ -27,6 +27,7 @@ export interface TaskAssigned {
 }
 
 export interface TasksCompleted {
+  token: string;
   project: string;
   taskId: string;
   data: [];
