@@ -192,7 +192,10 @@ export class TaskManager {
           }
         } else {
           if (Number(score) > 40) {
-            await tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
+            await tasksColl.updateOne(
+              { project: Number(projectId), id: Number(taskId) },
+              { $push: { annotations: annotation } },
+            );
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         }
@@ -201,7 +204,11 @@ export class TaskManager {
       } else if (step === 'gt') {
         if (Number(score) > 40) {
           console.log(projectId, taskId);
-          tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
+          await tasksColl.updateOne(
+            { project: Number(projectId), id: Number(taskId) },
+            { $push: { annotations: { $each: annotation } } },
+          );
+
           console.log('Annotation added');
         }
 
