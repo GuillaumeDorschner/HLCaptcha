@@ -7,7 +7,7 @@ export interface WSMessageBase<T, E extends WSEvent> {
 
 export type WSMessage = WSClientToServer | WSServerToClient;
 
-export type WSClientToServer = InitCaptchaMessage;
+export type WSClientToServer = InitCaptchaMessage | TasksCompletedMessage;
 export type WSServerToClient = TaskAssignedMessage | CaptchaCompleteMessage;
 
 export type InitCaptchaMessage = WSMessageBase<InitCaptcha, 'init_captcha'>;
@@ -30,7 +30,7 @@ export interface TasksCompleted {
   token: string;
   project: string;
   taskId: string;
-  data: [];
+  data: any[];
 }
 export interface CaptchaComplete {
   status: 'done' | 'fail' | 'error';
