@@ -1,6 +1,6 @@
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
-import { TaskAssigned, CaptchaComplete } from 'shared';
+import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMessage, CaptchaComplete } from 'shared';
 
 export class TaskManager {
   private redis: Redis;
@@ -25,7 +25,7 @@ export class TaskManager {
     this.DOMAIN = process.env.DOMAIN;
   }
 
-  async taskAssigned(userId: string): Promise<TaskAssigned | CaptchaComplete | { error: string }> {
+  async taskAssigned(userId: string): Promise<WSServerToClient | { error: string }> {
     const redisData = await this.redis.hgetall(`user:${userId}`);
     const mongoClient = await this.mongo.connect();
     const db = mongoClient.db(this.dbName);
@@ -68,7 +68,12 @@ export class TaskManager {
       const answer: CaptchaComplete = {
         status: 'done',
       };
-      return answer;
+
+      const final: CaptchaCompleteMessage = {
+        event: 'captcha_complete',
+        data: answer,
+      };
+      return final;
     }
 
     if (step === 'verify') {
@@ -124,10 +129,15 @@ export class TaskManager {
       lsfConfig: lsfConfig,
     };
 
-    return data;
+    const final: TaskAssignedMessage = {
+      event: 'task_assigned',
+      data: data,
+    };
+
+    return final;
   }
 
-  async verifyTask(userId: string, data: any): Promise<TaskAssigned | CaptchaComplete | { error: string }> {
+  async verifyTask(userId: string, data: any): Promise<WSServerToClient | { error: string }> {
     try {
       const redisData = await this.redis.hgetall(`user:${userId}`);
       const redisProject = await this.redis.hgetall(`project:${redisData.projectId}`);
@@ -229,13 +239,22 @@ export class TaskManager {
         const answer: CaptchaComplete = {
           status: 'done',
         };
-        return answer;
+
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        return final;
       } else {
         const answer: CaptchaComplete = {
           status: 'error',
           message: 'Invalid step',
         };
-        return answer;
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        return final;
       }
     } catch (error) {
       console.error('Error in verifyTask:', error);

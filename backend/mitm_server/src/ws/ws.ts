@@ -57,8 +57,8 @@ export class WebSocketManager {
       switch (message.event) {
         case 'init_captcha':
           {
-            const data = await this.taskManager.taskAssigned(userId);
-            ws.send(JSON.stringify({ event: 'task_assigned', data: data }));
+            const answer = await this.taskManager.taskAssigned(userId);
+            ws.send(JSON.stringify(answer));
           }
           break;
 
@@ -67,7 +67,7 @@ export class WebSocketManager {
             const data = message.data;
             const answer = await this.taskManager.verifyTask(userId, data);
 
-            ws.send(JSON.stringify({ event: 'task_assigned', data: answer }));
+            ws.send(JSON.stringify(answer));
           }
           break;
 
