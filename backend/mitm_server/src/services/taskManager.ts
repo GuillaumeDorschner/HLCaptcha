@@ -42,8 +42,12 @@ export class TaskManager {
 
     // no user
     if (Object.keys(redisData).length === 0) {
-      currentProjectId = await this.redis.srandmember('projects');
-      if (!currentProjectId) throw new Error('No projects available');
+      // Select a random project for new user
+      const randomProjectId = await this.redis.srandmember('projects');
+      if (!randomProjectId) {
+        throw new Error('No projects available in the system');
+      }
+      currentProjectId = randomProjectId;
 
       await this.redis.hset(`user:${userId}`, {
         id: userId,
