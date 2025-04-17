@@ -1,13 +1,13 @@
 FROM node:20 AS build-env
 WORKDIR /workspace
 RUN npm install -g pnpm
-COPY package.json pnpm-lock.yaml tsconfig.json pnpm-workspace.yaml ./
-COPY backend/mitm_server/ backend/mitm_server/.
-COPY shared/ shared/.
 
+COPY . .           
 RUN pnpm install
 RUN pnpm run -r build
-RUN pnpm deploy --legacy --filter="./backend/mitm_server" /tmp
+
+RUN pnpm config set loglevel warn \
+ && pnpm deploy --legacy --prod --filter="./backend/mitm_server" /tmp
 
 FROM gcr.io/distroless/nodejs20-debian12
 WORKDIR /app
