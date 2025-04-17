@@ -1,3 +1,4 @@
+# TODO: optimize the build for runner
 FROM node:20 AS build-env
 WORKDIR /workspace
 RUN npm install -g pnpm
