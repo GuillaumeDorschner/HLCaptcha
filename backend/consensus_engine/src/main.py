@@ -74,6 +74,14 @@ async def health_check():
         "version": "1.0.0"
     }
 
+@app.get("/api/health", tags=["Health"])
+async def health_check():
+    return {
+        "status": "ok",
+        "service": "Captcha Consensus Engine",
+        "version": "1.0.0"
+    }
+
 # ----------------- router -----------------
 app.include_router(api_router, prefix="/api/v1")
 
