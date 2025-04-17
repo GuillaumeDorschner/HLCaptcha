@@ -1,14 +1,106 @@
 services:
-  frontend:
-    build:
-      context: .
-      dockerfile: front.Dockerfile
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    ports:
+      - '80:80'
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/nginx.conf
+    healthcheck:
+      test: ['CMD', 'service', 'nginx', 'status']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  redis:
+    image: redis:7
     env_file:
       - .env
     ports:
-      - '${FRONT_PORT}:${FRONT_PORT}'
+      - '${REDIS_PORT}:${REDIS_PORT}'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - ./database/redis/data:/data
     depends_on:
-      mitm_server:
+      nginx:
+        condition: service_healthy
+
+  mongodb:
+    image: mongo:6
+    env_file:
+      - .env
+    ports:
+      - '${MONGO_PORT}:${MONGO_PORT}'
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 })']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - ./database/mongoDB/data:/data
+    depends_on:
+      nginx:
+        condition: service_healthy
+
+  label_studio:
+    image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
+    env_file:
+      - .env
+    ports:
+      - '${LABELSTUDIO_PORT}:${LABELSTUDIO_PORT}'
+    healthcheck:
+      test: ['CMD-SHELL', './backend/label_studio/healthcheck.sh']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - ./backend/label_studio/data:/label_studio/data
+    depends_on:
+      nginx:
+        condition: service_healthy
+
+  consensus_engine:
+    build:
+      context: .
+      dockerfile: consensus_engine.Dockerfile
+    env_file:
+      - .env
+    ports:
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+    healthcheck:
+      test: ['CMD-SHELL', './backend/consensus_engine/healthcheck.sh']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    depends_on:
+      nginx:
+        condition: service_healthy
+
+  jobs:
+    build:
+      context: .
+      dockerfile: jobs.Dockerfile
+    env_file:
+      - .env
+    ports:
+      - '${JOBS_PORT}:${JOBS_PORT}'
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
         condition: service_healthy
 
   mitm_server:
@@ -29,80 +121,14 @@ services:
       jobs:
         condition: service_completed_successfully
 
-  jobs:
+  frontend:
     build:
       context: .
-      dockerfile: jobs.Dockerfile
+      dockerfile: front.Dockerfile
     env_file:
       - .env
     ports:
-      - '${JOBS_PORT}:${JOBS_PORT}'
+      - '${FRONT_PORT}:${FRONT_PORT}'
     depends_on:
-      redis:
+      mitm_server:
         condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      label_studio:
-        condition: service_healthy
-      consensus_engine:
-        condition: service_healthy
-
-  consensus_engine:
-    build:
-      context: .
-      dockerfile: consensus_engine.Dockerfile
-    env_file:
-      - .env
-    ports:
-      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
-    healthcheck:
-      test: ['CMD-SHELL', './backend/consensus_engine/healthcheck.sh']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-
-  label_studio:
-    image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
-    env_file:
-      - .env
-    ports:
-      - '${LABELSTUDIO_PORT}:${LABELSTUDIO_PORT}'
-    healthcheck:
-      test: ['CMD-SHELL', './backend/label_studio/healthcheck.sh']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    volumes:
-      - ./backend/label_studio/data:/label_studio/data
-
-  redis:
-    image: redis:7
-    env_file:
-      - .env
-    ports:
-      - '${REDIS_PORT}:${REDIS_PORT}'
-    healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    volumes:
-      - ./database/redis/data:/data
-
-  mongodb:
-    image: mongo:6
-    env_file:
-      - .env
-    ports:
-      - '${MONGO_PORT}:${MONGO_PORT}'
-    healthcheck:
-      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 })']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    volumes:
-      - ./database/mongoDB/data:/data
