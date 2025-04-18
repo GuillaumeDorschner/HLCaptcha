@@ -2,6 +2,7 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
+COPY backend/consensus_engine/healthcheck.sh ./healthcheck.sh
 COPY backend/consensus_engine/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
