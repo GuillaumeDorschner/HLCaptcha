@@ -96,7 +96,7 @@ services:
     ports:
       - '${MITM_PORT}:${MITM_PORT}'
     healthcheck:
-      test: ['CMD-SHELL', './healthcheck.js']
+      test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
       interval: 10s
       timeout: 5s
       retries: 5
