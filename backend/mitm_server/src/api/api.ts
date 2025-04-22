@@ -62,7 +62,7 @@ export class APIServer {
     });
     this.app.get('/health', async (req: any, res: any) => {
       try {
-        res.json({ status: 'healthy' });
+        res.json({ status: 'ok' });
       } catch (error: unknown) {
         console.error('Health check error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -71,7 +71,7 @@ export class APIServer {
     });
     this.app.get('/api/health', async (req: any, res: any) => {
       try {
-        res.json({ status: 'healthy' });
+        res.json({ status: 'ok' });
       } catch (error: unknown) {
         console.error('Health check error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
