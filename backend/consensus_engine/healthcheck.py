@@ -22,7 +22,7 @@ def main():
             print('Error parsing JSON response body:', err, file=sys.stderr)
             sys.exit(1)
 
-        if payload.get('healthy') is True:
+        if payload.get('status') == 'ok':
             sys.exit(0)
         else:
             print('Unhealthy response received:', body, file=sys.stderr)
