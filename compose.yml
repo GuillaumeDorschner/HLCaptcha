@@ -56,7 +56,7 @@ services:
     ports:
       - '${LABELSTUDIO_PORT}:${LABELSTUDIO_PORT}'
     healthcheck:
-      test: ['CMD-SHELL', './backend/label_studio/healthcheck.sh'] # TODO: do it there since i didn't build the image (remove the script)
+      test: ['CMD-SHELL', 'curl --fail http://localhost:${LABELSTUDIO_PORT}/health || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
