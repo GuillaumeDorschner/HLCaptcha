@@ -95,6 +95,7 @@ services:
       - .env
     ports:
       - '${MITM_PORT}:${MITM_PORT}'
+      - '${MITM_WS_PORT}:${MITM_WS_PORT}'
     healthcheck:
       test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
       interval: 10s
