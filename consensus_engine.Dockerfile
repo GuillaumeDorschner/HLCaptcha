@@ -1,34 +1,28 @@
-FROM python:3.11-slim
+FROM python:3.11-slim AS base
+
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE 1
+ENV PYTHONFAULTHANDLER 1
+
+FROM base AS python-deps
+
+WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc
+
+RUN python -m venv .venv
+COPY backend/consensus_engine/requirements.txt requirements.txt
+RUN pip install -r requirements.txt
+
+
+FROM gcr.io/distroless/python3
 
 WORKDIR /app
 
-COPY backend/consensus_engine/healthcheck.py .
-COPY backend/consensus_engine/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=python-deps /app/.venv/lib/python3.11/site-packages /app/site-packages
 
-COPY backend/consensus_engine/src ./src
+ENV PYTHONPATH /app/site-packages
+COPY backend/consensus_engine /app
 
 EXPOSE 5000
-
-CMD ["python", "src/main.py"]
-
-
-# TODO: For the futur distroless
-
-# FROM python:3-slim AS build-env
-# WORKDIR /app
-
-# COPY requirements.txt .
-# RUN pip install --upgrade pip \
- # && pip install --target=/app/libs -r requirements.txt
-
-# COPY . .
-
-# FROM gcr.io/distroless/python3
-# COPY --from=build-env /app /app
-# WORKDIR /app
-# ENV PYTHONPATH=/app/libs
-# CMD ["/app/src/main.py"]
-# # TODO: problem with pydantic and distroless image   File "/app/libs/pydantic_core/__init__.py", line 6, in <module>
-# #    from ._pydantic_core import (
-# #        ModuleNotFoundError: No module named 'pydantic_core._pydantic_core'
+ENTRYPOINT ["python", "/app/main.py"]
