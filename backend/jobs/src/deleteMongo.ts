@@ -1,7 +1,7 @@
 import { MongoClient } from 'mongodb';
 
 const client = new MongoClient(
-  `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+  `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
 );
 
 async function resetDatabase() {

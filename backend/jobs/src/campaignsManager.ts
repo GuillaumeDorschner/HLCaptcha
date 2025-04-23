@@ -3,7 +3,7 @@ import { MongoClient } from 'mongodb';
 export async function syncLSProjects(): Promise<void> {
   try {
     const client = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
     );
     await client.connect();
     const db = client.db('mydatabase');
@@ -22,16 +22,20 @@ export async function syncLSProjects(): Promise<void> {
     // loop insert projects
     // TODO: If deletes and adds happen simultaneously, be careful as Label Studio creates IDs for deletions.
     // We may need to add timestamp verification or accept this limitation.
+    console.log(dataProjects);
     for (let project of projects) {
       let idProject = null;
       console.log(`\n--- Project: ${project.id} ---`);
       const existing = await projectsColl.findOne({ id: project.id });
-      const tasksResponse = await fetch(`http://localhost:8080/api/tasks/?project=${project.id}&fields=all`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
+      const tasksResponse = await fetch(
+        `http://${process.env.DOMAIN}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
+          },
         },
-      });
+      );
 
       const tasks = (await tasksResponse.json()).tasks;
 

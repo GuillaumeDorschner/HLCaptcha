@@ -6,7 +6,7 @@ const timeout = 1000 * 60;
 async function createGT(): Promise<void> {
   try {
     const client = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
     );
     await client.connect();
     const db = client.db('mydatabase');
