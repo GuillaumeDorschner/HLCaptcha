@@ -67,6 +67,12 @@ services:
       nginx:
         condition: service_healthy
 
+  minio:
+    image: docker.io/bitnami/minio:2022
+    ports:
+      - '${MINIO_PORT}:9000'
+      - '${MINIO_PORT_CONSOLE}:9001'
+
   consensus_engine:
     build:
       context: .
@@ -87,39 +93,39 @@ services:
 
   # if jobs existe in compose use it for jobs
 
-  mitm_server:
-    build:
-      context: .
-      dockerfile: mitm_server.Dockerfile
-    env_file:
-      - .env
-    ports:
-      - '${MITM_PORT}:${MITM_PORT}'
-      - '${MITM_WS_PORT}:${MITM_WS_PORT}'
-    healthcheck:
-      test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    depends_on:
-      redis:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      label_studio:
-        condition: service_healthy
-      consensus_engine:
-        condition: service_healthy
+  # mitm_server:
+  #   build:
+  #     context: .
+  #     dockerfile: mitm_server.Dockerfile
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - '${MITM_PORT}:${MITM_PORT}'
+  #     - '${MITM_WS_PORT}:${MITM_WS_PORT}'
+  #   healthcheck:
+  #     test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #     start_period: 30s
+  #   depends_on:
+  #     redis:
+  #       condition: service_healthy
+  #     mongodb:
+  #       condition: service_healthy
+  #     label_studio:
+  #       condition: service_healthy
+  #     consensus_engine:
+  #       condition: service_healthy
 
-  frontend:
-    build:
-      context: .
-      dockerfile: front.Dockerfile
-    env_file:
-      - .env
-    ports:
-      - '${FRONT_PORT}:${FRONT_PORT}'
-    depends_on:
-      mitm_server:
-        condition: service_healthy
+  # frontend:
+  #   build:
+  #     context: .
+  #     dockerfile: front.Dockerfile
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - '${FRONT_PORT}:${FRONT_PORT}'
+  #   depends_on:
+  #     mitm_server:
+  #       condition: service_healthy
