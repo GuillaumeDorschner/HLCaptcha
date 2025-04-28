@@ -53,6 +53,24 @@ We welcome contributions to the Captcha Labeling System project! If you're inter
 
 As usual ! Then wait for the review of your PR, and we will merge it if everything is good.
 
+## Next ?
+
+to finish the captchat you still need the following:
+
+1. create 1 or more projects in Label Studio
+   1. if the data will be store via minio
+   2. create a host in minio in the `/etc/hosts` file:
+   ```
+   127.0.0.1 minio
+   ```
+   3. create a bucket in minio in public
+   4. create an access key
+   5. connect the bucket to Label Studio
+   6. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
+   7. sync ls to minio
+2. Run Jobs to sync mongo & redis
+3. Open the frontend to test the captcha
+
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
