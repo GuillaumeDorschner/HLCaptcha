@@ -10,7 +10,7 @@ export class TaskManager {
   private dbName;
 
   constructor() {
-    this.dbName = process.env.MONGO_DB_NAME;
+    this.dbName = process.env.MONGO_INITDB_DATABASE;
     this.redis = new Redis({
       host: process.env.REDIS_HOST,
       port: Number(process.env.REDIS_PORT),
