@@ -40,6 +40,7 @@ export class WebSocketManager {
     try {
       const token = message.data.token;
       if (!token) {
+        console.error('Token is required');
         ws.send(JSON.stringify({ event: 'error', message: 'Token is required' }));
         return;
       }
@@ -48,6 +49,7 @@ export class WebSocketManager {
       try {
         decoded = jwt.verify(token, SECRET);
       } catch (err) {
+        console.error('Token verification failed:', err);
         ws.send(JSON.stringify({ event: 'error', message: 'Invalid token' }));
         return;
       }
