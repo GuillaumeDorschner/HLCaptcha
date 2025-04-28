@@ -18,7 +18,7 @@ export class TaskManager {
     });
 
     this.mongo = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@localhost:27017`,
     );
 
     this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;

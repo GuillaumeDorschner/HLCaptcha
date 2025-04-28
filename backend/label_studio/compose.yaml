@@ -8,7 +8,6 @@ services:
       - LABEL_STUDIO_USERNAME=default_user@localhost
       - LABEL_STUDIO_PASSWORD=njMu2fnoUkZwmW9u
       - LABEL_STUDIO_USER_TOKEN=1234567890
-      - LABEL_STUDIO_ACCESS_TOKEN=1234567890
       - fflag__feature_develop__prompts__dia_1829_jwt_token_auth=false
     healthcheck:
       test: ['CMD-SHELL', 'curl --fail http://localhost:8080/api/ || exit 1']

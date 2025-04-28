@@ -3,16 +3,19 @@ import { MongoClient } from 'mongodb';
 export async function syncLSProjects(): Promise<void> {
   try {
     const client = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
+    );
+    console.log(
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
     );
     await client.connect();
-    const db = client.db('mydatabase');
+    const db = client.db(process.env.MONGO_INITDB_DATABASE);
     const projectsColl = db.collection('Projects');
 
     const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSTUDIO_PORT}/api/projects/`, {
       method: 'GET',
       headers: {
-        Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
+        Authorization: `Token ${process.env.LABEL_STUDIO_USER_TOKEN}`,
       },
     });
 
@@ -32,7 +35,7 @@ export async function syncLSProjects(): Promise<void> {
         {
           method: 'GET',
           headers: {
-            Authorization: `Token ${process.env.LABEL_STUDIO_ACCESS_TOKEN}`,
+            Authorization: `Token ${process.env.LABEL_STUDIO_USER_TOKEN}`,
           },
         },
       );
