@@ -70,9 +70,11 @@ to finish the captchat you still need the following:
    7. sync ls to minio
 2. Run Jobs to sync mongo & redis
 3. Open the frontend to test the captcha
-   :::info
-   if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
-   :::
+
+:::info
+if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
+It's also recommended to use separate buckets for each project to avoid data conflicts.
+:::
 
 ## License
 
