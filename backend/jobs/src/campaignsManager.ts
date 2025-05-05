@@ -5,9 +5,6 @@ export async function syncLSProjects(): Promise<void> {
     const client = new MongoClient(
       `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
     );
-    console.log(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
-    );
     await client.connect();
     const db = client.db(process.env.MONGO_INITDB_DATABASE);
     const projectsColl = db.collection('Projects');
@@ -25,7 +22,6 @@ export async function syncLSProjects(): Promise<void> {
     // loop insert projects
     // TODO: If deletes and adds happen simultaneously, be careful as Label Studio creates IDs for deletions.
     // We may need to add timestamp verification or accept this limitation.
-    console.log(dataProjects);
     for (let project of projects) {
       let idProject = null;
       console.log(`\n--- Project: ${project.id} ---`);
