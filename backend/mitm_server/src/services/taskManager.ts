@@ -1,67 +1,105 @@
+import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
-import { TaskAssigned, CaptchaComplete } from 'shared';
+import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMessage, CaptchaComplete } from 'shared';
 
 export class TaskManager {
   private redis: Redis;
   private mongo: MongoClient;
-  private CONSENSUS_ENGINE_PORT;
-  private DOMAIN;
-  private dbName;
+  private DOMAIN: string;
+  private dbName: string;
+  private consensusHost: string;
+  private consensusPort: number;
 
   constructor() {
-    this.dbName = process.env.MONGO_DB_NAME;
+    this.dbName = MONGO.database;
+    this.redis = new Redis(REDIS);
+    this.mongo = new MongoClient(MONGO.uri);
+    this.consensusHost = CONSENSUS.host;
+    this.consensusPort = CONSENSUS.port;
+    this.DOMAIN = this.dbName = MONGO.database;
     this.redis = new Redis({
       host: process.env.REDIS_HOST,
       port: Number(process.env.REDIS_PORT),
       password: process.env.REDIS_PASSWORD,
     });
-
-    this.mongo = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
-    );
-
-    this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;
-    this.DOMAIN = process.env.DOMAIN;
   }
 
-  async taskAssigned(userId: string): Promise<TaskAssigned> {
+  async taskAssigned(userId: string): Promise<WSServerToClient | { error: string }> {
     const redisData = await this.redis.hgetall(`user:${userId}`);
-
-    if (Object.keys(redisData).length === 0) {
-      const randIdProject = await this.redis.srandmember('projects');
-      console.log(randIdProject);
-      const randIdTask = await this.redis.hget(`projects:${randIdProject}`, 'tasks');
-      console.log(randIdTask);
-      //   await this.redis.hset(`user:${userId}`, {
-      //     id: userId,
-      //     score: '50',
-      //     step: 'verify',
-      //     current_project: randIdProject,
-      //     current_task: currentTaskId,
-      //   });
+    const mongoClient = await this.mongo.connect();
+    const db = mongoClient.db(this.dbName);
+    const projectsColl = db.collection('Projects');
+    const tasksColl = db.collection('Tasks');
+    let step = redisData.step;
+    if (!step || step === '') {
+      step = 'verify';
     }
 
-    // const annotation = data.data;
-    // console.log(annotation);
-    // const score = redisData.score;
-    // const projectId = redisData.projectId;
-    // const taskId = redisData.taskId;
-    // const step = redisData.step;
-    // const mongoClient = await this.mongo.connect();
-    // const db = mongoClient.db(this.dbName);
-    // const tasksColl = db.collection('Tasks');
+    let currentProjectId = redisData.current_project;
+    let currentTaskId;
+    let allIdTask;
+
+    // no user
+    if (Object.keys(redisData).length === 0) {
+      // Select a random project for new user
+      const randomProjectId = await this.redis.srandmember('projects');
+      if (!randomProjectId) {
+        throw new Error('No projects available in the system');
+      }
+      currentProjectId = randomProjectId;
+
+      await this.redis.hset(`user:${userId}`, {
+        id: userId,
+        score: '50',
+        step: 'verify',
+        current_project: currentProjectId,
+      });
+    }
+
+    let projectRedis = await this.redis.hgetall(`projects:${currentProjectId}`);
+    const gtList = JSON.parse(projectRedis.gt || '[]');
+    const taskList = JSON.parse(projectRedis.tasks || '[]');
+
+    if (step === 'verify' && gtList.length <= 0) {
+      await this.redis.hset(`user:${userId}`, 'step', 'gt');
+      step = 'gt';
+    }
+    if (step === 'gt' && taskList.length <= 0) {
+      await this.redis.hset(`user:${userId}`, 'step', '');
+      step = '';
+
+      const answer: CaptchaComplete = {
+        status: 'done',
+      };
+
+      const final: CaptchaCompleteMessage = {
+        event: 'captcha_complete',
+        data: answer,
+      };
+      return final;
+    }
+
+    if (step === 'verify') {
+      allIdTask = gtList;
+    } else if (step === 'gt') {
+      allIdTask = taskList;
+      if (gtList.length <= 0 && taskList.length > 0) {
+        currentTaskId = taskList[0];
+      }
+    }
+
+    if (!currentTaskId) {
+      currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
+    }
+    await this.redis.hset(`user:${userId}`, 'current_task', currentTaskId);
+
+    const project = await projectsColl.findOne({ id: Number(currentProjectId) });
+    const task = await tasksColl.findOne({ project: Number(currentProjectId), id: Number(currentTaskId) });
+
     const lsfConfig = {
-      config: `
-        <View>
-          <Image name="img" value="$image"></Image>
-          <RectangleLabels name="tag" toName="img" fillOpacity="0.5" strokeWidth="5">
-            <Label value="cat"></Label>
-            <Label value="dogs" background="blue"></Label>
-          </RectangleLabels>
-        </View>
-      `,
-      description: 'descrition',
+      config: project?.label_config,
+      description: project?.description,
       interfaces: [
         'panel',
         'update',
@@ -84,35 +122,50 @@ export class TaskManager {
         predictions: [],
         id: 1,
         data: JSON.stringify({
-          image:
-            'https://images.pexels.com/photos/2071882/pexels-photo-2071882.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500',
+          image: `http://localhost:8080${task?.data.image}`, // TODO: make a geneal approach to redrect to the labelstudio and make other than the images
         }),
       },
     };
 
     const data: TaskAssigned = {
-      project: '1',
-      taskId: '1',
+      project: String(project?.id),
+      taskId: String(task?.id),
       lsfConfig: lsfConfig,
     };
-    // TODO: redis set step and projectId taskId
 
-    return data;
+    const final: TaskAssignedMessage = {
+      event: 'task_assigned',
+      data: data,
+    };
+
+    return final;
   }
 
-  async verifyTask(userId: string, data: any): Promise<TaskAssigned | CaptchaComplete | { error: string }> {
+  async verifyTask(userId: string, data: any): Promise<WSServerToClient | { error: string }> {
     try {
       const redisData = await this.redis.hgetall(`user:${userId}`);
       const redisProject = await this.redis.hgetall(`project:${redisData.projectId}`);
       const annotation = data.data;
-      console.log(annotation);
+      const projectIdSend = data.project;
+      const taskIdSend = data.taskId;
       const score = redisData.score;
-      const projectId = redisData.projectId;
-      const taskId = redisData.taskId;
+      const projectId = redisData.current_project;
+      const taskId = redisData.current_task;
       const step = redisData.step;
       const mongoClient = await this.mongo.connect();
       const db = mongoClient.db(this.dbName);
       const tasksColl = db.collection('Tasks');
+
+      if (!projectId || !taskId) {
+        return { error: 'Project ID or Task ID not found' };
+      }
+
+      if (projectIdSend !== Number(projectId)) {
+        return { error: 'Project ID does not match' };
+      }
+      if (taskIdSend !== Number(taskId)) {
+        return { error: 'Task ID does not match' };
+      }
 
       if (step === 'verify') {
         if (redisProject.gt.length > 0) {
@@ -128,7 +181,7 @@ export class TaskManager {
           }
 
           // TODO: test the consensus response
-          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.consensusPort}/verify`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -151,7 +204,15 @@ export class TaskManager {
           }
         } else {
           if (Number(score) > 40) {
-            await tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
+            const data = {
+              created_username: userId,
+              started_at: new Date().toISOString(),
+              result: annotation,
+              project: String(projectId),
+            };
+            await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
+              $push: { annotations: data },
+            } as any);
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         }
@@ -159,7 +220,15 @@ export class TaskManager {
         return this.taskAssigned(userId);
       } else if (step === 'gt') {
         if (Number(score) > 40) {
-          tasksColl.updateOne({ project: projectId, id: taskId }, { $push: { annotations: annotation } });
+          const data = {
+            created_username: userId,
+            started_at: new Date().toISOString(),
+            result: annotation,
+            project: String(projectId),
+          };
+          await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
+            $push: { annotations: data },
+          } as any);
         }
 
         await this.redis.hset(`user:${userId}`, 'step', '');
@@ -167,13 +236,22 @@ export class TaskManager {
         const answer: CaptchaComplete = {
           status: 'done',
         };
-        return answer;
+
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        return final;
       } else {
         const answer: CaptchaComplete = {
           status: 'error',
           message: 'Invalid step',
         };
-        return answer;
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        return final;
       }
     } catch (error) {
       console.error('Error in verifyTask:', error);

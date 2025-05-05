@@ -11,6 +11,7 @@ RUN pnpm deploy --legacy --filter="./backend/mitm_server" /tmp
 
 FROM gcr.io/distroless/nodejs20-debian12
 WORKDIR /app
+COPY --from=build-env /workspace/backend/mitm_server/healthcheck.js ./healthcheck.js
 COPY --from=build-env /tmp/dist ./dist
 COPY --from=build-env /tmp/node_modules ./node_modules
 CMD ["dist/index.js"]

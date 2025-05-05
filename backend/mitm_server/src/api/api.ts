@@ -3,9 +3,6 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import bodyParser from 'body-parser';
 
-const DOMAIN = process.env.DOMAIN;
-const LABEL_PORT = process.env.LABELSUTDIO_PORT || 8080;
-
 export class APIServer {
   private app = express();
 
@@ -62,7 +59,7 @@ export class APIServer {
     });
     this.app.get('/health', async (req: any, res: any) => {
       try {
-        res.json({ status: 'healthy' });
+        res.json({ status: 'ok' });
       } catch (error: unknown) {
         console.error('Health check error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);
@@ -71,7 +68,7 @@ export class APIServer {
     });
     this.app.get('/api/health', async (req: any, res: any) => {
       try {
-        res.json({ status: 'healthy' });
+        res.json({ status: 'ok' });
       } catch (error: unknown) {
         console.error('Health check error:', error);
         const errorMessage = error instanceof Error ? error.message : String(error);

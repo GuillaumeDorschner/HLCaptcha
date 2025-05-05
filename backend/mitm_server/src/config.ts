@@ -1,0 +1,60 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  MITM_PORT: z
+    .string()
+    .transform((val) => Number(val))
+    .default('3000'),
+  WS_PORT: z
+    .string()
+    .transform((val) => Number(val))
+    .default('4000'),
+
+  REDIS_HOST: z.string(),
+  REDIS_PORT: z.string().transform((val) => Number(val)),
+  REDIS_PASSWORD: z.string().optional(),
+
+  MONGO_INITDB_DATABASE: z.string(),
+  MONGO_INITDB_ROOT_USERNAME: z.string(),
+  MONGO_INITDB_ROOT_PASSWORD: z.string(),
+  MONGO_PORT: z.string().transform((val) => Number(val)),
+  DOMAIN: z.string(),
+
+  CONSENSUS_ENGINE_PORT: z.string().transform((val) => Number(val)),
+
+  OIDC_SECRET: z.string().min(32, 'OIDC_SECRET must be at least 32 characters'),
+
+  LABELSTUDIO_PORT: z
+    .string()
+    .transform((val) => Number(val))
+    .default('8080'),
+
+  JOBS_THRESHOLD_BEFORE_GT: z
+    .string()
+    .transform((val) => Number(val))
+    .default('50'),
+});
+
+export const config = envSchema.parse(process.env);
+
+export const MITM_PORT = config.MITM_PORT;
+export const WS_PORT = config.WS_PORT;
+export const REDIS = {
+  host: config.REDIS_HOST,
+  port: config.REDIS_PORT,
+  password: config.REDIS_PASSWORD,
+};
+export const MONGO = {
+  uri: `mongodb://${config.MONGO_INITDB_ROOT_USERNAME}:${config.MONGO_INITDB_ROOT_PASSWORD}@${config.DOMAIN}:${config.MONGO_PORT}`,
+  database: config.MONGO_INITDB_DATABASE,
+};
+export const DOMAIN = config.DOMAIN;
+export const CONSENSUS = {
+  host: config.DOMAIN,
+  port: config.CONSENSUS_ENGINE_PORT,
+};
+// export const JOBS_THRESHOLD_BEFORE_GT = config.JOBS_THRESHOLD_BEFORE_GT;
+export const AUTH = {
+  oidcSecret: config.OIDC_SECRET,
+};
+export const LABELSTUDIO_PORT = config.LABELSTUDIO_PORT;

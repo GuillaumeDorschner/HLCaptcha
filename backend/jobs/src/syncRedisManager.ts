@@ -4,10 +4,10 @@ import { MongoClient } from 'mongodb';
 async function createLSInMongoDB(): Promise<void> {
   try {
     const mongoClient = new MongoClient(
-      `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
     );
     await mongoClient.connect();
-    const db = mongoClient.db('mydatabase');
+    const db = mongoClient.db(process.env.MONGO_INITDB_DATABASE);
     const tasksColl = db.collection('Tasks');
     const projectNotFinishId = await tasksColl.distinct('project', {
       ground_truth: null,
