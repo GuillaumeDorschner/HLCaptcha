@@ -2,7 +2,7 @@ import { WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-
+// TODO: ping pong ws connection healthcheck
 const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
