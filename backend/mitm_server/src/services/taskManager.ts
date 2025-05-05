@@ -1,3 +1,4 @@
+import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
 import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMessage, CaptchaComplete } from 'shared';
@@ -5,24 +6,23 @@ import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMes
 export class TaskManager {
   private redis: Redis;
   private mongo: MongoClient;
-  private CONSENSUS_ENGINE_PORT;
-  private DOMAIN;
-  private dbName;
+  private DOMAIN: string;
+  private dbName: string;
+  private consensusHost: string;
+  private consensusPort: number;
 
   constructor() {
-    this.dbName = process.env.MONGO_INITDB_DATABASE;
+    this.dbName = MONGO.database;
+    this.redis = new Redis(REDIS);
+    this.mongo = new MongoClient(MONGO.uri);
+    this.consensusHost = CONSENSUS.host;
+    this.consensusPort = CONSENSUS.port;
+    this.DOMAIN = this.dbName = MONGO.database;
     this.redis = new Redis({
       host: process.env.REDIS_HOST,
       port: Number(process.env.REDIS_PORT),
       password: process.env.REDIS_PASSWORD,
     });
-
-    this.mongo = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@localhost:27017`,
-    );
-
-    this.CONSENSUS_ENGINE_PORT = process.env.CONSENSUS_ENGINE_PORT;
-    this.DOMAIN = process.env.DOMAIN;
   }
 
   async taskAssigned(userId: string): Promise<WSServerToClient | { error: string }> {
@@ -155,13 +155,6 @@ export class TaskManager {
       const mongoClient = await this.mongo.connect();
       const db = mongoClient.db(this.dbName);
       const tasksColl = db.collection('Tasks');
-      console.log('Redis data:', redisData);
-      console.log('data:', data);
-      // console.log('annotation:', annotation);
-      console.log('projectIdSend:', projectIdSend);
-      console.log('taskIdSend:', taskIdSend);
-      console.log('projectId:', projectId);
-      console.log('taskId:', taskId);
 
       if (!projectId || !taskId) {
         return { error: 'Project ID or Task ID not found' };
@@ -188,7 +181,7 @@ export class TaskManager {
           }
 
           // TODO: test the consensus response
-          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.CONSENSUS_ENGINE_PORT}/verify`, {
+          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.consensusPort}/verify`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

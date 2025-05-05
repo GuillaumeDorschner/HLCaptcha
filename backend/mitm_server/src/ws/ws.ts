@@ -1,9 +1,9 @@
+import { WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
 
-const SECRET = process.env.OIDC_SECRET || 'a-string-secret-at-least-256-bits-long';
-const WS_PORT = Number(process.env.WS_PORT) || 4000;
+const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
   private ws: WebSocketServer;

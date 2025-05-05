@@ -3,9 +3,6 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import bodyParser from 'body-parser';
 
-const DOMAIN = process.env.DOMAIN;
-const LABEL_PORT = process.env.LABELSUTDIO_PORT || 8080;
-
 export class APIServer {
   private app = express();
 
