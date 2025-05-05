@@ -1,8 +1,8 @@
 FROM python:3.11-slim AS base
 
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONFAULTHANDLER 1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONFAULTHANDLER=1
 
 FROM base AS python-deps
 
@@ -21,7 +21,7 @@ WORKDIR /app
 
 COPY --from=python-deps /app/.venv/lib/python3.11/site-packages /app/site-packages
 
-ENV PYTHONPATH /app/site-packages
+ENV PYTHONPATH=/app/site-packages
 COPY backend/consensus_engine /app
 
 EXPOSE 5000
