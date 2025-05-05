@@ -8,13 +8,8 @@ services:
     env_file:
       - ../../.env
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
-      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
     volumes:
       - ./data:/data/db
-    # healthcheck: # should be down on kube not in docker
-    #   test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
-    #   interval: 10s
-    #   retries: 3
-    #   timeout: 5s

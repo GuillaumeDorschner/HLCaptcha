@@ -1,13 +1,13 @@
 import { MongoClient } from 'mongodb';
 
 const client = new MongoClient(
-  `mongodb://${process.env.MONGO_ROOT_USER}:${process.env.MONGO_ROOT_PASSWORD}@localhost:27017`,
+  `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
 );
 
 async function resetDatabase() {
   try {
     await client.connect();
-    const db = client.db('mydatabase');
+    const db = client.db(process.env.MONGO_INITDB_DATABASE);
     await db.dropDatabase(); // delete all 💣
     console.log(`Database dropped.`);
   } catch (error) {
