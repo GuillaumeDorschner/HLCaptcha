@@ -1,20 +1,20 @@
 services:
-  nginx:
-    image: nginx:1.25-alpine
-    container_name: nginx
-    ports:
-      - '80:80'
-      - '443:443'
-    env_file:
-      - .env
-    volumes:
-      - ./infra/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
-    healthcheck:
-      test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
+  # nginx:
+  #   image: nginx:1.25-alpine
+  #   container_name: nginx
+  #   ports:
+  #     - '80:80'
+  #     - '443:443'
+  #   env_file:
+  #     - .env
+  #   volumes:
+  #     - ./infra/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+  #   healthcheck:
+  #     test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 10s
 
   redis:
     image: redis:7
@@ -31,9 +31,9 @@ services:
       start_period: 30s
     volumes:
       - ./database/redis/data:/data
-    depends_on:
-      nginx:
-        condition: service_healthy
+    # depends_on:
+    #   nginx:
+    #     condition: service_healthy
 
   mongodb:
     image: mongo:6
@@ -49,9 +49,9 @@ services:
       start_period: 30s
     volumes:
       - ./database/mongoDB/data:/data
-    depends_on:
-      nginx:
-        condition: service_healthy
+    # depends_on:
+    #   nginx:
+    #     condition: service_healthy
 
   label_studio: # TODO: use the last version like in the docker compose /labelstudio
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
@@ -67,37 +67,37 @@ services:
       start_period: 30s
     volumes:
       - ./backend/label_studio/data:/label_studio/data
-    depends_on:
-      nginx:
-        condition: service_healthy
+    # depends_on:
+    #   nginx:
+    #     condition: service_healthy
 
-  minio:
-    image: docker.io/bitnami/minio:2022
-    env_file:
-      - .env
-    ports:
-      - '${MINIO_PORT}:9000'
-      - '${MINIO_PORT_CONSOLE}:9001'
-    volumes:
-      - ./database/minio/data:/data
+  # minio:
+  #   image: docker.io/bitnami/minio:2022
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - '${MINIO_PORT}:9000'
+  #     - '${MINIO_PORT_CONSOLE}:9001'
+  #   volumes:
+  #     - ./database/minio/data:/data
 
-  consensus_engine:
-    build:
-      context: .
-      dockerfile: consensus_engine.Dockerfile
-    env_file:
-      - .env
-    ports:
-       - '${CONSENSUS_ENGINE_PORT}:6000'
-    healthcheck:
-      test: ['CMD-SHELL', './healthcheck.py']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    depends_on:
-      nginx:
-        condition: service_healthy
+  # consensus_engine:
+  #   build:
+  #     context: .
+  #     dockerfile: consensus_engine.Dockerfile
+  #   env_file:
+  #     - .env
+  #   ports:
+  #      - '${CONSENSUS_ENGINE_PORT}:6000'
+  #   healthcheck:
+  #     test: ['CMD-SHELL', './healthcheck.py']
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #     start_period: 30s
+  #   depends_on:
+  #     nginx:
+  #       condition: service_healthy
 
   # if jobs existe in compose use it for jobs
 
@@ -123,8 +123,8 @@ services:
         condition: service_healthy
       label_studio:
         condition: service_healthy
-      consensus_engine:
-        condition: service_healthy
+      # consensus_engine:
+      #   condition: service_healthy
 
   frontend:
     build:
