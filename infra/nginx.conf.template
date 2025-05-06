@@ -5,12 +5,22 @@ http {
   upstream frontend     { server frontend:${FRONT_PORT}; }
   upstream mitm         { server mitm_server:${MITM_PORT}; }
   upstream consensus    { server consensus_engine:${CONSENSUS_ENGINE_PORT}; }
-  upstream jobs         { server jobs:${JOBS_PORT}; }
   upstream labelstudio  { server label_studio:${LABELSTUDIO_PORT}; }
 
   server {
     listen 80;
     server_name localhost;
+
+    location / {
+      proxy_pass         http://frontend;
+      proxy_set_header   Host              $host;
+      proxy_set_header   X-Real-IP         $remote_addr;
+      proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+      proxy_set_header   X-Forwarded-Proto $scheme;
+      proxy_http_version 1.1;
+      proxy_set_header   Upgrade           $http_upgrade;
+      proxy_set_header   Connection        "upgrade";
+    }
 
     location ~ ^/data/upload/ {
       proxy_pass         http://mitm;
@@ -25,44 +35,6 @@ http {
 
     location /ls/ {
       proxy_pass         http://labelstudio/;
-      proxy_set_header   Host              $host;
-      proxy_set_header   X-Real-IP         $remote_addr;
-      proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
-      proxy_set_header   X-Forwarded-Proto $scheme;
-      proxy_http_version 1.1;
-      proxy_set_header   Upgrade           $http_upgrade;
-      proxy_set_header   Connection        "upgrade";
-    }
-
-    location /api/mitm/ {
-      rewrite ^/api/mitm/(.*)$ /$1 break;
-      proxy_pass http://mitm;
-      proxy_set_header Host              $host;
-      proxy_set_header X-Real-IP         $remote_addr;
-      proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location /api/consensus/ {
-      rewrite ^/api/consensus/(.*)$ /$1 break;
-      proxy_pass http://consensus;
-      proxy_set_header Host              $host;
-      proxy_set_header X-Real-IP         $remote_addr;
-      proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location /api/jobs/ {
-      rewrite ^/api/jobs/(.*)$ /$1 break;
-      proxy_pass http://jobs;
-      proxy_set_header Host              $host;
-      proxy_set_header X-Real-IP         $remote_addr;
-      proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-    }
-
-    location / {
-      proxy_pass         http://frontend;
       proxy_set_header   Host              $host;
       proxy_set_header   X-Real-IP         $remote_addr;
       proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
