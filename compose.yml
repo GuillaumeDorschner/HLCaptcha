@@ -20,6 +20,7 @@ services:
     image: redis:7
     env_file:
       - .env
+    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
     ports:
       - '${REDIS_PORT}:6379'
     healthcheck:
@@ -62,7 +63,7 @@ services:
       test: ['CMD-SHELL', 'curl --fail http://localhost:${LABELSTUDIO_PORT}/health || exit 1']
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
       start_period: 30s
     volumes:
       - ./backend/label_studio/data:/label_studio/data
