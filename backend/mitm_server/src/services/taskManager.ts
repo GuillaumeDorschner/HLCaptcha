@@ -122,7 +122,7 @@ export class TaskManager {
         predictions: [],
         id: 1,
         data: JSON.stringify({
-          image: `http://localhost:8080${task?.data.image}`, // TODO: make a geneal approach to redrect to the labelstudio and make other than the images
+          image: `http://${DOMAIN}:8080${task?.data.image}`, // TODO: make a geneal approach to redrect to the labelstudio and make other than the images
         }),
       },
     };

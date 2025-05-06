@@ -25,4 +25,4 @@ ENV PYTHONPATH=/app/site-packages
 COPY backend/consensus_engine /app
 
 EXPOSE 5000
-ENTRYPOINT ["python", "/app/main.py"]
+ENTRYPOINT ["python", "/app/src/main.py"]

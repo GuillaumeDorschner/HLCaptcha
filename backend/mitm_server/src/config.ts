@@ -14,10 +14,11 @@ const envSchema = z.object({
   REDIS_PORT: z.string().transform((val) => Number(val)),
   REDIS_PASSWORD: z.string().optional(),
 
-  MONGO_INITDB_DATABASE: z.string(),
+  MONGO_HOST: z.string(),
+  MONGO_PORT: z.string().transform((val) => Number(val)),
   MONGO_INITDB_ROOT_USERNAME: z.string(),
   MONGO_INITDB_ROOT_PASSWORD: z.string(),
-  MONGO_PORT: z.string().transform((val) => Number(val)),
+  MONGO_INITDB_DATABASE: z.string(),
   DOMAIN: z.string(),
 
   CONSENSUS_ENGINE_PORT: z.string().transform((val) => Number(val)),
@@ -45,7 +46,7 @@ export const REDIS = {
   password: config.REDIS_PASSWORD,
 };
 export const MONGO = {
-  uri: `mongodb://${config.MONGO_INITDB_ROOT_USERNAME}:${config.MONGO_INITDB_ROOT_PASSWORD}@${config.DOMAIN}:${config.MONGO_PORT}`,
+  uri: `mongodb://${config.MONGO_INITDB_ROOT_USERNAME}:${config.MONGO_INITDB_ROOT_PASSWORD}@${config.MONGO_HOST}:${config.MONGO_PORT}`,
   database: config.MONGO_INITDB_DATABASE,
 };
 export const DOMAIN = config.DOMAIN;
