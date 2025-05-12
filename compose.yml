@@ -1,21 +1,4 @@
 services:
-  nginx:
-    image: nginx:1.25-alpine
-    container_name: nginx
-    ports:
-      - '80:80'
-      - '443:443'
-    env_file:
-      - .env
-    volumes:
-      - ./infra/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
-    healthcheck:
-      test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-
   redis:
     image: redis:7
     env_file:
@@ -31,9 +14,6 @@ services:
       start_period: 30s
     volumes:
       - ./database/redis/data:/data
-    depends_on:
-      nginx:
-        condition: service_healthy
 
   mongodb:
     image: mongo:6
@@ -49,9 +29,6 @@ services:
       start_period: 30s
     volumes:
       - ./database/mongoDB/data:/data
-    depends_on:
-      nginx:
-        condition: service_healthy
 
   label_studio: # TODO: use the last version like in the docker compose /labelstudio
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
@@ -63,43 +40,46 @@ services:
       test: ['CMD-SHELL', 'curl --fail http://localhost:${LABELSTUDIO_PORT}/health || exit 1']
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 20
       start_period: 30s
     volumes:
       - ./backend/label_studio/data:/label_studio/data
-    depends_on:
-      nginx:
-        condition: service_healthy
 
-  minio:
-    image: docker.io/bitnami/minio:2022
-    env_file:
-      - .env
-    ports:
-      - '${MINIO_PORT}:9000'
-      - '${MINIO_PORT_CONSOLE}:9001'
-    volumes:
-      - ./database/minio/data:/data
+  # minio:
+  #   image: docker.io/bitnami/minio:2022
+  #   env_file:
+  #     - .env
+  #   ports:
+  #     - '${MINIO_PORT}:9000'
+  #     - '${MINIO_PORT_CONSOLE}:9001'
+  #   volumes:
+  #     - ./database/minio/data:/data
 
-  consensus_engine:
-    build:
-      context: .
-      dockerfile: consensus_engine.Dockerfile
-    env_file:
-      - .env
-    ports:
-       - '${CONSENSUS_ENGINE_PORT}:6000'
-    healthcheck:
-      test: ['CMD-SHELL', './healthcheck.py']
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    depends_on:
-      nginx:
-        condition: service_healthy
+  # consensus_engine:
+  #   build:
+  #     context: .
+  #     dockerfile: consensus_engine.Dockerfile
+  #   env_file:
+  #     - .env
+  #   ports:
+  #      - '${CONSENSUS_ENGINE_PORT}:6000'
+  #   healthcheck:
+  #     test: ['CMD-SHELL', './healthcheck.py']
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #     start_period: 30s
 
   # if jobs existe in compose use it for jobs
+
+  frontend:
+    build:
+      context: .
+      dockerfile: front.Dockerfile
+    env_file:
+      - .env
+    ports:
+      - '${FRONT_PORT}:3001'
 
   mitm_server:
     build:
@@ -123,17 +103,24 @@ services:
         condition: service_healthy
       label_studio:
         condition: service_healthy
-      consensus_engine:
-        condition: service_healthy
-
-  frontend:
-    build:
-      context: .
-      dockerfile: front.Dockerfile
+      # consensus_engine:
+      #   condition: service_healthy
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    ports:
+      - '80:80'
+      - '443:443'
     env_file:
       - .env
-    ports:
-      - '${FRONT_PORT}:3001'
+    volumes:
+      - ./infra/nginx.conf.template:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       mitm_server:
         condition: service_healthy
