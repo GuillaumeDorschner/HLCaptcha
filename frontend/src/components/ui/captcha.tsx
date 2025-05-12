@@ -94,9 +94,9 @@ const Captcha = ({
       setError('User ID not found in cookies');
       return;
     }
-    console.log(token);
 
-    const wsClient = new WebSocket(`ws://${DOMAIN}:${WS_PORT}/`);
+    console.log(`ws://captcha.example.com:${WS_PORT}/`); // TODO: change to env
+    const wsClient = new WebSocket(`ws://captcha.example.com:${WS_PORT}/`);
     setWs(wsClient);
 
     wsClient.onopen = () => {
