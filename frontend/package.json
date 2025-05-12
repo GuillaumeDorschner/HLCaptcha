@@ -24,7 +24,8 @@
     "react-dom": "^19.1.0",
     "shared": "link:../shared",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "tw-animate-css": "^1.2.9"
   },
   "devDependencies": {
     "@types/js-cookie": "^3.0.6",
