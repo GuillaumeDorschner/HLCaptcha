@@ -1,20 +1,23 @@
 services:
-  # nginx:
-  #   image: nginx:1.25-alpine
-  #   container_name: nginx
-  #   ports:
-  #     - '80:80'
-  #     - '443:443'
-  #   env_file:
-  #     - .env
-  #   volumes:
-  #     - ./infra/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
-  #   healthcheck:
-  #     test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 3
-  #     start_period: 10s
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    ports:
+      - '80:80'
+      - '443:443'
+    env_file:
+      - .env
+    volumes:
+      - ./infra/nginx.conf.template:/etc/nginx/nginx.conf:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      mitm_server:
+        condition: service_healthy
 
   redis:
     image: redis:7
@@ -134,6 +137,6 @@ services:
       - .env
     ports:
       - '${FRONT_PORT}:3001'
-    depends_on:
-      mitm_server:
-        condition: service_healthy
+    # depends_on:
+    #   mitm_server:
+    #     condition: service_healthy
