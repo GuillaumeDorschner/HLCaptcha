@@ -40,7 +40,7 @@ services:
       test: ['CMD-SHELL', 'curl --fail http://localhost:${LABELSTUDIO_PORT}/health || exit 1']
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 20
       start_period: 30s
     volumes:
       - ./backend/label_studio/data:/label_studio/data
