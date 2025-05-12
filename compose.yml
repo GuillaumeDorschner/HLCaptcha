@@ -72,6 +72,15 @@ services:
 
   # if jobs existe in compose use it for jobs
 
+  frontend:
+    build:
+      context: .
+      dockerfile: front.Dockerfile
+    env_file:
+      - .env
+    ports:
+      - '${FRONT_PORT}:3001'
+
   mitm_server:
     build:
       context: .
@@ -115,12 +124,3 @@ services:
     depends_on:
       mitm_server:
         condition: service_healthy
-
-  frontend:
-    build:
-      context: .
-      dockerfile: front.Dockerfile
-    env_file:
-      - .env
-    ports:
-      - '${FRONT_PORT}:3001'
