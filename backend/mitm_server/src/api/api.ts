@@ -7,7 +7,6 @@ export class APIServer {
   private app = express();
 
   public constructor() {
-    // this.configureMiddleware();
     this.setupProxy();
     this.route();
   }
@@ -24,7 +23,7 @@ export class APIServer {
   }
 
   private setupProxy() {
-    // TODO: the mitm will be deprecated in the future since captcha integration is done in the frontend
+    // TODO: the mitm will will catch data request from the nginx server and verify if the user is task on the annotation and pass the token to label studio
     // this.app.use(
     //   '/',
     //   createProxyMiddleware({
@@ -67,6 +66,15 @@ export class APIServer {
 
   private healthCheck(req: Request, res: Response): void {
     try {
+      // TODO to the health check
+      //       // const redisHealthy = await this.redisHandler.healthCheck();
+      //       // const mongoHealthy = await this.mongoHandler.healthCheck();
+      //       // if (!redisHealthy || !mongoHealthy) {
+      //       //   return res.status(500).json({
+      //       //     status: 'unhealthy',
+      //       //     services: { redis: redisHealthy, mongo: mongoHealthy },
+      //       //   });
+      //       // }
       res.json({ status: 'ok' });
       console.log('Health check ok');
     } catch (error: unknown) {
@@ -75,27 +83,4 @@ export class APIServer {
       res.status(500).json({ status: 'unhealthy', error: errorMessage });
     }
   }
-
-  // // --- Health check ---
-  // public healthCheck(): void {
-  //   this.app.get('/health', async (req: any, res: any) => {
-  //     try {
-  //       // const redisHealthy = await this.redisHandler.healthCheck();
-  //       // const mongoHealthy = await this.mongoHandler.healthCheck();
-  //       // // TODO: const ground_truth = await this ground_truth.healthCheck();
-
-  //       // if (!redisHealthy || !mongoHealthy) {
-  //       //   return res.status(500).json({
-  //       //     status: 'unhealthy',
-  //       //     services: { redis: redisHealthy, mongo: mongoHealthy },
-  //       //   });
-  //       // }
-
-  //       // res.json({ status: 'healthy', services: { redis: redisHealthy, mongo: mongoHealthy } });
-  //     } catch (error) {
-  //       const errorMessage = error instanceof Error ? error.message : String(error);
-  //       res.status(500).json({ status: 'unhealthy', error: errorMessage });
-  //     }
-  //   });
-  // }
 }
