@@ -29,6 +29,7 @@ services:
       start_period: 30s
     volumes:
       - ./database/mongoDB/data:/data
+    user: '1001:1001'
 
   label_studio: # TODO: use the last version like in the docker compose /labelstudio
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
