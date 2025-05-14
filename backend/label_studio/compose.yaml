@@ -17,4 +17,4 @@ services:
       start_period: 30s
     volumes:
       - ./data:/label-studio/data
-    # user: '1001:1001'
+    user: '1001:1001'

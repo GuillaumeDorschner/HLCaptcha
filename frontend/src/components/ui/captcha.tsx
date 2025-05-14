@@ -1,4 +1,3 @@
-// TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -84,6 +83,12 @@ const Captcha = ({
     }
 
     if (!token) {
+      console.error('No jwt token found in cookies');
+      setError('No jwt token found in cookies');
+      return;
+    }
+
+    if (!token.sub) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
       return;
@@ -106,7 +111,6 @@ const Captcha = ({
 
       switch (message.event) {
         case 'task_assigned':
-          console.log('Task assigned:', message.data);
           setProject(Number(message.data.project));
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);
