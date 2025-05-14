@@ -55,6 +55,11 @@ export class WebSocketManager {
       }
 
       const userId = decoded.sub;
+      if (!userId) {
+        console.error('Provided token does not contain user ID');
+        ws.send(JSON.stringify({ event: 'error', message: 'User ID not found in token' }));
+        return;
+      }
 
       switch (message.event) {
         case 'init_captcha':
