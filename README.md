@@ -2,13 +2,13 @@
 
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 
-The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system inspired by reCAPTCHA. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md).
+The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system inspired by reCAPTCHA. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
 
-The backend utilizes Label Studio and Redis for task distribution, and it aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
+## Demo
 
 ## Getting Started
 
-To use this project, there are 2 approaches:
+To Deploy this system there are 2 approaches:
 
 - [Docker Compose](###Docker-Compose)
 - [Kubernetes](###Kubernetes)
@@ -34,28 +34,22 @@ Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all
 prequisite:
 
 - Docker & Docker Compose
-- Kubernetes
-- Skaffold
 - pnpm
 - Minikube or kind
 - kubectl
-  in the furuture...
+- Helm
+
+The process is trivial you will deploy a helm chart with the following command:
+
+```bash
+helm install captcha ./helm/captcha --set image.tag=latest
+```
 
 Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
-## Contributing
+## Integraion inside you project/website
 
-We welcome contributions to the Captcha Labeling System project! If you're interested in contributing, please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them with clear messages.
-4. Push your changes to your forked repository.
-5. Create a pull request to the main repository, describing your changes and why they should be merged.
-
-As usual ! Then wait for the review of your PR, and we will merge it if everything is good.
-
-## Next ?
+## Other / info / troubleshooting
 
 to finish the captchat you still need the following:
 
@@ -77,6 +71,20 @@ to finish the captchat you still need the following:
 if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
 It's also recommended to use separate buckets for each project to avoid data conflicts.
 :::
+
+if you get an error on jwt or id not found it because the captcha base this auth on jwt.
+
+## Contributing
+
+We welcome contributions to the Captcha Labeling System project! If you're interested in contributing, please follow these steps:
+
+1. Fork the repository.
+2. Create a new branch for your feature or bug fix.
+3. Make your changes and commit them with clear messages.
+4. Push your changes to your forked repository.
+5. Create a pull request to the main repository, describing your changes and why they should be merged.
+
+As usual ! Then wait for the review of your PR, and we will merge it if everything is good.
 
 ## License
 
