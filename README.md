@@ -29,8 +29,6 @@ docker compose up
 
 If you want to dev on specific service, you will need to comment the other services in the `compose.yml` file. and run it with separately.
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
-
 ### Kubernetes
 
 Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload
@@ -133,6 +131,8 @@ It's also recommended to use separate buckets for each project to avoid data con
 :::
 
 if you get an error on jwt or id not found it because the captcha base this auth on jwt.
+
+Open [http://captcha.example.com](http://captcha.example.com) with your browser to see the result.
 
 ## Contributing
 
