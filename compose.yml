@@ -76,6 +76,9 @@ services:
     build:
       context: .
       dockerfile: front.Dockerfile
+      args:
+        - DOMAIN=${DOMAIN}
+        - MITM_WS_PORT=${MITM_WS_PORT}
     env_file:
       - .env
     ports:
