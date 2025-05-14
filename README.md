@@ -1,21 +1,21 @@
-# DefCAPTCHA
+# CAPTCHA
 
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 
-The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system inspired by reCAPTCHA. Users complete annotation tasks via Label Studio, displayed in a pop-up iframe with a clean UI. The backend utilizes Label Studio and Redis for task distribution, and it aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
+The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system inspired by reCAPTCHA. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md).
+
+The backend utilizes Label Studio and Redis for task distribution, and it aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
 
 ## Getting Started
 
-## Dev
+To use this project, there are 2 approaches:
 
-To dev on the project, there are 2 approaches:
+- [Docker Compose](###Docker-Compose)
+- [Kubernetes](###Kubernetes)
 
-- Docker Compose
-- Kubernetes with Skaffold
+All the cukstom images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
 
-All the images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
-
-### Docker Compose
+### Docker-Compose
 
 basic simple launch:
 
@@ -81,7 +81,3 @@ It's also recommended to use separate buckets for each project to avoid data con
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Tech documentation
-
-all the tech documentation is in there [docs](docs/README.md)
