@@ -1,4 +1,3 @@
-// TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
 import { useEffect, useState } from 'react';
