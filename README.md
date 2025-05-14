@@ -8,6 +8,8 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Getting Started
 
+to use the captcha you need to setup the service, then install the npm package `@captcha/captcha` in your project.
+
 To Deploy this system there are 2 approaches:
 
 - [Docker Compose](###Docker-Compose)
@@ -16,6 +18,8 @@ To Deploy this system there are 2 approaches:
 All the cukstom images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
 
 ### Docker-Compose
+
+the env variables are stored in a `.env` file, you can use the `.env.example` file as a template.
 
 basic simple launch:
 
@@ -30,6 +34,8 @@ Open [http://localhost:3001](http://localhost:3001) with your browser to see the
 ### Kubernetes
 
 Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload
+
+the env variables needed are stored in `.env.example` file, you can use it as a template.
 
 prequisite:
 
@@ -49,6 +55,56 @@ Open [http://localhost:3001](http://localhost:3001) with your browser to see the
 
 ## Integraion inside you project/website
 
+You will need to install the npm package `@captcha/captcha` in your project.
+
+```bash
+npm install @captcha/captcha
+```
+
+Then you can use the component in your project:
+
+```js
+/**
+ * @component Captcha
+ * @param {Object} props - Component props
+ * @param {string} props.title - Title of the dialog
+ * @param {string} props.description - Description text
+ * @param {function} props.onResult - Callback for captcha result: (status: 'success' | 'phone' | 'error') => void
+ * @param {function} props.onTaskComplete - Callback with annotation data when task is completed: (data: any) => void
+ */
+
+// Example usage:
+import { Captcha } from '@captcha/captcha';
+
+function MyPage() {
+  const handleCaptchaResult = (status) => {
+    if (status === 'success') {
+      console.log('Captcha completed successfully');
+    } else if (status === 'phone') {
+      console.log('Phone verification required');
+    } else {
+      console.log('Error completing captcha');
+    }
+  };
+
+  const handleTaskComplete = (annotationData) => {
+    console.log('Task completed with data:', annotationData);
+  };
+
+  return (
+    <div>
+      <h1>My Website</h1>
+      <Captcha
+        title="Verify you're human"
+        description="Please complete this quick task to continue"
+        onResult={handleCaptchaResult}
+        onTaskComplete={handleTaskComplete}
+      />
+    </div>
+  );
+}
+```
+
 ## Other / info / troubleshooting
 
 to finish the captchat you still need the following:
@@ -56,16 +112,20 @@ to finish the captchat you still need the following:
 1. create 1 or more projects in Label Studio
    1. if the data will be store via minio
    2. create a host in minio in the `/etc/hosts` file:
-   ```
-   127.0.0.1 minio
-   ```
-   3. create a bucket in minio in public
-   4. create an access key
-   5. connect the bucket to Label Studio
-   6. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
-   7. sync ls to minio
-2. Run Jobs to sync mongo & redis
-3. Open the frontend to test the captcha
+
+```
+
+127.0.0.1 minio
+
+```
+
+3. create a bucket in minio in public
+4. create an access key
+5. connect the bucket to Label Studio
+6. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
+7. sync ls to minio
+8. Run Jobs to sync mongo & redis
+9. Open the frontend to test the captcha
 
 :::info
 if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
@@ -89,3 +149,7 @@ As usual ! Then wait for the review of your PR, and we will merge it if everythi
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+```
+
+```
