@@ -1,6 +1,3 @@
-// TODO: remove the useless component
-// TODO: remove radixui
-// TODO: update shacdnui to shacdn
 // TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
@@ -60,9 +57,8 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
-  const PORT = process.env.MITM_PORT || 3000;
-  const WS_PORT = process.env.WS_PORT || 4000;
+  const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'localhost';
+  const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 4000;
 
   /**
    * Handles captcha result and closes the dialog
@@ -79,7 +75,7 @@ const Captcha = ({
    */
   useEffect(() => {
     // if user device (table or phone) close the captcha
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: in future make it optional if captcha need to find bots
     const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
     if (isMobileDevice) {
@@ -87,16 +83,13 @@ const Captcha = ({
       return;
     }
 
-    // TODO: implement a JWT to verify the userId authentication
-    // TODO: make a general approach to get the id
     if (!token) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
       return;
     }
 
-    console.log(`ws://captcha.example.com:${WS_PORT}/`); // TODO: change to env
-    const wsClient = new WebSocket(`ws://captcha.example.com:${WS_PORT}/`);
+    const wsClient = new WebSocket(`ws://${DOMAIN}:${MITM_WS_PORT}/`);
     setWs(wsClient);
 
     wsClient.onopen = () => {

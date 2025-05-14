@@ -70,12 +70,15 @@ services:
   #     retries: 5
   #     start_period: 30s
 
-  # if jobs existe in compose use it for jobs
+  # TODO: jobs in compose or outside ?
 
   frontend:
     build:
       context: .
       dockerfile: front.Dockerfile
+      args:
+        - DOMAIN=${DOMAIN}
+        - MITM_WS_PORT=${MITM_WS_PORT}
     env_file:
       - .env
     ports:
