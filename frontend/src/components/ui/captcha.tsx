@@ -83,6 +83,12 @@ const Captcha = ({
     }
 
     if (!token) {
+      console.error('No jwt token found in cookies');
+      setError('No jwt token found in cookies');
+      return;
+    }
+
+    if (!token.sub) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
       return;
