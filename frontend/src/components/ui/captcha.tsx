@@ -1,6 +1,3 @@
-// TODO: remove the useless component
-// TODO: remove radixui
-// TODO: update shacdnui to shacdn
 // TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
@@ -78,7 +75,7 @@ const Captcha = ({
    */
   useEffect(() => {
     // if user device (table or phone) close the captcha
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: in future make it optional if captcha need to find bots
     const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
 
     if (isMobileDevice) {
@@ -86,8 +83,6 @@ const Captcha = ({
       return;
     }
 
-    // TODO: implement a JWT to verify the userId authentication
-    // TODO: make a general approach to get the id
     if (!token) {
       console.error('User ID not found in cookies');
       setError('User ID not found in cookies');
