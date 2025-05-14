@@ -7,7 +7,6 @@ export class APIServer {
   private app = express();
 
   public constructor() {
-    // this.configureMiddleware();
     this.setupProxy();
     this.route();
   }
@@ -24,7 +23,7 @@ export class APIServer {
   }
 
   private setupProxy() {
-    // TODO: the mitm will be deprecated in the future since captcha integration is done in the frontend
+    // TODO: the mitm will will catch data request from the nginx server and verify if the user is task on the annotation and pass the token to label studio
     // this.app.use(
     //   '/',
     //   createProxyMiddleware({
