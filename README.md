@@ -15,7 +15,7 @@ To Deploy this system there are 2 approaches:
 - [Docker Compose](###Docker-Compose)
 - [Kubernetes](###Kubernetes)
 
-All the cukstom images are using distroless images to reduce size and increase security. [See there for more info](https://github.com/GoogleContainerTools/distroless).
+All the cukstom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
 
 ### Docker-Compose
 
@@ -149,7 +149,3 @@ As usual ! Then wait for the review of your PR, and we will merge it if everythi
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-```
-
-```
