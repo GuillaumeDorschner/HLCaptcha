@@ -2,7 +2,6 @@ import { WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-// TODO: ping pong ws connection healthcheck
 const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
@@ -29,6 +28,11 @@ export class WebSocketManager {
         }
       });
 
+      socket.on('ping', () => {
+        console.log('WS: Health check ok');
+        socket.pong();
+      });
+
       socket.on('close', () => {
         console.log('WebSocket disconnected');
         this.clients.delete(socket);
@@ -38,6 +42,12 @@ export class WebSocketManager {
 
   private async handleMessage(ws: WebSocket, message: any) {
     try {
+      if (!message) {
+        console.error('Invalid message format');
+        ws.send(JSON.stringify({ event: 'error', message: 'Invalid message format' }));
+        return;
+      }
+
       const token = message.data.token;
       if (!token) {
         console.error('Token is required');

@@ -76,7 +76,7 @@ export class APIServer {
       //       //   });
       //       // }
       res.json({ status: 'ok' });
-      console.log('Health check ok');
+      console.log('API: Health check ok');
     } catch (error: unknown) {
       console.error('Health check error:', error);
       const errorMessage = error instanceof Error ? error.message : String(error);
