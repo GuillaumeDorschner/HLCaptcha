@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
@@ -59,6 +59,9 @@ const Captcha = ({
   const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'localhost';
   const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 4000;
 
+  const retryCountRef = useRef(0);
+  const maxRetries = 3;
+  const retryDelay = 1000; // ms
   /**
    * Handles captcha result and closes the dialog
    * @param {'success' | 'phone' | 'error'} status - Result of the captcha
@@ -67,6 +70,63 @@ const Captcha = ({
     onResult(status);
     setIsOpen(false);
     setIsDestroyed(true);
+  };
+
+  /**
+   * Establishes WebSocket connection with retry logic
+   */
+  const connectWebSocket = (): WebSocket => {
+    const wsClient = new WebSocket(`ws://${DOMAIN}:${MITM_WS_PORT}/`);
+    setWs(wsClient);
+
+    wsClient.onopen = () => {
+      retryCountRef.current = 0;
+      wsClient.send(
+        JSON.stringify({
+          event: 'init_captcha',
+          data: { token, mode: 'labeling' },
+        }),
+      );
+    };
+
+    wsClient.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+
+      switch (message.event) {
+        case 'task_assigned':
+          setProject(Number(message.data.project));
+          setTask(Number(message.data.taskId));
+          setLsfConfig(message.data.lsfConfig);
+          setLoading(false);
+          break;
+
+        case 'captcha_complete':
+          if (message.data.status === 'done') {
+            Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
+            handleSuccess('success');
+          } else {
+            setError(message.data.message || 'CAPTCHA failed');
+            handleSuccess('error');
+          }
+          break;
+      }
+    };
+
+    const handleErrorOrClose = (err?: any) => {
+      console.error('WebSocket closed or error:', err);
+      if (retryCountRef.current < maxRetries) {
+        retryCountRef.current += 1;
+        setTimeout(connectWebSocket, retryDelay);
+      } else {
+        setError('websocket failed to connect to server after 3 attempts');
+        handleSuccess('error');
+      }
+    };
+
+    wsClient.onerror = handleErrorOrClose;
+    wsClient.onclose = (event) => handleErrorOrClose(event);
+
+    return wsClient;
   };
 
   /**
@@ -94,49 +154,10 @@ const Captcha = ({
       return;
     }
 
-    const wsClient = new WebSocket(`ws://${DOMAIN}:${MITM_WS_PORT}/`);
-    setWs(wsClient);
-
-    wsClient.onopen = () => {
-      wsClient.send(
-        JSON.stringify({
-          event: 'init_captcha',
-          data: { token, mode: 'labeling' },
-        }),
-      );
-    };
-
-    wsClient.onmessage = (event) => {
-      const message = JSON.parse(event.data);
-
-      switch (message.event) {
-        case 'task_assigned':
-          setProject(Number(message.data.project));
-          setTask(Number(message.data.taskId));
-          setLsfConfig(message.data.lsfConfig);
-          setLoading(false);
-          break;
-
-        case 'captcha_complete':
-          if (message.data.status === 'done') {
-            Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
-            handleSuccess('success');
-            onResult('success');
-          } else {
-            setError(message.data.message || 'CAPTCHA failed');
-            onResult('error');
-          }
-          break;
-      }
-    };
-
-    wsClient.onerror = (err) => {
-      console.error('WebSocket error:', err); //TODO: make reconnection
-      setError('WebSocket connection failed');
-    };
+    const client = connectWebSocket();
 
     return () => {
-      wsClient.close();
+      client.close();
     };
   }, []);
 

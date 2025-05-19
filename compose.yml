@@ -27,9 +27,9 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    volumes:
-      - ./database/mongoDB/data:/data
-    user: '1001:1001'
+    # volumes: # TODO: the volume create problemes
+    #   - ./database/mongoDB/data:/data
+    # user: '1001:1001'
 
   label_studio:
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
@@ -56,7 +56,7 @@ services:
   #   volumes:
   #     - ./database/minio/data:/data
 
-  # consensus_engine:
+  # consensus_engine: # TODO: problem du a distroless
   #   build:
   #     context: .
   #     dockerfile: consensus_engine.Dockerfile
