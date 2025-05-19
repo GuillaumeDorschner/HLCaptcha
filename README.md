@@ -1,4 +1,10 @@
-# CAPTCHA
+<div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
+    <img src="./docs/MinARM.png" width="100" style="align-self: center;">
+    <div style="padding: 20px; text-align: left;">
+        <h3 style="font-size: 16px;">Captcha</h3>
+        <h3 style="font-size: 16px;">Guillaume Dorschner</h3>
+    </div>
+</div>
 
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 
