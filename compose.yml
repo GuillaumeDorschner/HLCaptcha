@@ -27,10 +27,11 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    volumes:
-      - ./database/mongoDB/data:/data
+    # volumes: # TODO: the volume create problemes
+    #   - ./database/mongoDB/data:/data
+    # user: '1001:1001'
 
-  label_studio: # TODO: use the last version like in the docker compose /labelstudio
+  label_studio:
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
     env_file:
       - .env
@@ -55,7 +56,7 @@ services:
   #   volumes:
   #     - ./database/minio/data:/data
 
-  # consensus_engine:
+  # consensus_engine: # TODO: problem du a distroless
   #   build:
   #     context: .
   #     dockerfile: consensus_engine.Dockerfile
@@ -70,12 +71,15 @@ services:
   #     retries: 5
   #     start_period: 30s
 
-  # if jobs existe in compose use it for jobs
+  # TODO: jobs in compose or outside ?
 
   frontend:
     build:
       context: .
       dockerfile: front.Dockerfile
+      args:
+        - DOMAIN=${DOMAIN}
+        - MITM_WS_PORT=${MITM_WS_PORT}
     env_file:
       - .env
     ports:

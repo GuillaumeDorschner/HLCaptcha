@@ -2,7 +2,6 @@ import { WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-// TODO: ping pong ws connection healthcheck
 const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
@@ -17,7 +16,6 @@ export class WebSocketManager {
     console.log(`WebSocket server running on port: ${WS_PORT}`);
 
     this.ws.on('connection', (socket: WebSocket) => {
-      console.log('New client connected to WebSocket server');
       this.clients.add(socket);
 
       socket.on('message', (rawData) => {
@@ -29,8 +27,12 @@ export class WebSocketManager {
         }
       });
 
+      socket.on('ping', () => {
+        console.log('WS: Health check ok');
+        socket.pong();
+      });
+
       socket.on('close', () => {
-        console.log('WebSocket disconnected');
         this.clients.delete(socket);
       });
     });
@@ -38,6 +40,12 @@ export class WebSocketManager {
 
   private async handleMessage(ws: WebSocket, message: any) {
     try {
+      if (!message) {
+        console.error('Invalid message format');
+        ws.send(JSON.stringify({ event: 'error', message: 'Invalid message format' }));
+        return;
+      }
+
       const token = message.data.token;
       if (!token) {
         console.error('Token is required');
@@ -55,6 +63,11 @@ export class WebSocketManager {
       }
 
       const userId = decoded.sub;
+      if (!userId) {
+        console.error('Provided token does not contain user ID');
+        ws.send(JSON.stringify({ event: 'error', message: 'User ID not found in token' }));
+        return;
+      }
 
       switch (message.event) {
         case 'init_captcha':

@@ -1,10 +1,6 @@
-// TODO: remove the useless component
-// TODO: remove radixui
-// TODO: update shacdnui to shacdn
-// TODO: optimise don't create new div but reuse the one in the dialog
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle } from 'lucide-react';
@@ -60,10 +56,12 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.DOMAIN || 'localhost'; // FIXME: don't use env in the front (next public?)
-  const PORT = process.env.MITM_PORT || 3000;
-  const WS_PORT = process.env.WS_PORT || 4000;
+  const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'localhost';
+  const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 4000;
 
+  const retryCountRef = useRef(0);
+  const maxRetries = 3;
+  const retryDelay = 1000; // ms
   /**
    * Handles captcha result and closes the dialog
    * @param {'success' | 'phone' | 'error'} status - Result of the captcha
@@ -75,31 +73,14 @@ const Captcha = ({
   };
 
   /**
-   * WebSocket setup: connects and listens for task & result messages
+   * Establishes WebSocket connection with retry logic
    */
-  useEffect(() => {
-    // if user device (table or phone) close the captcha
-    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: make it optional if in the futur the captcha is need to find bots
-    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
-
-    if (isMobileDevice) {
-      handleSuccess('phone');
-      return;
-    }
-
-    // TODO: implement a JWT to verify the userId authentication
-    // TODO: make a general approach to get the id
-    if (!token) {
-      console.error('User ID not found in cookies');
-      setError('User ID not found in cookies');
-      return;
-    }
-
-    console.log(`ws://captcha.example.com:${WS_PORT}/`); // TODO: change to env
-    const wsClient = new WebSocket(`ws://captcha.example.com:${WS_PORT}/`);
+  const connectWebSocket = (): WebSocket => {
+    const wsClient = new WebSocket(`ws://${DOMAIN}:${MITM_WS_PORT}/`);
     setWs(wsClient);
 
     wsClient.onopen = () => {
+      retryCountRef.current = 0;
       wsClient.send(
         JSON.stringify({
           event: 'init_captcha',
@@ -113,7 +94,6 @@ const Captcha = ({
 
       switch (message.event) {
         case 'task_assigned':
-          console.log('Task assigned:', message.data);
           setProject(Number(message.data.project));
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);
@@ -124,22 +104,60 @@ const Captcha = ({
           if (message.data.status === 'done') {
             Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
             handleSuccess('success');
-            onResult('success');
           } else {
             setError(message.data.message || 'CAPTCHA failed');
-            onResult('error');
+            handleSuccess('error');
           }
           break;
       }
     };
 
-    wsClient.onerror = (err) => {
-      console.error('WebSocket error:', err); //TODO: make reconnection
-      setError('WebSocket connection failed');
+    const handleErrorOrClose = (err?: any) => {
+      console.error('WebSocket closed or error:', err);
+      if (retryCountRef.current < maxRetries) {
+        retryCountRef.current += 1;
+        setTimeout(connectWebSocket, retryDelay);
+      } else {
+        setError('websocket failed to connect to server after 3 attempts');
+        handleSuccess('error');
+      }
     };
 
+    wsClient.onerror = handleErrorOrClose;
+    wsClient.onclose = (event) => handleErrorOrClose(event);
+
+    return wsClient;
+  };
+
+  /**
+   * WebSocket setup: connects and listens for task & result messages
+   */
+  useEffect(() => {
+    // if user device (table or phone) close the captcha
+    const userAgent = navigator.userAgent || navigator.vendor || (window as any).opera; // TODO: in future make it optional if captcha need to find bots
+    const isMobileDevice = /android|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+
+    if (isMobileDevice) {
+      handleSuccess('phone');
+      return;
+    }
+
+    if (!token) {
+      console.error('No jwt token found in cookies');
+      setError('No jwt token found in cookies');
+      return;
+    }
+
+    if (!token.sub) {
+      console.error('User ID not found in cookies');
+      setError('User ID not found in cookies');
+      return;
+    }
+
+    const client = connectWebSocket();
+
     return () => {
-      wsClient.close();
+      client.close();
     };
   }, []);
 

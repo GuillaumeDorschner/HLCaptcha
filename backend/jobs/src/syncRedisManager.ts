@@ -55,8 +55,6 @@ async function createLSInMongoDB(): Promise<void> {
       // Add
       await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(tasksId));
       await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(gtTasksId));
-
-      // TODO: add console log info
     }
 
     // Update list of projects

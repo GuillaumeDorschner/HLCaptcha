@@ -1,6 +1,6 @@
 services:
   label-studio:
-    image: heartexlabs/label-studio:1.17.0
+    image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
     ports:
       - '8080:8080'
     environment:
@@ -10,11 +10,11 @@ services:
       - LABEL_STUDIO_USER_TOKEN=1234567890
       - fflag__feature_develop__prompts__dia_1829_jwt_token_auth=false
     healthcheck:
-      test: ['CMD-SHELL', 'curl --fail http://localhost:8080/api/ || exit 1']
+      test: ['CMD-SHELL', 'curl --fail http://localhost:8080/health || exit 1']
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
       start_period: 30s
     volumes:
       - ./data:/label-studio/data
-    # user: '1001:1001'
+    user: '1001:1001'
