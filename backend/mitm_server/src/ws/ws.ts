@@ -16,7 +16,6 @@ export class WebSocketManager {
     console.log(`WebSocket server running on port: ${WS_PORT}`);
 
     this.ws.on('connection', (socket: WebSocket) => {
-      console.log('New client connected to WebSocket server');
       this.clients.add(socket);
 
       socket.on('message', (rawData) => {
@@ -34,7 +33,6 @@ export class WebSocketManager {
       });
 
       socket.on('close', () => {
-        console.log('WebSocket disconnected');
         this.clients.delete(socket);
       });
     });
