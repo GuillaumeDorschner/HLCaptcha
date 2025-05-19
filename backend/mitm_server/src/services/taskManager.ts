@@ -1,4 +1,3 @@
-// TODO: If no project close the captcha
 import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
@@ -46,7 +45,15 @@ export class TaskManager {
       // Select a random project for new user
       const randomProjectId = await this.redis.srandmember('projects');
       if (!randomProjectId) {
-        throw new Error('No projects available in the system');
+        const answer: CaptchaComplete = {
+          status: 'done',
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        console.log('No projects available in the system');
+        return final;
       }
       currentProjectId = randomProjectId;
 
