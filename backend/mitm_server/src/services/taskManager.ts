@@ -1,3 +1,4 @@
+// TODO: If no project close the captcha
 import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
 import { Redis } from 'ioredis';
 import { MongoClient, ObjectId } from 'mongodb';
