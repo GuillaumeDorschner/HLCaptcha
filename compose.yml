@@ -103,15 +103,15 @@ services:
         condition: service_healthy
 
   # # TODO: jobs in compose or outside ?
-  # jobs:
-  #   build:
-  #     context: .
-  #     dockerfile: jobs.Dockerfile
-  #   env_file:
-  #     - .env
-  #   depends_on:
-  #     mitm_server:
-  #       condition: service_healthy
+  jobs:
+    build:
+      context: .
+      dockerfile: jobs.Dockerfile
+    env_file:
+      - .env
+    depends_on:
+      mitm_server:
+        condition: service_healthy
   #   entrypoint: >
   #     sh -c "
   #       while true; do

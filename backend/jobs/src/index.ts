@@ -33,7 +33,11 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+// TODO: change this to a cron job
+// TODO: change 30 seconds to 10 min
+setInterval(() => {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}, 30 * 1000);
