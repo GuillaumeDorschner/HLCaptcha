@@ -40,4 +40,5 @@ setInterval(() => {
     console.error(error);
     process.exit(1);
   });
+  console.log('Job run successfully');
 }, 30 * 1000);
