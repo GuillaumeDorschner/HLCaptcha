@@ -1,8 +1,6 @@
-# Data Example
+# Label Studio Data Example
 
-I will discribe all the data json encountered in the project. For everything in intercation with thte server it need the cookie with sessionid and csrftoken, we will need to create a user speciallyt for the clearning of the data and also the regitering of the data so creataon of login as `server` user.
-
-# Others
+I will discribe all the data json encountered in the project.
 
 Clear all notations
 
