@@ -12,8 +12,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    volumes:
-      - ./database/redis/data:/data
 
   mongodb:
     image: mongo:6
@@ -27,9 +25,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    # volumes: # TODO: the volume create problemes
-    #   - ./database/mongoDB/data:/data
-    # user: '1001:1001'
 
   label_studio:
     image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
@@ -43,9 +38,8 @@ services:
       timeout: 5s
       retries: 20
       start_period: 30s
-    volumes:
-      - ./backend/label_studio/data:/label_studio/data
 
+  # # MinIO example
   # minio:
   #   image: docker.io/bitnami/minio:2022
   #   env_file:
