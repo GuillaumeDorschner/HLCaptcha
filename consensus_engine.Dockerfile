@@ -18,7 +18,8 @@ FROM gcr.io/distroless/python3
 WORKDIR /app
 COPY --from=python-deps /.venv/lib/python3.11/site-packages /app/site-packages
 ENV PYTHONPATH=/app/site-packages
-COPY backend/consensus_engine .
+COPY backend/consensus_engine/src /app/src
+COPY backend/consensus_engine/healthcheck.py /app/healthcheck.py
 
-EXPOSE 5000
+EXPOSE 6000
 ENTRYPOINT ["python", "src/main.py"]

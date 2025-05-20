@@ -59,7 +59,7 @@ services:
     ports:
       - '${CONSENSUS_ENGINE_PORT}:6000'
     healthcheck:
-      test: ['CMD-SHELL', './healthcheck.py']
+      test: ['CMD', 'python', 'healthcheck.py']
       interval: 10s
       timeout: 5s
       retries: 5

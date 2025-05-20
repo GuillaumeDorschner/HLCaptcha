@@ -4,7 +4,7 @@ events { worker_connections 1024; }
 http {
   upstream frontend     { server frontend:3001; }
   upstream mitm         { server mitm_server:3000; }
-  upstream consensus    { server consensus_engine:5000; }
+  upstream consensus    { server consensus_engine:6000; }
   upstream labelstudio  { server label_studio:8080; }
 
   server {
