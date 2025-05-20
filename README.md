@@ -18,8 +18,8 @@ to use the captcha you need to setup the service, then install the npm package `
 
 To Deploy this system there are 2 approaches:
 
-- [Docker Compose](###Docker-Compose)
-- [Kubernetes](###Kubernetes)
+- [Docker Compose](###Docker-Compose), for local development
+- [Kubernetes](###Kubernetes), for production
 
 All the cukstom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
 
@@ -27,24 +27,29 @@ All the cukstom images are using [distroless images](https://github.com/GoogleCo
 
 the env variables are stored in a `.env` file, you can use the `.env.example` file as a template.
 
+you will need docker and docker-compose installed on your machine
+for dev:
+
+- Python
+- Pipfile
+- NodeJS
+- pnpm
+
 basic simple launch:
 
 ```bash
 docker compose up
 ```
 
-If you want to dev on specific service, you will need to comment the other services in the `compose.yml` file. and run it with separately.
+If you want to dev on specific service, you will need to comment the services in the `compose.yml` file. and run it with separately (don't forget to source the `source .env` file before running the service).
 
 ### Kubernetes
 
-Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload
+<!-- # TODO: in the future dev on kubernetes to test kubernetes approche | Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload -->
 
 the env variables needed are stored in `.env.example` file, you can use it as a template.
 
-prequisite:
-
-- Docker & Docker Compose
-- pnpm
+- Docker
 - Minikube or kind
 - kubectl
 - Helm
@@ -54,8 +59,6 @@ The process is trivial you will deploy a helm chart with the following command:
 ```bash
 helm install captcha ./helm/captcha --set image.tag=latest
 ```
-
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
 
 ## Integraion inside you project/website
 
@@ -138,7 +141,7 @@ It's also recommended to use separate buckets for each project to avoid data con
 
 if you get an error on jwt or id not found it because the captcha base this auth on jwt.
 
-Open [http://captcha.example.com](http://captcha.example.com) with your browser to see the result.
+Open [http://your-domain:80](http://your-domain:80) with your browser to see the result.
 
 ## Contributing
 
