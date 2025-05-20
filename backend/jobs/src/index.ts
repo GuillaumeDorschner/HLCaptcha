@@ -27,7 +27,6 @@ async function main() {
     console.log('Syncredis job completed successfully ✅');
 
     console.log('All jobs completed successfully! ✅');
-    process.exit(0);
   } catch (error) {
     throw new Error(`in jobs: ${error}`);
   }
@@ -35,6 +34,7 @@ async function main() {
 
 // TODO: change this to a cron job
 // TODO: change 30 seconds to 10 min
+// TODO: in the future rerun the job and put a process.exit(0); to end the job
 setInterval(() => {
   main().catch((error) => {
     console.error(error);
