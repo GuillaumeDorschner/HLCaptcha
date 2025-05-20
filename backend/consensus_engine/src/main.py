@@ -5,6 +5,8 @@ from pydantic import BaseModel
 from ground_truth import ObjectDetection, Forecasting
 import json
 from utils.Logger import Logger
+import os
+import sys
 
 
 # ------------------ INIT ------------------
@@ -15,6 +17,10 @@ app = FastAPI(
     description="API to calculate ground truth and verify user annotations. for more info on the data on annotations, please refer to the documentation of LS [project](https://api.labelstud.io/api-reference/api-reference/tasks/create-many-status), [get list task](https://api.labelstud.io/api-reference/api-reference/tasks/list)",
 )
 api_router = APIRouter()
+port = os.getenv('CONSENSUS_ENGINE_PORT')
+if port is None:
+    print("Environment variable CONSENSUS_ENGINE_PORT is not set", file=sys.stderr)
+    sys.exit(1)
 
 # ------------------ MODELS ------------------
 class ObjectDetectionRequestGT(BaseModel):
@@ -87,7 +93,7 @@ app.include_router(api_router, prefix="/api/v1")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=6000, reload=False)
+    uvicorn.run(app, host="0.0.0.0", port=port, reload=False)
 
 
 

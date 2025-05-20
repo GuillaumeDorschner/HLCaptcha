@@ -57,7 +57,7 @@ services:
     env_file:
       - .env
     ports:
-      - '${CONSENSUS_ENGINE_PORT}:6000'
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
     healthcheck:
       test: ['CMD', 'python', 'healthcheck.py']
       interval: 10s
@@ -77,7 +77,7 @@ services:
     env_file:
       - .env
     ports:
-      - '${FRONT_PORT}:3001'
+      - '${FRONT_PORT}:${FRONT_PORT}'
 
   mitm_server:
     build:
