@@ -45,6 +45,7 @@ export class TaskManager {
       // Select a random project for new user
       const randomProjectId = await this.redis.srandmember('projects');
       if (!randomProjectId) {
+        // No projects available in the system
         const answer: CaptchaComplete = {
           status: 'done',
         };
