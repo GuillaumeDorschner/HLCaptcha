@@ -13,7 +13,7 @@ COPY ./backend/consensus_engine/Pipfile .
 COPY ./backend/consensus_engine/Pipfile.lock .
 RUN PIPENV_VENV_IN_PROJECT=1 pipenv install --deploy
 
-FROM python:3.11-slim
+FROM gcr.io/distroless/python3
 
 WORKDIR /app
 COPY --from=python-deps /.venv/lib/python3.11/site-packages /app/site-packages
