@@ -1,4 +1,4 @@
-import { WS_PORT, AUTH } from '../config';
+import { MITM_WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
@@ -12,8 +12,8 @@ export class WebSocketManager {
   constructor() {
     this.taskManager = new TaskManager();
 
-    this.ws = new WebSocketServer({ port: WS_PORT });
-    console.log(`WebSocket server running on port: ${WS_PORT}`);
+    this.ws = new WebSocketServer({ port: MITM_WS_PORT });
+    console.log(`WebSocket server running on port: ${MITM_WS_PORT}`);
 
     this.ws.on('connection', (socket: WebSocket) => {
       this.clients.add(socket);

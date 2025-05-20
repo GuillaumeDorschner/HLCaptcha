@@ -5,7 +5,7 @@ const envSchema = z.object({
     .string()
     .transform((val) => Number(val))
     .default('3000'),
-  WS_PORT: z
+  MITM_WS_PORT: z
     .string()
     .transform((val) => Number(val))
     .default('4000'),
@@ -39,7 +39,7 @@ const envSchema = z.object({
 export const config = envSchema.parse(process.env);
 
 export const MITM_PORT = config.MITM_PORT;
-export const WS_PORT = config.WS_PORT;
+export const MITM_WS_PORT = config.MITM_WS_PORT;
 export const REDIS = {
   host: config.REDIS_HOST,
   port: config.REDIS_PORT,
