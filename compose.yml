@@ -132,7 +132,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ./infra/nginx.conf.template:/etc/nginx/nginx.conf:ro
+      - ./infra/templates:/etc/nginx/templates:ro
     healthcheck:
       test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
       interval: 10s
