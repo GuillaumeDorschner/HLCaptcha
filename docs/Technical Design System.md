@@ -1,3 +1,19 @@
+# Architecture Overview
+
+<!-- TODO: make the diagram into plantuml -->
+
+![Simplified Architecture](../docs/architecture.png)
+
+<details><summary>Frontend</summary> React + shadcn/ui pop-up, WebSocket client</details>
+<details><summary>MITM Server</summary> Express-based task router, JWT/OIDC auth</details>
+<details><summary>Redis</summary> Real-time task queue & user state</details>
+<details><summary>MongoDB</summary> Persistent storage for annotations & campaigns</details>
+<details><summary>Label Studio</summary> Annotation UI embedded via iframe</details>
+<details><summary>Jobs</summary> Python workers computing ground truth & injecting back into Label Studio</details>
+<details><summary>Kubernetes</summary> Production deployments via Helm, distroless images for security</details>
+
+_Read the full [Technical Design System](./docs/Technical%20Design%20System.md) for detailed UML diagrams, data-flow sequences, and ADRs._
+
 ## Annotation system
 
 ```plantuml
@@ -398,3 +414,12 @@ Project starts 2025-02-03
   then [Publish and release the project] lasts 5 days
 @endgantt
 ```
+
+## License
+
+See the [LICENSE](../LICENSE) file at the root of this repository for details.
+
+## Author
+
+**Guillaume Dorschner**
+[guillaume.dorschner@gmail.com](mailto:guillaume.dorschner@gmail.com)
