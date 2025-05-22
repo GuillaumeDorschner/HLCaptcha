@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v3
 
       - name: Render PlantUML diagrams
-        uses: stefanbuck/plantuml-for-markdown@v1
+        uses: alessandro-marcantoni/puml-markdown@v0.1.1
         with:
           output-format: svg
           base-url: ./docs/images/plantuml
