@@ -16,7 +16,7 @@ This document provides an in-depth overview of the Captcha Labeling System archi
 <details><summary>Jobs</summary> Python workers computing ground truth & injecting back into Label Studio</details>
 <details><summary>Kubernetes</summary> Production deployments via Helm, distroless images for security</details>
 
-## Annotation Workflow
+## Annotation Activity Diagram
 
 ```plantuml
 @startuml
@@ -47,13 +47,12 @@ stop
 All points are arbitrary and will be adjusted in the future.
 :::
 
-These penalties are calcul on the verification stage, the catpcha won't truth the annotation (unknow) if score is too low.
+These penalties are calcul on the verification stage, the catpcha won't truth the annotation (unknow) if score is too low < 20 points.
 
 Maximum is 100 & Minimum is 0.
 
 user start with 50 trust points,
-If the user makes a mistake, they will lose 10 trust points (-10 points)[lost aura].
-Consistent mistakes → More severe punishment (-20 points).
+If the user makes a mistake, they will lose 10 trust points (-10 points).
 If the user provides a correct answer, they will gain 5 trust (+5 points).
 user can't annotate anymore if he has less than 20 trust points
 
@@ -65,7 +64,7 @@ Excessive abuse → Permanent ban + Email notification.
 
 The current architecture is as follows:
 
-![alt text](./Doc/architecture.png)
+![Detailed Architecture](./Doc/architecture.png)
 
 ### Class diagram
 
@@ -209,6 +208,10 @@ package Redis {
       + score : int
   }
 
+  entity "setCampagne" as SetCampagne {
+      + id : UUID
+  }
+
   entity "Campagne" as CampagneRef {
       + id : UUID  // References Campagne
       + GT : UUID[]  // References GT Tasks
@@ -263,6 +266,7 @@ package MongoDB {
   }
 }
 
+SetCampagne ||--o{ CampagneRef : contains
 User ||--o{ Annotation : creates
 Campagne ||--o{ Task : contains
 Task ||--o{ Annotation : has
