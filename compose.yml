@@ -39,7 +39,7 @@ services:
       retries: 20
       start_period: 30s
 
-  # # MinIO example
+  # # MinIO example configuration minio it's mendatory
   # minio:
   #   image: docker.io/bitnami/minio:2022
   #   env_file:
