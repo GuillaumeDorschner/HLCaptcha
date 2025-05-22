@@ -1,4 +1,8 @@
-# Architecture Overview
+# Technical Design System
+
+This document provides an in-depth overview of the Captcha Labeling System architecture, workflows, and data models. It complements the root README by detailing UML diagrams, data flows, and design rationale.
+
+## Architecture Overview
 
 <!-- TODO: make the diagram into plantuml -->
 
@@ -8,35 +12,33 @@
 <details><summary>MITM Server</summary> Express-based task router, JWT/OIDC auth</details>
 <details><summary>Redis</summary> Real-time task queue & user state</details>
 <details><summary>MongoDB</summary> Persistent storage for annotations & campaigns</details>
-<details><summary>Label Studio</summary> Annotation UI embedded via iframe</details>
+<details><summary>Label Studio</summary> Annotation UI embedded in a react component</details>
 <details><summary>Jobs</summary> Python workers computing ground truth & injecting back into Label Studio</details>
 <details><summary>Kubernetes</summary> Production deployments via Helm, distroless images for security</details>
 
-_Read the full [Technical Design System](./docs/Technical%20Design%20System.md) for detailed UML diagrams, data-flow sequences, and ADRs._
-
-## Annotation system
+## Annotation Workflow
 
 ```plantuml
 @startuml
 title Activity Diagram
 
 start
-if (Is there an active campaign?) then (no)
+if (No active campaign?) then (yes)
   stop
 endif
 
-repeat
-  :Display Known Captcha;
-  :User attempts to solve it;
-repeat while (Known Captcha correct?) is (no)
+if (Gt in campaign?) then (Yes)
+  repeat
+    :Display Known CAPTCHA;
+    :User attempts to solve it;
+  repeat while (Known CAPTCHA verification correct?) is (no)
+endif
 
-  :Display Unknown Captcha;
-  :User annotates it;
-  :Store data;
+:Display Unknown CAPTCHA;
+:User annotates task;
+:Store annotation;
 stop
-
 @enduml
-
 ```
 
 ### User penalties
