@@ -1,4 +1,8 @@
-# Architecture Overview
+# Technical Design System
+
+This document provides an in-depth overview of the Captcha Labeling System architecture, workflows, and data models. It complements the root README by detailing UML diagrams, data flows, and design rationale.
+
+## Architecture Overview
 
 <!-- TODO: make the diagram into plantuml -->
 
@@ -8,35 +12,33 @@
 <details><summary>MITM Server</summary> Express-based task router, JWT/OIDC auth</details>
 <details><summary>Redis</summary> Real-time task queue & user state</details>
 <details><summary>MongoDB</summary> Persistent storage for annotations & campaigns</details>
-<details><summary>Label Studio</summary> Annotation UI embedded via iframe</details>
+<details><summary>Label Studio</summary> Annotation UI embedded in a react component</details>
 <details><summary>Jobs</summary> Python workers computing ground truth & injecting back into Label Studio</details>
 <details><summary>Kubernetes</summary> Production deployments via Helm, distroless images for security</details>
 
-_Read the full [Technical Design System](./docs/Technical%20Design%20System.md) for detailed UML diagrams, data-flow sequences, and ADRs._
-
-## Annotation system
+## Annotation Activity Diagram
 
 ```plantuml
 @startuml
 title Activity Diagram
 
 start
-if (Is there an active campaign?) then (no)
+if (No active campaign?) then (yes)
   stop
 endif
 
-repeat
-  :Display Known Captcha;
-  :User attempts to solve it;
-repeat while (Known Captcha correct?) is (no)
+if (Gt in campaign?) then (Yes)
+  repeat
+    :Display Known CAPTCHA;
+    :User attempts to solve it;
+  repeat while (Known CAPTCHA verification correct?) is (no)
+endif
 
-  :Display Unknown Captcha;
-  :User annotates it;
-  :Store data;
+:Display Unknown CAPTCHA;
+:User annotates task;
+:Store annotation;
 stop
-
 @enduml
-
 ```
 
 ### User penalties
@@ -45,13 +47,12 @@ stop
 All points are arbitrary and will be adjusted in the future.
 :::
 
-These penalties are calcul on the verification stage, the catpcha won't truth the annotation (unknow) if score is too low.
+These penalties are calcul on the verification stage, the catpcha won't truth the annotation (unknow) if score is too low < 20 points.
 
 Maximum is 100 & Minimum is 0.
 
 user start with 50 trust points,
-If the user makes a mistake, they will lose 10 trust points (-10 points)[lost aura].
-Consistent mistakes → More severe punishment (-20 points).
+If the user makes a mistake, they will lose 10 trust points (-10 points).
 If the user provides a correct answer, they will gain 5 trust (+5 points).
 user can't annotate anymore if he has less than 20 trust points
 
@@ -63,7 +64,7 @@ Excessive abuse → Permanent ban + Email notification.
 
 The current architecture is as follows:
 
-![alt text](./Doc/architecture.png)
+![Detailed Architecture](./Doc/architecture.png)
 
 ### Class diagram
 
@@ -207,6 +208,10 @@ package Redis {
       + score : int
   }
 
+  entity "setCampagne" as SetCampagne {
+      + id : UUID
+  }
+
   entity "Campagne" as CampagneRef {
       + id : UUID  // References Campagne
       + GT : UUID[]  // References GT Tasks
@@ -261,6 +266,7 @@ package MongoDB {
   }
 }
 
+SetCampagne ||--o{ CampagneRef : contains
 User ||--o{ Annotation : creates
 Campagne ||--o{ Task : contains
 Task ||--o{ Annotation : has
