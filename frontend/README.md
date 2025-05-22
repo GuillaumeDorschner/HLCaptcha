@@ -56,6 +56,41 @@ The current frontend is a Next.js app that use use as a demo example for the cap
   }
   ```
 
+## Structure
+
+```plaintext
+.
+├── components.json
+├── eslint.config.mjs
+├── next-env.d.ts
+├── next.config.ts
+├── node_modules
+├── package.json
+├── postcss.config.mjs
+├── public    # use to store the static files of the captcha frontend
+│   ├── decode-audio.wasm
+│   ├── main.css
+│   ├── main.css.map
+│   ├── main.js
+│   ├── main.js.map
+│   ├── src_lib_AudioUltra_Media_SplitChannelWorker_ts.chunk.js
+│   └── src_lib_AudioUltra_Media_SplitChannelWorker_ts.chunk.js.map
+├── README.md
+├── src
+│   ├── app
+│   │   ├── favicon.ico
+│   │   ├── globals.css
+│   │   ├── layout.tsx
+│   │   └── page.tsx
+│   └── components
+│       └── ui
+│           ├── alert.tsx
+│           ├── captcha.tsx
+│           └── dialog.tsx
+├── tailwind.config.ts
+└── tsconfig.json
+```
+
 ## Info for dev
 
 I'm using shacdn and raduix for the component and tailwind for the css.

@@ -1,6 +1,6 @@
 # 🤖 Consensus Engine — Captcha
 
-The Consensus Engine is a Python microservice that computes **ground truth** from crowdsourced annotations and **verifies user annotations** using advanced clustering, OOD detection, and statistical methods, this service is base on the Work prevously done on the [Jupyter Note books](../../dev/jupyter/README.md) for the creation and verificaiton. It exposes an HTTP API built with **FastAPI** and is designed to integrate tightly with Label Studio and the overall Captcha pipeline.
+The Consensus Engine is a Python microservice that computes **ground truth** from crowdsourced annotations and **verifies user annotations** using advanced clustering, OOD detection, and statistical methods, this service is base on the Work prevously done on the [Jupyter Note books](../../dev/jupyter/README.md). It exposes an HTTP API built with **FastAPI** and is designed to integrate tightly with Captcha and the overall Label Studio.
 
 ## Features
 
@@ -56,13 +56,13 @@ Open your browser to the URL printed in the terminal.
 
 ## API Endpoints
 
-| Method | Path                             | Description                                  |
-| ------ | -------------------------------- | -------------------------------------------- |
-| `GET`  | `/api/health`                    | Healthcheck                                  |
-| `POST` | `/api/v1/objectDetection/gt`     | Compute ground truth from annotations        |
-| `POST` | `/api/v1/objectDetection/verify` | Verify user annotations against ground truth |
-| `POST` | `/api/v1/timeSeries/gt`          | _(WIP)_                                      |
-| `POST` | `/api/v1/timeSeries/verify`      | _(WIP)_                                      |
+| Method | Path                       | Description                                  |
+| ------ | -------------------------- | -------------------------------------------- |
+| `GET`  | `/api/health`              | Healthcheck                                  |
+| `POST` | `/api/v1/.../gt`           | compute the groundtruth                      |
+| `POST` | `/api/v1/.../verify`       | Verify user annotations against ground truth |
+| `POST` | `/api/v1/objectDetection/` |                                              |
+| `POST` | `/api/v1/timeSeries/`      |                                              |
 
 ## Testing
 

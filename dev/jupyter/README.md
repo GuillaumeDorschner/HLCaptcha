@@ -1,10 +1,10 @@
 # 📓 Jupyter Notebooks — Ground Truth & Verification
 
-This folder contains exploratory notebooks used during the development of the **Captcha Consensus Engine**. These notebooks allow you to prototype and manually validate:
+These notebooks contains exploratory notebooks used for protoypoing through visual debugging and pandas-based iteration during the development of the [Captcha Consensus Engine](../../backend/consensus_engine/README.md). These notebooks were to prototype and manually validate:
 
-- 📦 Ground Truth generation from raw annotation data
-- ✅ Annotation verification against computed ground truth
-- 📊 Visual inspection of clustering, IoU thresholds, and label consensus
+- Visual inspection of clustering, IoU thresholds, and label consensus
+- Ground Truth generation from raw annotation data
+- Annotation verification against computed ground truth
 
 ## Structure
 
@@ -29,44 +29,9 @@ This folder contains exploratory notebooks used during the development of the **
 
 ### Prerequisites
 
-Install the project’s Python dependencies, including Jupyter:
+Only need python since all the installation are done in the jupyter notebook.
 
-```bash
-pipenv install
-pipenv shell
-pip install notebook matplotlib opencv-python
-```
-
-Or using pip:
-
-```bash
-pip install -r ../../consensus_engine/requirements.txt
-pip install notebook matplotlib opencv-python
-```
-
-### Launch Jupyter
-
-```bash
-jupyter notebook
-```
-
-## Background
-
-These notebooks use the same core logic as the Python backend (`consensus_engine/`), but allow faster prototyping through visual debugging and pandas-based iteration.
-
-You can test:
-
-- Clustering using DBSCAN
-- Filtering clusters based on label frequency
-- IoU-based filtering
-- Bounding box merging (mean, median, mode)
-- Matching logic using Hungarian algorithm
-
-## 📌 Notes
-
-- Some data is embedded in the notebooks or temporarily loaded from files (`goodData.json`, `badData.json`).
-- Parameters like thresholds and clustering settings can be changed at the top of the notebooks.
-- These notebooks were essential for calibrating the final verification engine.
+- **Python** ≥ 3.13.x
 
 ## License
 

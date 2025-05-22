@@ -1,21 +1,22 @@
-name: Render PlantUML diagrams
+# TODO: support plantuml in github
+# name: Render PlantUML diagrams
 
-on:
-  push:
-    branches: ['**']
-  pull_request:
-    branches: ['**']
+# on:
+#   push:
+#     branches: ['**']
+#   pull_request:
+#     branches: ['**']
 
-jobs:
-  plantuml:
-    runs-on: ubuntu-latest
+# jobs:
+#   plantuml:
+#     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v3
 
-      - name: Render PlantUML diagrams
-        uses: alessandro-marcantoni/puml-markdown@v0.1.1
-        with:
-          output-format: svg
-          base-url: ./docs/images/plantuml
+#       - name: Render PlantUML diagrams
+#         uses: alessandro-marcantoni/puml-markdown@v0.1.1
+#         with:
+#           output-format: svg
+#           base-url: ./docs/images/plantuml
