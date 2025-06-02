@@ -42,7 +42,7 @@ services:
       retries: 20
       start_period: 30s
 
-  # # MinIO example configuration minio it's mendatory
+  # # MinIO example configuration minio it's optional
   # minio:
   #   image: docker.io/bitnami/minio:2022
   #   env_file:
@@ -52,6 +52,14 @@ services:
   #     - '${MINIO_PORT_CONSOLE}:9001'
   #   volumes:
   #     - ./database/minio/data:/data
+
+  # # Prometheus example configuration it's optional
+  # prometheus:
+  #   image: prom/prometheus
+  #   ports:
+  #     - '9090:9090'
+  #   volumes:
+  #     - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
 
   consensus_engine:
     build:
