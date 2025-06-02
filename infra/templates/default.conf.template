@@ -6,18 +6,22 @@ upstream frontend     {
 }
 
 upstream mitm_server         {
-  server mitm_server:${MITM_PORT} resolve;
-  server 127.0.0.1:${MITM_PORT} backup resolve;
+  server mitm_server:${MITM_PORT};
+  # server host.docker.internal:${MITM_PORT} backup;
+}
+upstream frontend     { 
+  server frontend:${FRONT_PORT};
+  # server host.docker.internal:${FRONT_PORT} backup;
 }
 
 upstream consensus_engine    {
-  server consensus_engine:${CONSENSUS_ENGINE_PORT} resolve;
-  server 127.0.0.1:${CONSENSUS_ENGINE_PORT} backup resolve;
+  server consensus_engine:${CONSENSUS_ENGINE_PORT};
+  # server host.docker.internal:${CONSENSUS_ENGINE_PORT} backup;
 }
 
 upstream label_studio  {
-  server label_studio:${LABELSTUDIO_PORT} resolve;
-  server 127.0.0.1:${LABELSTUDIO_PORT} backup resolve;
+  server label_studio:${LABELSTUDIO_PORT};
+  # server host.docker.internal:${LABELSTUDIO_PORT} backup;
 }
 
 server {
@@ -45,7 +49,7 @@ server {
     proxy_set_header   Upgrade           $http_upgrade;
     proxy_set_header   Connection        "upgrade";
 
-    # Injection du token
+    # Injection du token_
     proxy_set_header   Authorization     "Token ${LABEL_STUDIO_USER_TOKEN}";
   }
 }
