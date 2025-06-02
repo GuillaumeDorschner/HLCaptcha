@@ -6,7 +6,9 @@ This document provides an in-depth overview of the Captcha Labeling System archi
 
 <!-- TODO: make the diagram into plantuml -->
 
-![Simplified Architecture](../docs/architecture.png)
+Behind the hood the current architecture is as follows:
+
+![Detailed Architecture](./architecture.png)
 
 <details><summary>Frontend</summary> React + shadcn/ui pop-up, WebSocket client</details>
 <details><summary>MITM Server</summary> Express-based task router, JWT/OIDC auth</details>
@@ -27,7 +29,7 @@ if (No active campaign?) then (yes)
   stop
 endif
 
-if (Gt in campaign?) then (Yes)
+if (Grounth Truth in campaign?) then (Yes)
   repeat
     :Display Known CAPTCHA;
     :User attempts to solve it;
@@ -47,28 +49,22 @@ stop
 All points are arbitrary and will be adjusted in the future.
 :::
 
-These penalties are calcul on the verification stage, the catpcha won't truth the annotation (unknow) if score is too low < 20 points.
+These penalties are calculated at the verification stage, the CAPTCHA won't truth the annotation (unknown) if score is too low < 20 points.
 
 Maximum is 100 & Minimum is 0.
 
-user start with 50 trust points,
+Users start with 50 trust points,
 If the user makes a mistake, they will lose 10 trust points (-10 points).
 If the user provides a correct answer, they will gain 5 trust (+5 points).
 user can't annotate anymore if he has less than 20 trust points
 
-after a wild:
+after a while:
 Repeated wrong answers → Temporary ban (e.g., 24 hours) + Email notification.
 Excessive abuse → Permanent ban + Email notification.
 
-## Behind the hood
-
-The current architecture is as follows:
-
-![Detailed Architecture](./Doc/architecture.png)
-
 ### Class diagram
 
-GroundTruth is the mother class and for all the data will be overchange in dauther class
+GroundTruth is the mother class and for all the data will be overchange in child class
 
 ```plantuml
 @startuml
@@ -150,10 +146,10 @@ package "Jobs (Python)" as jobs {
     + computeAverage(): void
   }
 
-  class ManageCampagne {
-    + CheckEndCampagne(): void
+  class ManageProject {
+    + CheckEndProject(): void
     + injectDataIntoLabelStudio(): void
-    + scanNewCampagne(): void
+    + scanNewProject(): void
   }
 }
 
@@ -180,7 +176,7 @@ VerificationManager --> Database : "Stores verified data"
 
 GroundTruth <|-- ComputerVision
 GroundTruth <|-- TimeSeries
-ManageCampagne --> LabelStudio : "Injects processed data"
+ManageProject --> LabelStudio : "Injects processed data"
 GroundTruth --> Database : "Fetches unverified data"
 GroundTruth --> Database : "Stores ground truth"
 @enduml
@@ -204,23 +200,23 @@ package Redis {
       + id : UUID [OIDC]
       + session : String [JWT]
       + step : String
-      + campagne_en_cours : UUID  // References Campagne
+      + project_en_cours : UUID  // References Projects
       + score : int
   }
 
-  entity "setCampagne" as SetCampagne {
+  entity "setProject" as SetProject {
       + id : UUID
   }
 
-  entity "Campagne" as CampagneRef {
-      + id : UUID  // References Campagne
+  entity "Project" as ProjectRef {
+      + id : UUID  // References Projects
       + GT : UUID[]  // References GT Tasks
       + NGT : UUID[]  // References NGT Tasks
   }
 }
 
 package MongoDB {
-  entity "Campagne" as Campagne {
+  entity "Project" as Project {
       + id : UUID
       + title : String
       + description : String
@@ -266,15 +262,15 @@ package MongoDB {
   }
 }
 
-SetCampagne ||--o{ CampagneRef : contains
+SetProject ||--o{ ProjectRef : contains
 User ||--o{ Annotation : creates
-Campagne ||--o{ Task : contains
+Project ||--o{ Task : contains
 Task ||--o{ Annotation : has
 
-UserRef }|..|| Campagne : references UUID
-CampagneRef }|..|| Campagne : references UUID
-CampagneRef }o..o| Task : GT_references UUID
-CampagneRef }o..o| Task : NGT_references UUID
+UserRef }|..|| Project : references UUID
+ProjectRef }|..|| Project : references UUID
+ProjectRef }o..o| Task : GT_references UUID
+ProjectRef }o..o| Task : NGT_references UUID
 
 @enduml
 ```
@@ -300,7 +296,7 @@ captcha -> captcha : init CAPTCHA
 captcha -> ws : Connect to WebSocket
 ws -> redis : Add client to clients list
 
-alt campagne case
+alt project case
   alt Step = none
     ws -> task : handleInitCaptcha(ws, data)
     task -> ws : Assign Task
@@ -323,9 +319,9 @@ alt campagne case
   redis -> ws : Answer
   ws -> captcha : Answer task & project
   captcha -> captcha : Open
-else not campagne case
-  redis -> ws : Answer No campagne
-  ws -> captcha : Answer No campagne
+else not project case
+  redis -> ws : Answer No project
+  ws -> captcha : Answer No project
 end
 
 alt Iframe process
@@ -349,7 +345,7 @@ alt GT calculation
   mongo -> jobs : Return Data
   jobs -> jobs : Compute Data (OOD & Averaging)
   jobs -> mongo : Store Computed Results \n into GT
-  jobs -> ls : If end of campagne \n Inject Processed Data\n into Label Studio
+  jobs -> ls : If end of project \n Inject Processed Data\n into Label Studio
 end
 
 @enduml
