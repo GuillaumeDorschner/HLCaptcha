@@ -1,21 +1,17 @@
 upstream frontend     { 
-  server frontend:${FRONT_PORT};
-  # server host.docker.internal:${FRONT_PORT} backup;
+  server 127.0.0.1:${FRONT_PORT};
 }
 
 upstream mitm_server         {
-  server mitm_server:${MITM_PORT};
-  # server host.docker.internal:${MITM_PORT} backup;
+  server 127.0.0.1:${MITM_PORT};
 }
 
 upstream consensus_engine    {
-  server consensus_engine:${CONSENSUS_ENGINE_PORT};
-  # server host.docker.internal:${CONSENSUS_ENGINE_PORT} backup;
+  server 127.0.0.1:${CONSENSUS_ENGINE_PORT};
 }
 
 upstream label_studio  {
-  server label_studio:${LABELSTUDIO_PORT};
-  # server host.docker.internal:${LABELSTUDIO_PORT} backup;
+  server 127.0.0.1:${LABELSTUDIO_PORT};
 }
 
 server {
