@@ -131,6 +131,7 @@ services:
       - '443:443'
     env_file:
       - .env
+    # network_mode: 'host'
     volumes:
       - ./infra/templates:/etc/nginx/templates:ro
     healthcheck:
