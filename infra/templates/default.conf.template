@@ -1,17 +1,11 @@
-resolver 127.0.0.11 valid=30s ipv6=off;
-
 upstream frontend     { 
-  server frontend:${FRONT_PORT} resolve;
-  server 127.0.0.1:${FRONT_PORT} backup resolve;
+  server frontend:${FRONT_PORT};
+  # server host.docker.internal:${FRONT_PORT} backup;
 }
 
 upstream mitm_server         {
   server mitm_server:${MITM_PORT};
   # server host.docker.internal:${MITM_PORT} backup;
-}
-upstream frontend     { 
-  server frontend:${FRONT_PORT};
-  # server host.docker.internal:${FRONT_PORT} backup;
 }
 
 upstream consensus_engine    {
