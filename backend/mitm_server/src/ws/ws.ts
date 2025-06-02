@@ -2,6 +2,7 @@ import { MITM_WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
+import { CaptchaComplete, CaptchaCompleteMessage } from 'shared';
 const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
@@ -42,14 +43,30 @@ export class WebSocketManager {
     try {
       if (!message) {
         console.error('Invalid message format');
-        ws.send(JSON.stringify({ event: 'error', message: 'Invalid message format' }));
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Invalid message format`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
         return;
       }
 
       const token = message.data.token;
       if (!token) {
         console.error('Token is required');
-        ws.send(JSON.stringify({ event: 'error', message: 'Token is required' }));
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Token is required`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
         return;
       }
 
@@ -58,7 +75,15 @@ export class WebSocketManager {
         decoded = jwt.verify(token, SECRET);
       } catch (err) {
         console.error('Token verification failed:', err);
-        ws.send(JSON.stringify({ event: 'error', message: 'Invalid token' }));
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Token verification failed: ${err}`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
         return;
       }
 
