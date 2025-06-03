@@ -1,17 +1,33 @@
+# upstream frontend     { 
+#   server ${FRONT_HOST}:${FRONT_PORT};
+# }
+# 
+# upstream mitm_server         {
+#   server ${MITM_HOST}:${MITM_PORT};
+# }
+# 
+# upstream consensus_engine    {
+#   server ${CONSENSUS_ENGINE_HOST}:${CONSENSUS_ENGINE_PORT};
+# }
+# 
+# upstream label_studio  {
+#   server ${LABELSTUDIO_HOST}:${LABELSTUDIO_PORT};
+# }
+
 upstream frontend     { 
-  server ${FRONT_HOST}:${FRONT_PORT};
+  server 127.0.0.1:${FRONT_PORT};
 }
 
 upstream mitm_server         {
-  server ${MITM_HOST}:${MITM_PORT};
+  server 127.0.0.1:${MITM_PORT};
 }
 
 upstream consensus_engine    {
-  server ${CONSENSUS_ENGINE_HOST}:${CONSENSUS_ENGINE_PORT};
+  server 127.0.0.1:${CONSENSUS_ENGINE_PORT};
 }
 
 upstream label_studio  {
-  server ${LABELSTUDIO_HOST}:${LABELSTUDIO_PORT};
+  server 127.0.0.1:${LABELSTUDIO_PORT};
 }
 
 server {
