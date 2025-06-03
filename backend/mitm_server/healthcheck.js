@@ -2,7 +2,7 @@ const http = require('node:http');
 const WebSocket = require('ws');
 
 const HTTP_OPTIONS = {
-  hostname: 'localhost',
+  hostname: '127.0.0.1',
   port: process.env.MITM_PORT,
   path: '/api/health',
   method: 'GET',
@@ -31,7 +31,7 @@ function checkHTTP() {
 
 function checkWebSocket() {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(`ws://localhost:${process.env.MITM_WS_PORT}`);
+    const ws = new WebSocket(`ws://127.0.0.1:${process.env.MITM_WS_PORT}`);
     const timeout = setTimeout(() => {
       ws.terminate();
       reject(new Error('WebSocket healthcheck timeout'));
