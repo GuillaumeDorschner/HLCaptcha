@@ -1,17 +1,17 @@
 upstream frontend     { 
-  server 127.0.0.1:${FRONT_PORT};
+  server ${FRONT_HOST}:${FRONT_PORT};
 }
 
 upstream mitm_server         {
-  server 127.0.0.1:${MITM_PORT};
+  server ${MITM_HOST}:${MITM_PORT};
 }
 
 upstream consensus_engine    {
-  server 127.0.0.1:${CONSENSUS_ENGINE_PORT};
+  server ${CONSENSUS_ENGINE_HOST}:${CONSENSUS_ENGINE_PORT};
 }
 
 upstream label_studio  {
-  server 127.0.0.1:${LABELSTUDIO_PORT};
+  server ${LABELSTUDIO_HOST}:${LABELSTUDIO_PORT};
 }
 
 server {
