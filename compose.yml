@@ -111,8 +111,8 @@ services:
         condition: service_healthy
       mongodb:
         condition: service_healthy
-      # label_studio:
-      #   condition: service_healthy
+      label_studio:
+        condition: service_healthy
       consensus_engine:
         condition: service_healthy
 
