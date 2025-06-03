@@ -39,7 +39,7 @@ server {
     proxy_set_header   Upgrade           $http_upgrade;
     proxy_set_header   Connection        "upgrade";
 
-    # Injection du token_
+    # Injection du token
     proxy_set_header   Authorization     "Token ${LABEL_STUDIO_USER_TOKEN}";
   }
 }
