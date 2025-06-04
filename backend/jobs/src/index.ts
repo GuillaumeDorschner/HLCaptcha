@@ -6,13 +6,13 @@ import { run as runDeleteRedis } from './deleteRedis';
 
 async function main() {
   try {
-    console.log('Starting delete Mongo job...');
-    await runDeleteMongo();
-    console.log('Delete job completed successfully ✅');
+    // console.log('Starting delete Mongo job...');
+    // await runDeleteMongo();
+    // console.log('Delete job completed successfully ✅');
 
-    console.log('Starting delete Redis job...');
-    await runDeleteRedis();
-    console.log('Delete Redis job completed successfully ✅');
+    // console.log('Starting delete Redis job...');
+    // await runDeleteRedis();
+    // console.log('Delete Redis job completed successfully ✅');
 
     console.log('Starting Projects job...');
     await runCampaignManager();
@@ -27,13 +27,18 @@ async function main() {
     console.log('Syncredis job completed successfully ✅');
 
     console.log('All jobs completed successfully! ✅');
-    process.exit(0);
   } catch (error) {
     throw new Error(`in jobs: ${error}`);
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+// TODO: change this to a cron job
+// TODO: change 30 seconds to 10 min
+// TODO: in the future rerun the job and put a process.exit(0); to end the job
+setInterval(() => {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+  console.log('Job run successfully');
+}, 30 * 1000);

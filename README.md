@@ -1,10 +1,69 @@
-# CAPTCHA
+<div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
+    <img src="./docs/MinARM.png" width="100" style="align-self: center;" alt="MinARM Logo">
+    <div style="padding: 20px; text-align: left;">
+        <h1 style="font-size: 30px;">Captcha</h3>
+        <h2 style="font-size: 16px;">Guillaume Dorschner</h3>
+    </div>
+</div>
 
+<!-- TODO; add handler class database singlton -->
+<!-- TODO; add Opensearch -->
+<!-- TODO; nginx verify auth and if user is allow before giving task -->
+<!-- TODO; testing -->
+<!-- TODO; addapt jwt for intra -->
+<!-- TODO; better logs / telemetry grafana/prometheus -->
+<!-- TODO; language fr / en -->
+<!-- TODO; microservice compatible -->
+<!-- TODO; -->
+<!-- TODO; k8s -->
+<!-- TODO; helm -->
+<!-- TODO; finished docs -->
+<!-- TODO; rapport -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 
-The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system inspired by reCAPTCHA. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
+## Table of Contents
+
+- [Table of Contents](#table-of-contents)
+- [Motivation](#motivation)
+- [Demo](#demo)
+- [Key Features](#key-features)
+- [Getting Started](#getting-started)
+  - [Docker-Compose](#docker-compose)
+    - [Prerequisites](#prerequisites)
+  - [Kubernetes](#kubernetes)
+    - [Prerequisites](#prerequisites-1)
+  - [Integraion inside you project/website](#integraion-inside-you-projectwebsite)
+  - [Final step](#final-step)
+    - [Domain](#domain)
+    - [MinIO](#minio)
+- [Finished 🎉](#finished-)
+- [Development](#development)
+- [Further Reading](#further-reading)
+- [Testing](#testing)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
+- [Author](#author)
+
+## Motivation
+
+The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system into your site for your need this clearly inspired by reCAPTCHA. This project come from the need of data with annotation inside the ministary. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
 
 ## Demo
+
+> _Coming soon_
+
+<!-- TODO: add the video demo -->
+
+## Key Features
+
+- **Seamless pop-up UI** using React & shadcn/ui
+- **Label Studio integration** for rich annotation interfaces
+- **Consensus-based ground truth** via ODD and overlap algorithms
+- **Redis-powered task distribution** for low-latency assignment
+- **Modular microservices**: frontend, MITM, jobs, consensus engine, Label Studio
+- **Kubernetes-ready** with Helm charts and distroless Docker images
+- **Extensible & open source** stack: Node TS, Express, Python, pnpm, Docker
 
 ## Getting Started
 
@@ -12,14 +71,22 @@ to use the captcha you need to setup the service, then install the npm package `
 
 To Deploy this system there are 2 approaches:
 
-- [Docker Compose](###Docker-Compose)
-- [Kubernetes](###Kubernetes)
+- [Docker Compose](###Docker-Compose), for local development
+- [Kubernetes](###Kubernetes), for production
 
 All the cukstom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
 
 ### Docker-Compose
 
-the env variables are stored in a `.env` file, you can use the `.env.example` file as a template.
+This approach is recommended for local development and testing. or even for small production deployments. The env variables are stored in a `.env` file, you can use the `.env.example` file as a template, all env variable are required unless specified otherwise.
+
+#### Prerequisites
+
+you will need the following tools installed on your machine:
+
+- **Node.js** ≥ v23.11.x & **pnpm**
+- **Python** ≥ 3.13.x & **pipenv** & **Pipfile**
+- **Docker** & **Docker Compose**
 
 basic simple launch:
 
@@ -27,31 +94,45 @@ basic simple launch:
 docker compose up
 ```
 
-If you want to dev on specific service, you will need to comment the other services in the `compose.yml` file. and run it with separately.
+If you want to dev on specific service, you will need to comment the services in the `compose.yml` file. and run it with separately (don't forget to source the `source .env` file before running the service).
+
+```bash
+git clone https://github.com/GuillaumeDorschner/captcha.git
+cd captcha
+cp .env.example .env # modify the env file with your config
+docker compose up --build
+```
 
 ### Kubernetes
 
-Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload
+<!-- # TODO: in the future dev on kubernetes to test kubernetes approche | Best way to develop is to use Kubernetes with Skaffold, allows you to deploy all the services in a local cluster with hot reload -->
 
-the env variables needed are stored in `.env.example` file, you can use it as a template.
+Use Kubernetes for scalable, secure production deployments. All services are packaged in a Helm chart (`deployments/helm/captcha`) and rely on a dedicated namespace, ConfigMaps, and Secrets for configuration. Environment variables live in Kubernetes Secrets; use `.env.example` as your local template, then inject values via `kubectl create secret`.
 
-prequisite:
+#### Prerequisites
 
-- Docker & Docker Compose
-- pnpm
-- Minikube or kind
-- kubectl
-- Helm
+- **kubectl** (v1.24+)
+- **Helm** (v3.8+)
+- A running **cluster** (e.g. managed GKE/EKS/AKS, or local with Minikube / kind)
+- **Docker** for building and pushing images
+- (Optional) **cert-manager** for TLS certificates
+- (Optional) **Ingress controller** (NGINX, Traefik, etc.)
 
 The process is trivial you will deploy a helm chart with the following command:
 
+<!-- TODO: do the helmm getting started -->
+
 ```bash
-helm install captcha ./helm/captcha --set image.tag=latest
+helm install captcha ./deployments/helm/captcha \
+  --namespace captcha-system
+
+# verify the installation
+kubectl get pods -n captcha-system
 ```
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+### Integraion inside you project/website
 
-## Integraion inside you project/website
+The captcha composnent is a React component that can be used in your project. But don't forget to set env so the captcha can communicate with the services.
 
 You will need to install the npm package `@captcha/captcha` in your project.
 
@@ -59,93 +140,126 @@ You will need to install the npm package `@captcha/captcha` in your project.
 npm install @captcha/captcha
 ```
 
-Then you can use the component in your project:
+Samll example of usage:
 
-```js
-/**
- * @component Captcha
- * @param {Object} props - Component props
- * @param {string} props.title - Title of the dialog
- * @param {string} props.description - Description text
- * @param {function} props.onResult - Callback for captcha result: (status: 'success' | 'phone' | 'error') => void
- * @param {function} props.onTaskComplete - Callback with annotation data when task is completed: (data: any) => void
- */
-
-// Example usage:
+```tsx
 import { Captcha } from '@captcha/captcha';
 
-function MyPage() {
-  const handleCaptchaResult = (status) => {
-    if (status === 'success') {
-      console.log('Captcha completed successfully');
-    } else if (status === 'phone') {
-      console.log('Phone verification required');
-    } else {
-      console.log('Error completing captcha');
-    }
-  };
-
-  const handleTaskComplete = (annotationData) => {
-    console.log('Task completed with data:', annotationData);
-  };
-
-  return (
-    <div>
-      <h1>My Website</h1>
-      <Captcha
-        title="Verify you're human"
-        description="Please complete this quick task to continue"
-        onResult={handleCaptchaResult}
-        onTaskComplete={handleTaskComplete}
-      />
-    </div>
-  );
+export default function MyPage() {
+  return <Captcha title="Verify you’re human" description="Complete this quick task to proceed" />;
 }
 ```
 
-## Other / info / troubleshooting
+For more information see the [frontend README](./frontend/README.md) & the [code here](./frontend/src/components/ui/captcha.tsx).
 
-to finish the captchat you still need the following:
+### Final step
 
-1. create 1 or more projects in Label Studio
-   1. if the data will be store via minio
-   2. create a host in minio in the `/etc/hosts` file:
+#### Domain
 
+For the captha and service to work you need to set the domain in the env file. The domain should be the same as the one used in the frontend. You can use a local domain like `captcha.local` or a public domain like `yourdomain.com`. For local development you can modify the `/etc/hosts` file to point the domain like this:
+
+```host
+<ip cluster> yourdomain.com
+<ip cluster> engine.example.com
+<ip cluster> labelstudio.example.com
+
+127.0.0.1 localhost
+255.255.255.255 broadcasthost
+::1 localhost
 ```
 
-127.0.0.1 minio
-
-```
-
-3. create a bucket in minio in public
-4. create an access key
-5. connect the bucket to Label Studio
-6. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
-7. sync ls to minio
-8. Run Jobs to sync mongo & redis
-9. Open the frontend to test the captcha
+#### MinIO
 
 :::info
 if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
 It's also recommended to use separate buckets for each project to avoid data conflicts.
 :::
 
-if you get an error on jwt or id not found it because the captcha base this auth on jwt.
+1. create 1 or more projects in Label Studio so the jobs will pick the project
 
-Open [http://captcha.example.com](http://captcha.example.com) with your browser to see the result.
+   1. if the data will be store via minio
+   2. create a host in minio in the `/etc/hosts` file:
+      ```hosts
+      127.0.0.1 minio
+      ```
+
+2. create a bucket in minio in public
+3. create an access key
+4. connect the bucket to Label Studio
+5. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
+6. sync ls to minio
+7. Run Jobs to sync mongo & redis
+8. Open the frontend to test the captcha
+
+## Finished 🎉
+
+Open [http://yourdomain.com/page-captcha](http://yourdomain.com/page-captcha) with your browser to see the result.
+
+## Development
+
+If you want to develop on the project, the services you dev need to be commented in the `docker-compose.yml` file.
+
+```bash
+docker compose up --build
+```
+
+install the dependencies:
+
+```bash
+pnpm install
+# or
+pip install -r requirements.txt
+```
+
+Then you can run the service you want to dev on. For example, to run the frontend:
+
+```bash
+source .env # load the env file
+pnpm run dev --filter frontend
+```
+
+## Further Reading
+
+- [Technical Design System](./docs/Technical%20Design%20System.md)
+- [Frontend README](./frontend/README.md)
+- [MITM README](./backend/mitm_server/README.md)
+- [Jobs README](./backend/jobs/README.md)
+- [Consensus Engine README](./backend/consensus_engine/README.md)
+- [Jupyter README](./dev/jupyter/README.md)
+- [Label Studio README](./backend/label_studio/README.md)
+- [Deployments README](./deployments/README.md)
+- [Shared README](./shared/README.md)
+
+## Testing
+
+```make
+make test
+```
+
+Will run all the tests in the project.
+
+## Troubleshooting
+
+See the [troubleshooting section](./docs/TROUBLESHOOTING.md) for common issues and solutions.
 
 ## Contributing
 
-We welcome contributions to the Captcha Labeling System project! If you're interested in contributing, please follow these steps:
+We welcome your contributions!
 
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them with clear messages.
-4. Push your changes to your forked repository.
-5. Create a pull request to the main repository, describing your changes and why they should be merged.
+1. Fork the repo
+2. Create a feature branch (`git checkout -b feat/your-feature`)
+3. Commit with clear messages (`git commit -m "feat: add X"`)
+4. Push and open a Pull Request
+
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md) and link relevant ADRs in your PR.
 
 As usual ! Then wait for the review of your PR, and we will merge it if everything is good.
 
 ## License
 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+## Author
+
+**Guillaume Dorschner**
+[guillaume.dorschner@gmail.com](mailto:guillaume.dorschner@gmail.com)

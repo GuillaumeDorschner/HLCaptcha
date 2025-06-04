@@ -1,8 +1,8 @@
-import { WS_PORT, AUTH } from '../config';
+import { MITM_WS_PORT, AUTH } from '../config';
 import jwt from 'jsonwebtoken';
 import { WebSocketServer, WebSocket } from 'ws';
 import { TaskManager } from '../services/taskManager';
-// TODO: ping pong ws connection healthcheck
+import { CaptchaComplete, CaptchaCompleteMessage } from 'shared';
 const SECRET = AUTH.oidcSecret || 'a-string-secret-at-least-256-bits-long';
 
 export class WebSocketManager {
@@ -13,11 +13,10 @@ export class WebSocketManager {
   constructor() {
     this.taskManager = new TaskManager();
 
-    this.ws = new WebSocketServer({ port: WS_PORT });
-    console.log(`WebSocket server running on port: ${WS_PORT}`);
+    this.ws = new WebSocketServer({ port: MITM_WS_PORT });
+    console.log(`WebSocket server running on port: ${MITM_WS_PORT}`);
 
     this.ws.on('connection', (socket: WebSocket) => {
-      console.log('New client connected to WebSocket server');
       this.clients.add(socket);
 
       socket.on('message', (rawData) => {
@@ -29,8 +28,12 @@ export class WebSocketManager {
         }
       });
 
+      socket.on('ping', () => {
+        console.log('WS: Health check ok');
+        socket.pong();
+      });
+
       socket.on('close', () => {
-        console.log('WebSocket disconnected');
         this.clients.delete(socket);
       });
     });
@@ -38,10 +41,32 @@ export class WebSocketManager {
 
   private async handleMessage(ws: WebSocket, message: any) {
     try {
+      if (!message) {
+        console.error('Invalid message format');
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Invalid message format`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
+        return;
+      }
+
       const token = message.data.token;
       if (!token) {
         console.error('Token is required');
-        ws.send(JSON.stringify({ event: 'error', message: 'Token is required' }));
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Token is required`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
         return;
       }
 
@@ -50,7 +75,15 @@ export class WebSocketManager {
         decoded = jwt.verify(token, SECRET);
       } catch (err) {
         console.error('Token verification failed:', err);
-        ws.send(JSON.stringify({ event: 'error', message: 'Invalid token' }));
+        const answer: CaptchaComplete = {
+          status: 'error',
+          message: `Token verification failed: ${err}`,
+        };
+        const final: CaptchaCompleteMessage = {
+          event: 'captcha_complete',
+          data: answer,
+        };
+        ws.send(JSON.stringify(final));
         return;
       }
 

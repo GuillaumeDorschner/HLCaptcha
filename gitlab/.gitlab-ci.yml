@@ -1,0 +1,15 @@
+include:
+  - local: 'ci/consensus_engine.yml'
+  - local: 'ci/frontend.yml'
+  - local: 'ci/jobs.yml'
+  - local: 'ci/mitm.yml'
+
+workflow:
+  rules:
+    - changes:
+        - ci/**
+        - consensus_engine/**
+        - frontend/**
+        - jobs/**
+        - mitm/**
+    - when: never
