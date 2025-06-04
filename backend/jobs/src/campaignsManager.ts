@@ -3,18 +3,21 @@ import { MongoClient } from 'mongodb';
 export async function syncLSProjects(): Promise<void> {
   try {
     const client = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
     );
     await client.connect();
     const db = client.db(process.env.MONGO_INITDB_DATABASE);
     const projectsColl = db.collection('Projects');
 
-    const projectResponse = await fetch(`http://${process.env.DOMAIN}:${process.env.LABELSTUDIO_PORT}/api/projects/`, {
-      method: 'GET',
-      headers: {
-        Authorization: `Token ${process.env.LABEL_STUDIO_USER_TOKEN}`,
+    const projectResponse = await fetch(
+      `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/projects/`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Token ${process.env.LABEL_STUDIO_USER_TOKEN}`,
+        },
       },
-    });
+    );
 
     const dataProjects = await projectResponse.json();
     const projects = dataProjects.results;
@@ -27,7 +30,7 @@ export async function syncLSProjects(): Promise<void> {
       console.log(`\n--- Project: ${project.id} ---`);
       const existing = await projectsColl.findOne({ id: project.id });
       const tasksResponse = await fetch(
-        `http://${process.env.DOMAIN}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
+        `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
         {
           method: 'GET',
           headers: {
