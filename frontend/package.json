@@ -8,7 +8,7 @@
   },
   "private": true,
   "scripts": {
-    "dev": "next dev -H 0.0.0.0 -p 3001",
+    "dev": "next dev -H 0.0.0.0 -p ${FRONT_PORT}",
     "build": "echo \"Error: no test specified like this:next build\"",
     "start": "next start",
     "lint": "next lint"

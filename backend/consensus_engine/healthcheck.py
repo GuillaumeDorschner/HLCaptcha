@@ -10,7 +10,7 @@ def main():
         print("Environment variable CONSENSUS_ENGINE_PORT is not set", file=sys.stderr)
         sys.exit(1)
 
-    conn = http.client.HTTPConnection('localhost', port)
+    conn = http.client.HTTPConnection('127.0.0.1', port)
     try:
         conn.request('GET', '/api/health')
         res = conn.getresponse()

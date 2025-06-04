@@ -4,7 +4,7 @@ import { MongoClient } from 'mongodb';
 async function createLSInMongoDB(): Promise<void> {
   try {
     const mongoClient = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.DOMAIN}:${process.env.MONGO_PORT}`,
+      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
     );
     await mongoClient.connect();
     const db = mongoClient.db(process.env.MONGO_INITDB_DATABASE);
