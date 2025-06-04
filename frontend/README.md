@@ -4,6 +4,10 @@ This is the **React TypeScript** frontend Composent for the Captcha system. It p
 
 ## Getting Started
 
+:::info
+If you dev on the captcha component you will need to rename the `.env.example` to `.env` to pass the environment variables to the component.
+:::
+
 The current frontend is a Next.js app that use use as a demo example for the captcha component there is the example of use:
 
 - Default

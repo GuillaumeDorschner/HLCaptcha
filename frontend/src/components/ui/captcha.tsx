@@ -56,8 +56,8 @@ const Captcha = ({
   const [annotationData, setAnnotationData] = useState<any>(null);
   const [isDestroyed, setIsDestroyed] = useState(false);
 
-  const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'localhost';
-  const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 4000;
+  const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'captcha.example.com';
+  const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 62103;
 
   const retryCountRef = useRef(0);
   const maxRetries = 3;
