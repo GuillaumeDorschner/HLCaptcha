@@ -54,7 +54,6 @@ const Captcha = ({
   const [ws, setWs] = useState<WebSocket | null>(null);
   const [lsfConfig, setLsfConfig] = useState<any>(null);
   const [annotationData, setAnnotationData] = useState<any>(null);
-  const [isDestroyed, setIsDestroyed] = useState(false);
 
   const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'captcha.example.com';
   const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 62103;
@@ -69,7 +68,6 @@ const Captcha = ({
   const handleSuccess = (status: 'success' | 'phone' | 'error') => {
     onResult(status);
     setIsOpen(false);
-    setIsDestroyed(true);
   };
 
   /**
@@ -213,16 +211,6 @@ const Captcha = ({
       });
     });
   }, [lsfConfig, scriptLoading, task]);
-
-  /**
-   * Destroys WebSocket if component is closed
-   */
-  useEffect(() => {
-    if (isDestroyed) {
-      ws?.close();
-      return;
-    }
-  }, [isDestroyed]);
 
   return (
     <>
