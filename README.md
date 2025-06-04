@@ -14,7 +14,7 @@
 <!-- TODO; better logs / telemetry grafana/prometheus -->
 <!-- TODO; language fr / en -->
 <!-- TODO; microservice compatible -->
-<!-- TODO; -->
+<!-- TODO; switch ws port to path domain.com/ws-->
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
 <!-- TODO; finished docs -->
