@@ -34,6 +34,9 @@ server {
   listen 80;
   server_name captcha.example.com;
 
+  access_log  /var/log/nginx/captcha.access.log  main;
+  error_log   /var/log/nginx/captcha.error.log   warn;
+
   location / {
     proxy_pass         http://frontend;
     proxy_set_header   Host              $host;
