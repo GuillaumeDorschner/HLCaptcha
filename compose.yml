@@ -37,10 +37,10 @@ services:
     network_mode: 'host'
     healthcheck:
       test: ['CMD-SHELL', 'curl --fail http://127.0.0.1:8080/health || exit 1']
-      interval: 10s
+      interval: 20s
       timeout: 5s
-      retries: 20
-      start_period: 60s
+      retries: 20 # reduce for production
+      start_period: 60s # reduce for production
 
   # # MinIO example configuration minio it's optional
   # minio:
