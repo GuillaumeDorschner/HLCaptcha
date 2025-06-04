@@ -159,9 +159,9 @@ For more information see the [frontend README](./frontend/README.md) & the [code
 For the captha and service to work you need to set the domain in the env file. The domain should be the same as the one used in the frontend. You can use a local domain like `captcha.local` or a public domain like `yourdomain.com`. For local development you can modify the `/etc/hosts` file to point the domain like this:
 
 ```host
-<ip cluster> yourdomain.com
-<ip cluster> engine.example.com
-<ip cluster> labelstudio.example.com
+<ip cluster/nginx> yourdomain.com
+<ip cluster/nginx> engine.example.com
+<ip cluster/nginx> labelstudio.example.com
 
 127.0.0.1 localhost
 255.255.255.255 broadcasthost
