@@ -45,7 +45,7 @@ const Captcha = ({
   onResult = () => {},
   onTaskComplete = () => {},
 }: CaptchaProps) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [scriptLoading, setScriptLoading] = useState(true);
   const [project, setProject] = useState<number | null>(null);
@@ -96,6 +96,7 @@ const Captcha = ({
           setTask(Number(message.data.taskId));
           setLsfConfig(message.data.lsfConfig);
           setLoading(false);
+          setIsOpen(true);
           break;
 
         case 'captcha_complete':
@@ -103,6 +104,7 @@ const Captcha = ({
             Cookies.set('last_captcha', Date.now().toString(), { expires: 7 });
             handleSuccess('success');
           } else {
+            console.error('CAPTCHA failed:', message.data.message);
             setError(message.data.message || 'CAPTCHA failed');
             handleSuccess('error');
           }
@@ -116,6 +118,7 @@ const Captcha = ({
         retryCountRef.current += 1;
         setTimeout(connectWebSocket, retryDelay);
       } else {
+        console.error('WebSocket failed to connect after 3 attempts');
         setError('websocket failed to connect to server after 3 attempts');
         handleSuccess('error');
       }
