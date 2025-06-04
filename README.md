@@ -6,6 +6,19 @@
     </div>
 </div>
 
+<!-- TODO; add handler class database singlton -->
+<!-- TODO; add Opensearch -->
+<!-- TODO; nginx verify auth and if user is allow before giving task -->
+<!-- TODO; testing -->
+<!-- TODO; addapt jwt for intra -->
+<!-- TODO; better logs / telemetry grafana/prometheus -->
+<!-- TODO; language fr / en -->
+<!-- TODO; microservice compatible -->
+<!-- TODO; -->
+<!-- TODO; k8s -->
+<!-- TODO; helm -->
+<!-- TODO; finished docs -->
+<!-- TODO; rapport -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 
 ## Table of Contents
