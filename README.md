@@ -170,10 +170,9 @@ For the captha and service to work you need to set the domain in the env file. T
 
 #### MinIO
 
-:::info
-if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
-It's also recommended to use separate buckets for each project to avoid data conflicts.
-:::
+> [!NOTE]
+> if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
+> It's also recommended to use separate buckets for each project to avoid data conflicts.
 
 1. create 1 or more projects in Label Studio so the jobs will pick the project
 
