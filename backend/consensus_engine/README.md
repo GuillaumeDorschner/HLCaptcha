@@ -48,6 +48,8 @@ pip install -r requirements.txt
 
 ### Run the API
 
+Before running the server rename the `.env.example` file to `.env` and fill in the required environment variables.
+
 ```bash
 python src/main.py
 ```
