@@ -2,7 +2,6 @@
     <img src="./docs/MinARM.png" width="100" style="align-self: center;" alt="MinARM Logo">
     <div style="padding: 20px; text-align: left;">
         <h1 style="font-size: 30px;">Captcha</h3>
-        <h2 style="font-size: 16px;">Guillaume Dorschner</h3>
     </div>
 </div>
 
@@ -20,30 +19,6 @@
 <!-- TODO; finished docs -->
 <!-- TODO; rapport -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
-
-## Table of Contents
-
-- [Table of Contents](#table-of-contents)
-- [Motivation](#motivation)
-- [Demo](#demo)
-- [Key Features](#key-features)
-- [Getting Started](#getting-started)
-  - [Docker-Compose](#docker-compose)
-    - [Prerequisites](#prerequisites)
-  - [Kubernetes](#kubernetes)
-    - [Prerequisites](#prerequisites-1)
-  - [Integraion inside you project/website](#integraion-inside-you-projectwebsite)
-  - [Final step](#final-step)
-    - [Domain](#domain)
-    - [MinIO](#minio)
-- [Finished 🎉](#finished-)
-- [Development](#development)
-- [Further Reading](#further-reading)
-- [Testing](#testing)
-- [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
-- [License](#license)
-- [Author](#author)
 
 ## Motivation
 
@@ -67,18 +42,18 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Getting Started
 
-to use the captcha you need to setup the service, then install the npm package `@captcha/captcha` in your project.
+To use the captcha you need to setup the service, then install the npm package `@captcha/captcha` in your project.
 
 To Deploy this system there are 2 approaches:
 
 - [Docker Compose](###Docker-Compose), for local development
 - [Kubernetes](###Kubernetes), for production
 
-All the cukstom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
+All the custom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
 
 ### Docker-Compose
 
-This approach is recommended for local development and testing. or even for small production deployments. The env variables are stored in a `.env` file, you can use the `.env.example` file as a template, all env variable are required unless specified otherwise.
+This approach is recommended for local development and testing, or even for small production deployments. The env are stored in a `.env` file, you can use the `.env.example` file as a template, all env variable are required unless specified otherwise.
 
 #### Prerequisites
 
