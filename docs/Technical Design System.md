@@ -10,15 +10,17 @@ Behind the hood the current architecture is as follows:
 
 ![Detailed Architecture](./architecture.png)
 
-<details><summary>Frontend</summary> React + shadcn/ui pop-up, WebSocket client</details>
-<details><summary>MITM Server</summary> Express-based task router, JWT/OIDC auth</details>
-<details><summary>Redis</summary> Real-time task queue & user state</details>
-<details><summary>MongoDB</summary> Persistent storage for annotations & campaigns</details>
-<details><summary>Label Studio</summary> Annotation UI embedded in a react component</details>
-<details><summary>Jobs</summary> Python workers computing ground truth & injecting back into Label Studio</details>
-<details><summary>Kubernetes</summary> Production deployments via Helm, distroless images for security</details>
+- **Frontend:** React popup with shadcn/ui, connects via WebSocket
+- **MITM Server:** Express router with JWT/OIDC authentication
+- **Redis:** Manages real-time tasks and user state
+- **MongoDB:** Stores annotations and campaign data
+- **Label Studio:** Annotation UI embedded in React
+- **Jobs:** Python workers for ground truth and data sync
+- **Kubernetes:** Deploys all services securely with Helm
 
 ## Annotation Activity Diagram
+
+Shows the user flow for solving and submitting CAPTCHA tasks.
 
 ```plantuml
 @startuml
@@ -45,9 +47,8 @@ stop
 
 ### User penalties
 
-:::info
-All points are arbitrary and will be adjusted in the future.
-:::
+> [!INFO]
+> All points are arbitrary and will be adjusted in the future.
 
 These penalties are calculated at the verification stage, the CAPTCHA won't truth the annotation (unknown) if score is too low < 20 points.
 
@@ -64,7 +65,7 @@ Excessive abuse → Permanent ban + Email notification.
 
 ### Class diagram
 
-GroundTruth is the mother class and for all the data will be overchange in child class
+Describes the main classes and their roles in the system. The GroundTruth is the mother class and for all the data will be overchange in child class.
 
 ```plantuml
 @startuml
@@ -184,7 +185,7 @@ GroundTruth --> Database : "Stores ground truth"
 
 ### Database structure
 
-References are stored as IDs in different databases to optimize performance with Redis.
+Visualizes how data is stored and linked in Redis and MongoDB. References are stored as IDs in different databases to optimize performance with Redis.
 
 ```plantuml
 @startuml
@@ -277,6 +278,8 @@ ProjectRef }o..o| Task : NGT_references UUID
 
 ### Sequence diagram
 
+Step-by-step flow of a user annotation, from task to storage.
+
 ```plantuml
 @startuml
 title Sequence Diagram
@@ -352,6 +355,8 @@ end
 ```
 
 ## GANTT
+
+Project timeline split into phases with tasks and durations.
 
 ```plantuml
 @startgantt

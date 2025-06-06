@@ -2,7 +2,6 @@
     <img src="./docs/MinARM.png" width="100" style="align-self: center;" alt="MinARM Logo">
     <div style="padding: 20px; text-align: left;">
         <h1 style="font-size: 30px;">Captcha</h3>
-        <h2 style="font-size: 16px;">Guillaume Dorschner</h3>
     </div>
 </div>
 
@@ -14,36 +13,12 @@
 <!-- TODO; better logs / telemetry grafana/prometheus -->
 <!-- TODO; language fr / en -->
 <!-- TODO; microservice compatible -->
-<!-- TODO; -->
+<!-- TODO; switch ws port to path domain.com/ws-->
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
 <!-- TODO; finished docs -->
 <!-- TODO; rapport -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
-
-## Table of Contents
-
-- [Table of Contents](#table-of-contents)
-- [Motivation](#motivation)
-- [Demo](#demo)
-- [Key Features](#key-features)
-- [Getting Started](#getting-started)
-  - [Docker-Compose](#docker-compose)
-    - [Prerequisites](#prerequisites)
-  - [Kubernetes](#kubernetes)
-    - [Prerequisites](#prerequisites-1)
-  - [Integraion inside you project/website](#integraion-inside-you-projectwebsite)
-  - [Final step](#final-step)
-    - [Domain](#domain)
-    - [MinIO](#minio)
-- [Finished 🎉](#finished-)
-- [Development](#development)
-- [Further Reading](#further-reading)
-- [Testing](#testing)
-- [Troubleshooting](#troubleshooting)
-- [Contributing](#contributing)
-- [License](#license)
-- [Author](#author)
 
 ## Motivation
 
@@ -67,18 +42,18 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Getting Started
 
-to use the captcha you need to setup the service, then install the npm package `@captcha/captcha` in your project.
+To use the captcha you need to setup the service, then install the npm package `@captcha/captcha` in your project.
 
 To Deploy this system there are 2 approaches:
 
 - [Docker Compose](###Docker-Compose), for local development
 - [Kubernetes](###Kubernetes), for production
 
-All the cukstom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
+All the custom images are using [distroless images](https://github.com/GoogleContainerTools/distroless?tab=readme-ov-file#distroless-container-images) to reduce size and increase security.
 
 ### Docker-Compose
 
-This approach is recommended for local development and testing. or even for small production deployments. The env variables are stored in a `.env` file, you can use the `.env.example` file as a template, all env variable are required unless specified otherwise.
+This approach is recommended for local development and testing, or even for small production deployments. The env are stored in a `.env` file, you can use the `.env.example` file as a template, all env variable are required unless specified otherwise.
 
 #### Prerequisites
 
@@ -159,9 +134,9 @@ For more information see the [frontend README](./frontend/README.md) & the [code
 For the captha and service to work you need to set the domain in the env file. The domain should be the same as the one used in the frontend. You can use a local domain like `captcha.local` or a public domain like `yourdomain.com`. For local development you can modify the `/etc/hosts` file to point the domain like this:
 
 ```host
-<ip cluster> yourdomain.com
-<ip cluster> engine.example.com
-<ip cluster> labelstudio.example.com
+<ip cluster/nginx> yourdomain.com
+<ip cluster/nginx> engine.example.com
+<ip cluster/nginx> labelstudio.example.com
 
 127.0.0.1 localhost
 255.255.255.255 broadcasthost
@@ -170,10 +145,9 @@ For the captha and service to work you need to set the domain in the env file. T
 
 #### MinIO
 
-:::info
-if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
-It's also recommended to use separate buckets for each project to avoid data conflicts.
-:::
+> [!NOTE]
+> if you have any problems i refer you to the [doc](https://labelstud.io/guide/storage.html#Troubleshooting)
+> It's also recommended to use separate buckets for each project to avoid data conflicts.
 
 1. create 1 or more projects in Label Studio so the jobs will pick the project
 
