@@ -43,7 +43,7 @@ pnpm install
 
 ## ️ Configuration
 
-Configuration is done via environment variables. Most are inherited from the project-wide `.env` file.
+Configuration is done via environment variables. So configure your `.env` file from the `.env.example` file.
 
 ## Testing
 
