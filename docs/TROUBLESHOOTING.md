@@ -1,5 +1,31 @@
 # Troubleshooting Guide
 
+## Development Deployment
+
+### Redis Connection Error
+
+**Error message (on macOS):**
+
+```shell
+[ioredis] Unhandled error event: Error: connect ECONNREFUSED 127.0.0.1:6379
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1636:16)
+```
+
+**Cause:** Docker Desktop for macOS runs inside a virtual machine and does not support `network_mode: host`.
+
+**Resolution:**
+
+1. Remove or comment out the `network_mode: 'host'` setting in your `docker-compose.yml`:
+
+   ```yaml
+   services:
+     app:
+       # network_mode: 'host'
+       ...
+   ```
+
+2. Alternatively, enable **Host Networking** in Docker Desktop (Settings → Experimental Features → **Enable host networking**) and restart Docker Desktop.
+
 ## MinIO
 
 If you have any problems, refer to the [official documentation](https://labelstud.io/guide/storage.html#Troubleshooting).  
