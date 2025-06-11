@@ -133,24 +133,6 @@ services:
         condition: service_healthy
       consensus_engine:
         condition: service_healthy
-
-  # # TODO: jobs in compose or outside ?
-  jobs:
-    build:
-      context: .
-      dockerfile: jobs.Dockerfile
-    env_file:
-      - .env
-    network_mode: 'host'
-    depends_on:
-      redis:
-        condition: service_healthy
-      mongodb:
-        condition: service_healthy
-      label_studio:
-        condition: service_healthy
-      consensus_engine:
-        condition: service_healthy
   #   entrypoint: >
   #     sh -c "
   #       while true; do
