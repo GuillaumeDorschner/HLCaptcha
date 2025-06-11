@@ -160,7 +160,7 @@ For the captha and service to work you need to set the domain in the env file. T
 2. create a bucket in minio in public
 3. create an access key
 4. connect the bucket to Label Studio
-5. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
+5. see the config ![Label Studio MinIO config](./docs/label_studio_minio_config.png)
 6. sync ls to minio
 7. Run Jobs to sync mongo & redis
 8. Open the frontend to test the captcha
