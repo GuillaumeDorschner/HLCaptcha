@@ -125,7 +125,13 @@ services:
       - .env
     network_mode: 'host'
     depends_on:
-      mitm_server:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
         condition: service_healthy
   #   entrypoint: >
   #     sh -c "
@@ -156,5 +162,5 @@ services:
       retries: 3
       start_period: 10s
     depends_on:
-      mitm_server:
+      consensus_engine:
         condition: service_healthy

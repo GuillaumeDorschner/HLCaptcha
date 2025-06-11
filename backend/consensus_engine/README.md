@@ -58,13 +58,20 @@ Open your browser to the URL printed in the terminal.
 
 ## API Endpoints
 
-| Method | Path                       | Description                                  |
-| ------ | -------------------------- | -------------------------------------------- |
-| `GET`  | `/api/health`              | Healthcheck                                  |
-| `POST` | `/api/v1/.../gt`           | compute the groundtruth                      |
-| `POST` | `/api/v1/.../verify`       | Verify user annotations against ground truth |
-| `POST` | `/api/v1/objectDetection/` |                                              |
-| `POST` | `/api/v1/timeSeries/`      |                                              |
+Each task type (e.g. `objectDetection`) has two main endpoints:
+
+| Method | Path                    | Purpose                                 |
+| ------ | ----------------------- | --------------------------------------- |
+| `POST` | `/api/v1/<type>/gt`     | Compute the ground truth for this type  |
+| `POST` | `/api/v1/<type>/verify` | Verify a user annotation against the GT |
+| `GET`  | `/api/health`           | Healthcheck                             |
+
+### Supported Types (so far):
+
+- `objectDetection`
+- `timeSeries` (coming soon)
+
+> ✅ To add a new type, just implement the `gt` and `verify` endpoints under `/api/v1/<your_type>/`.
 
 ## Testing
 
