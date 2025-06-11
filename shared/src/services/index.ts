@@ -1,2 +1,2 @@
 export * from './redisClient';
-export * from './mongoHandler';
+export * from './databaseClient';
