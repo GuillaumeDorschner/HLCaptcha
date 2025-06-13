@@ -1,186 +1,171 @@
 services:
-  # redis:
-  #   image: redis:7
-  #   container_name: redis
-  #   env_file:
-  #     - .env
-  #   command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
-  #   ports:
-  #     - '${REDIS_PORT}:6379'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD', 'redis-cli', 'ping']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-
-  # mongodb:
-  #   image: mongo:6
-  #   container_name: mongodb
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - '${MONGO_PORT}:27017'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 })']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-
-  opensearch-node1:
-    image: opensearchproject/opensearch:2.17.1 # bitnami/opensearch:2.17.1
-    container_name: opensearch-node1
-    ports:
-      - 9200:9200
-      - 9600:9600
-    network_mode: 'host'
-    environment:
-      - cluster.name=opensearch-cluster
-      - node.name=opensearch-node1
-      - discovery.seed_hosts=opensearch-node1
-      - cluster.initial_cluster_manager_nodes=opensearch-node1
-      - bootstrap.memory_lock=true
-      - 'OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m'
-      - OPENSEARCH_INITIAL_ADMIN_PASSWORD=Password@.1234
-      - plugins.security.ssl.http.enabled=false
+  redis:
+    image: redis:7
+    container_name: redis
     env_file:
       - .env
-    ulimits:
-      memlock:
-        soft: -1 # Set memlock to unlimited (no soft or hard limit)
-        hard: -1
-      nofile:
-        soft: 65536 # Maximum number of open files for the opensearch user - set to at least 65536
-        hard: 65536
-
-  opensearch-dashboards:
-    image: opensearchproject/opensearch-dashboards:2.17.1
-    container_name: opensearch-dashboards
+    command: redis-server --requirepass ${REDIS_PASSWORD} --appendonly yes
     ports:
-      - 5601:5601
+      - '${REDIS_PORT}:6379'
     network_mode: 'host'
-    environment:
-      - OPENSEARCH_HOSTS: '["http://127.0.0.1:9200"]'
-      - OPENSEARCH_USERNAME: kibanaserver
-      - OPENSEARCH_PASSWORD: Password@.1234
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
     env_file:
       - .env
-    expose:
-      - '5601'
-    environment:
-      OPENSEARCH_HOSTS: '["http://127.0.0.1:9200"]'
+    ports:
+      - '${MONGO_PORT}:27017'
+    network_mode: 'host'
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 })']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
-  # label_studio:
-  #   image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
-  #   container_name: label_studio
+  label_studio:
+    image: heartexlabs/label-studio:20250402.053827-ls-release-1-17-0-d458baddc
+    container_name: label_studio
+    env_file:
+      - .env
+    ports:
+      - '${LABELSTUDIO_PORT}:8080'
+    network_mode: 'host'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl --fail http://127.0.0.1:8080/health || exit 1']
+      interval: 20s
+      timeout: 5s
+      retries: 20 # reduce for production
+      start_period: 60s # reduce for production
+
+  # # MinIO example configuration minio it's optional
+  # minio:
+  #   image: docker.io/bitnami/minio:2022
   #   env_file:
   #     - .env
   #   ports:
-  #     - '${LABELSTUDIO_PORT}:8080'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD-SHELL', 'curl --fail http://127.0.0.1:8080/health || exit 1']
-  #     interval: 20s
-  #     timeout: 5s
-  #     retries: 20 # reduce for production
-  #     start_period: 60s # reduce for production
-
-  # # # MinIO example configuration minio it's optional
-  # # minio:
-  # #   image: docker.io/bitnami/minio:2022
-  # #   env_file:
-  # #     - .env
-  # #   ports:
-  # #     - '${MINIO_PORT}:9000'
-  # #     - '${MINIO_PORT_CONSOLE}:9001'
-  # #   volumes:
-  # #     - ./database/minio/data:/data
-
-  # # # Prometheus example configuration it's optional
-  # # prometheus:
-  # #   image: prom/prometheus
-  # #   ports:
-  # #     - '9090:9090'
-  # #   volumes:
-  # #     - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-
-  # consensus_engine:
-  #   build:
-  #     context: .
-  #     dockerfile: consensus_engine.Dockerfile
-  #   container_name: consensus_engine
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD', 'python', 'healthcheck.py']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-
-  # frontend:
-  #   build:
-  #     context: .
-  #     dockerfile: front.Dockerfile
-  #     args:
-  #       - DOMAIN=${DOMAIN}
-  #       - MITM_WS_PORT=${MITM_WS_PORT}
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - '${FRONT_PORT}:${FRONT_PORT}'
-  #   network_mode: 'host'
-
-  # mitm_server:
-  #   build:
-  #     context: .
-  #     dockerfile: mitm_server.Dockerfile
-  #   container_name: mitm_server
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - '${MITM_PORT}:${MITM_PORT}'
-  #     - '${MITM_WS_PORT}:${MITM_WS_PORT}'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #     mongodb:
-  #       condition: service_healthy
-  #     label_studio:
-  #       condition: service_healthy
-  #     consensus_engine:
-  #       condition: service_healthy
-
-  # nginx:
-  #   image: nginx:1.25-alpine
-  #   container_name: nginx
-  #   ports:
-  #     - '80:80'
-  #     - '443:443'
-  #   env_file:
-  #     - .env
-  #   network_mode: 'host'
+  #     - '${MINIO_PORT}:9000'
+  #     - '${MINIO_PORT_CONSOLE}:9001'
   #   volumes:
-  #     - ./infra/templates:/etc/nginx/templates:ro
-  #   healthcheck:
-  #     test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 3
-  #     start_period: 10s
-  #   depends_on:
-  #     consensus_engine:
-  #       condition: service_healthy
+  #     - ./database/minio/data:/data
+
+  # # Prometheus example configuration it's optional
+  # prometheus:
+  #   image: prom/prometheus
+  #   ports:
+  #     - '9090:9090'
+  #   volumes:
+  #     - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+
+  consensus_engine:
+    build:
+      context: .
+      dockerfile: consensus_engine.Dockerfile
+    container_name: consensus_engine
+    env_file:
+      - .env
+    ports:
+      - '${CONSENSUS_ENGINE_PORT}:${CONSENSUS_ENGINE_PORT}'
+    network_mode: 'host'
+    healthcheck:
+      test: ['CMD', 'python', 'healthcheck.py']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: front.Dockerfile
+      args:
+        - DOMAIN=${DOMAIN}
+        - MITM_WS_PORT=${MITM_WS_PORT}
+    env_file:
+      - .env
+    ports:
+      - '${FRONT_PORT}:${FRONT_PORT}'
+    network_mode: 'host'
+
+  mitm_server:
+    build:
+      context: .
+      dockerfile: mitm_server.Dockerfile
+    container_name: mitm_server
+    env_file:
+      - .env
+    ports:
+      - '${MITM_PORT}:${MITM_PORT}'
+      - '${MITM_WS_PORT}:${MITM_WS_PORT}'
+    network_mode: 'host'
+    healthcheck:
+      test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
+        condition: service_healthy
+
+  # # TODO: jobs in compose or outside ?
+  jobs:
+    build:
+      context: .
+      dockerfile: jobs.Dockerfile
+    env_file:
+      - .env
+    network_mode: 'host'
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
+        condition: service_healthy
+  #   entrypoint: >
+  #     sh -c "
+  #       while true; do
+  #         # Remplacez par votre commande de lancement des jobs, p.ex. :
+  #         pnpm run dev;
+  #         echo \"Jobs exécutés à $(date)\";
+  #         sleep 30;  # 300 s = 5 min
+  #       done
+  #     "
+  #   restart: always
+
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: nginx
+    ports:
+      - '80:80'
+      - '443:443'
+    env_file:
+      - .env
+    network_mode: 'host'
+    volumes:
+      - ./infra/templates:/etc/nginx/templates:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'nginx -t >/dev/null && kill -0 $(cat /var/run/nginx.pid)']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    depends_on:
+      consensus_engine:
+        condition: service_healthy
