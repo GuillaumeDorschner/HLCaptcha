@@ -2,6 +2,14 @@
 
 ## Development Deployment
 
+### Common Issues
+
+If you can access the Label Studio nor the website this is likely due:
+
+- your machine not having enough memory allocated to Docker.
+- your machine is too slow to run all the services in time (healthcheck will kill the services if they havn't finished in time), increase the `interval` and `start_period` in the `docker-compose.yml` file
+- nginx still not running, all the interface are served by nginx, so wait a little bit more, or check the logs with `docker-compose logs -f nginx` to see if there are any errors.
+
 ### Redis Connection Error
 
 **Error message (on macOS):**
