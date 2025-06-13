@@ -17,6 +17,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@opensearch-project/opensearch": "^3.5.1",
     "ioredis": "^5.6.0",
     "mongodb": "^6.15.0",
     "mongoose": "^8.13.1"
