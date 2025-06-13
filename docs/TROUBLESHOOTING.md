@@ -26,6 +26,14 @@
 
 2. Alternatively, enable **Host Networking** in Docker Desktop (Settings → Experimental Features → **Enable host networking**) and restart Docker Desktop.
 
+### Permission of no such data
+
+This certainly means docker still has volumes from the previous run, so your redis and database still have task that don't existe, you can remove them with:
+
+```bash
+docker volume rm $(docker volume ls -q)
+```
+
 ## MinIO
 
 If you have any problems, refer to the [official documentation](https://labelstud.io/guide/storage.html#Troubleshooting).  
