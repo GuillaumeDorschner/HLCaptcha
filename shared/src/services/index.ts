@@ -1,2 +1,2 @@
-export * from './redisClient';
-export * from './databaseClient';
+export * from './redis/redisClient';
+export * from './database/databaseClient';

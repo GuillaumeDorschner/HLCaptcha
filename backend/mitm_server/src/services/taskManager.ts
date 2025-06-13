@@ -1,10 +1,10 @@
 import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
-import { Redis } from 'ioredis';
+import { RedisClient } from 'shared';
 import { MongoClient, ObjectId } from 'mongodb';
 import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMessage, CaptchaComplete } from 'shared';
 
 export class TaskManager {
-  private redis: Redis;
+  private redis = RedisClient.getInstance();
   private mongo: MongoClient;
   private DOMAIN: string;
   private dbName: string;
@@ -13,16 +13,10 @@ export class TaskManager {
 
   constructor() {
     this.dbName = MONGO.database;
-    this.redis = new Redis(REDIS);
     this.mongo = new MongoClient(MONGO.uri);
     this.consensusHost = CONSENSUS.host;
     this.consensusPort = CONSENSUS.port;
     this.DOMAIN = this.dbName = MONGO.database;
-    this.redis = new Redis({
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT),
-      password: process.env.REDIS_PASSWORD,
-    });
   }
 
   async taskAssigned(userId: string): Promise<WSServerToClient | { error: string }> {
