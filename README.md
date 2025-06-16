@@ -26,9 +26,7 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Demo
 
-> _Coming soon_
-
-<!-- TODO: add the video demo -->
+https://github.com/user-attachments/assets/9373cfb9-1ee6-4b48-92c4-a948ba453959
 
 ## Key Features
 
@@ -160,7 +158,7 @@ For the captha and service to work you need to set the domain in the env file. T
 2. create a bucket in minio in public
 3. create an access key
 4. connect the bucket to Label Studio
-5. see the config ![alt text](<Screenshot from 2025-04-28 15-33-18.png>)
+5. see the config ![Label Studio MinIO config](./docs/label_studio_minio_config.png)
 6. sync ls to minio
 7. Run Jobs to sync mongo & redis
 8. Open the frontend to test the captcha
@@ -195,6 +193,7 @@ pnpm run dev --filter frontend
 ## Further Reading
 
 - [Technical Design System](./docs/Technical%20Design%20System.md)
+- [Troubleshooting Guide](./docs/TROUBLESHOOTING.md)
 - [Frontend README](./frontend/README.md)
 - [MITM README](./backend/mitm_server/README.md)
 - [Jobs README](./backend/jobs/README.md)
@@ -203,6 +202,7 @@ pnpm run dev --filter frontend
 - [Label Studio README](./backend/label_studio/README.md)
 - [Deployments README](./deployments/README.md)
 - [Shared README](./shared/README.md)
+- [Jupyter Notebook](./dev/jupyter/README.md)
 
 ## Testing
 

@@ -1,23 +1,12 @@
-import { MongoClient } from 'mongodb';
+import { Redis } from 'ioredis';
+import { DatabaseClient } from 'shared';
 
 const thresholdBeforeVerify = parseInt(process.env.JOBS_THRESHOLD_BEFORE_GT || '') || 50;
 const timeout = 1000 * 60;
 
-async function createGT(): Promise<void> {
+async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const client = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
-    );
-    await client.connect();
-    const db = client.db(process.env.MONGO_INITDB_DATABASE);
-    const tasksColl = db.collection('Tasks');
-
-    const mongoTasks = await tasksColl
-      .find({
-        groundTruth: null,
-        [`annotations.${thresholdBeforeVerify - 1}`]: { $exists: true },
-      })
-      .toArray();
+    const mongoTasks = await databaseClient.findReadyGTTasks('Tasks', thresholdBeforeVerify);
 
     console.log(`Tasks to groundTrusth: ${mongoTasks.length}`);
 
@@ -39,24 +28,17 @@ async function createGT(): Promise<void> {
         },
       );
 
-      await tasksColl.insertOne({
-        _id: taskObjectId,
-        groundTruth: {
-          resultGroundTrust,
-        },
-      });
+      await databaseClient.insertOneGroundTrust('Tasks', taskObjectId, resultGroundTrust);
       console.log(`Ground Trust created for task: ${taskObjectId}`);
     }
-
-    await client.close();
   } catch (error) {
     throw error;
   }
 }
 
-export async function run(): Promise<void> {
+export async function run(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    await createGT();
+    await createGT(redisClient, databaseClient);
   } catch (error) {
     throw 'in grounthTruthManager ' + error;
   }

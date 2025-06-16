@@ -21,6 +21,8 @@ const envSchema = z.object({
   MONGO_INITDB_DATABASE: z.string(),
   DOMAIN: z.string(),
 
+  DB_TYPE: z.enum(['mongodb', 'postgres']),
+
   CONSENSUS_ENGINE_PORT: z.string().transform((val) => Number(val)),
 
   OIDC_SECRET: z.string().min(32, 'OIDC_SECRET must be at least 32 characters'),
@@ -54,6 +56,7 @@ export const CONSENSUS = {
   host: config.DOMAIN,
   port: config.CONSENSUS_ENGINE_PORT,
 };
+export const DB_TYPE = config.DB_TYPE;
 // export const JOBS_THRESHOLD_BEFORE_GT = config.JOBS_THRESHOLD_BEFORE_GT;
 export const AUTH = {
   oidcSecret: config.OIDC_SECRET,

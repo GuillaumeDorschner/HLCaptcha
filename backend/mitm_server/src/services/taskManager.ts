@@ -1,36 +1,29 @@
 import { REDIS, MONGO, CONSENSUS, DOMAIN } from '../config';
-import { Redis } from 'ioredis';
+import { RedisClient, DatabaseFactory, DatabaseClient } from 'shared';
 import { MongoClient, ObjectId } from 'mongodb';
 import { WSServerToClient, TaskAssignedMessage, TaskAssigned, CaptchaCompleteMessage, CaptchaComplete } from 'shared';
 
 export class TaskManager {
-  private redis: Redis;
-  private mongo: MongoClient;
+  private redis = RedisClient.getInstance();
+  private db: DatabaseClient;
   private DOMAIN: string;
-  private dbName: string;
   private consensusHost: string;
   private consensusPort: number;
 
-  constructor() {
-    this.dbName = MONGO.database;
-    this.redis = new Redis(REDIS);
-    this.mongo = new MongoClient(MONGO.uri);
+  private constructor(dbClient: DatabaseClient) {
+    this.db = dbClient;
     this.consensusHost = CONSENSUS.host;
     this.consensusPort = CONSENSUS.port;
-    this.DOMAIN = this.dbName = MONGO.database;
-    this.redis = new Redis({
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT),
-      password: process.env.REDIS_PASSWORD,
-    });
+    this.DOMAIN = CONSENSUS.host;
+  }
+
+  public static async build(): Promise<TaskManager> {
+    const dbClient = await DatabaseFactory.createClient();
+    return new TaskManager(dbClient);
   }
 
   async taskAssigned(userId: string): Promise<WSServerToClient | { error: string }> {
     const redisData = await this.redis.hgetall(`user:${userId}`);
-    const mongoClient = await this.mongo.connect();
-    const db = mongoClient.db(this.dbName);
-    const projectsColl = db.collection('Projects');
-    const tasksColl = db.collection('Tasks');
     let step = redisData.step;
     if (!step || step === '') {
       step = 'verify';
@@ -103,8 +96,8 @@ export class TaskManager {
     }
     await this.redis.hset(`user:${userId}`, 'current_task', currentTaskId);
 
-    const project = await projectsColl.findOne({ id: Number(currentProjectId) });
-    const task = await tasksColl.findOne({ project: Number(currentProjectId), id: Number(currentTaskId) });
+    const project = await this.db.findOneProject('Projects', Number(currentProjectId));
+    const task = await this.db.findOneTask('Tasks', Number(currentProjectId), Number(currentTaskId));
 
     const lsfConfig = {
       config: project?.label_config,
@@ -161,9 +154,6 @@ export class TaskManager {
       const projectId = redisData.current_project;
       const taskId = redisData.current_task;
       const step = redisData.step;
-      const mongoClient = await this.mongo.connect();
-      const db = mongoClient.db(this.dbName);
-      const tasksColl = db.collection('Tasks');
 
       if (!projectId || !taskId) {
         return { error: 'Project ID or Task ID not found' };
@@ -178,7 +168,7 @@ export class TaskManager {
 
       if (step === 'verify') {
         if (redisProject.gt.length > 0) {
-          const task = await tasksColl.findOne({ project: projectId, id: taskId });
+          const task = await this.db.findOneTask('Tasks', Number(projectId), Number(taskId));
 
           if (!task) {
             return { error: 'Task not found' };
@@ -219,9 +209,7 @@ export class TaskManager {
               result: annotation,
               project: String(projectId),
             };
-            await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
-              $push: { annotations: data },
-            } as any);
+            await this.db.updateOneTask('Tasks', Number(projectId), Number(taskId), data);
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         }
@@ -235,9 +223,7 @@ export class TaskManager {
             result: annotation,
             project: String(projectId),
           };
-          await tasksColl.updateOne({ project: Number(projectId), id: Number(taskId) }, {
-            $push: { annotations: data },
-          } as any);
+          await this.db.updateOneTask('Tasks', Number(projectId), Number(taskId), data);
         }
 
         await this.redis.hset(`user:${userId}`, 'step', '');

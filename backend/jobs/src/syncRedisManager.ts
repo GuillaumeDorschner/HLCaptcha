@@ -1,17 +1,9 @@
 import { Redis } from 'ioredis';
-import { MongoClient } from 'mongodb';
+import { DatabaseClient } from 'shared';
 
-async function createLSInMongoDB(): Promise<void> {
+async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const mongoClient = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
-    );
-    await mongoClient.connect();
-    const db = mongoClient.db(process.env.MONGO_INITDB_DATABASE);
-    const tasksColl = db.collection('Tasks');
-    const projectNotFinishId = await tasksColl.distinct('project', {
-      ground_truth: null,
-    });
+    const projectNotFinishId = await databaseClient.notFinishProjectId('Tasks');
 
     const redisClient = new Redis({
       host: process.env.REDIS_HOST,
@@ -37,7 +29,7 @@ async function createLSInMongoDB(): Promise<void> {
 
     // tasks and gt
     for (const projectId of projectNotFinishId) {
-      const tasks = await tasksColl.find({ project: projectId }).toArray();
+      const tasks = await databaseClient.findTasksByProject('Tasks', projectId);
       const tasksId = tasks.map((task) => task.id);
       const gtTasks = tasks.filter((task) => task.ground_truth !== null);
       const gtTasksId = gtTasks.map((task) => task.id);
@@ -47,7 +39,7 @@ async function createLSInMongoDB(): Promise<void> {
       const taskIdsToRemove = tasksToRemoveDocs.map((t) => t.id);
       const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
       if (taskIdsToRemove.length > 0) {
-        await tasksColl.deleteMany({ _id: { $in: taskObjectIdsToRemove } });
+        await databaseClient.deleteManyTaskObjectId('Tasks', taskObjectIdsToRemove);
         await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(taskIdsToRemove));
         await redisClient.hdel(`projects:${projectId}`, 'gt', JSON.stringify(taskIdsToRemove));
       }
@@ -67,9 +59,9 @@ async function createLSInMongoDB(): Promise<void> {
   }
 }
 
-export async function run(): Promise<void> {
+export async function run(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    await createLSInMongoDB();
+    await createLSInMongoDB(redisClient, databaseClient);
   } catch (error) {
     throw 'in syncRedisManager: ' + error;
   }

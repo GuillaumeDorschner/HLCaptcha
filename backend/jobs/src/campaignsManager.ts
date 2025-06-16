@@ -1,14 +1,8 @@
-import { MongoClient } from 'mongodb';
+import { Redis } from 'ioredis';
+import { DatabaseClient } from 'shared';
 
-export async function syncLSProjects(): Promise<void> {
+export async function syncLSProjects(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const client = new MongoClient(
-      `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
-    );
-    await client.connect();
-    const db = client.db(process.env.MONGO_INITDB_DATABASE);
-    const projectsColl = db.collection('Projects');
-
     const projectResponse = await fetch(
       `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/projects/`,
       {
@@ -28,7 +22,7 @@ export async function syncLSProjects(): Promise<void> {
     for (let project of projects) {
       let idProject = null;
       console.log(`\n--- Project: ${project.id} ---`);
-      const existing = await projectsColl.findOne({ id: project.id });
+      const existing = await databaseClient.findOneProject('Projects', project.id);
       const tasksResponse = await fetch(
         `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
         {
@@ -42,18 +36,16 @@ export async function syncLSProjects(): Promise<void> {
       const tasks = (await tasksResponse.json()).tasks;
 
       if (!existing) {
-        const result = await projectsColl.insertOne(project);
+        const result = await databaseClient.insertOneProject('Projects', project);
         idProject = result.insertedId;
         console.log(`🆕 Inserted new project`);
       } else {
         idProject = existing._id;
       }
 
-      const tasksColl = db.collection('Tasks');
-
       // check ls and mongo
       const lsTaskIds = tasks.map((t: any) => t.id);
-      const mongoTasks = await tasksColl.find({ project: project.id }).toArray();
+      const mongoTasks = await databaseClient.findTasksByProject('Projects', project.id);
       const mongoTasksId = mongoTasks.map((t) => t.id);
 
       // Tasks delete (no longer exists in LS)
@@ -62,7 +54,7 @@ export async function syncLSProjects(): Promise<void> {
       const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
 
       if (taskIdsToRemove.length > 0) {
-        await tasksColl.deleteMany({ id: { $in: taskIdsToRemove } });
+        await databaseClient.deleteManyTasks('Tasks', taskIdsToRemove);
         console.log(`🗑️ Removed ${taskIdsToRemove.length} old tasks`);
       }
 
@@ -77,20 +69,18 @@ export async function syncLSProjects(): Promise<void> {
       });
 
       if (tasksToAdd.length > 0) {
-        const insertResult = await tasksColl.insertMany(tasksToAdd);
+        const insertResult = await databaseClient.insertManyTasks('Tasks', tasksToAdd);
         console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
       }
     }
-
-    await client.close();
   } catch (error) {
     throw error;
   }
 }
 
-export async function run(): Promise<void> {
+export async function run(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    await syncLSProjects();
+    await syncLSProjects(redisClient, databaseClient);
   } catch (error) {
     throw 'in campaignManager: ' + error;
   }
