@@ -1,13 +1,7 @@
 import { Redis } from 'ioredis';
 
-async function resetDatabase() {
+async function resetDatabase(redisClient: Redis) {
   try {
-    const redisClient = new Redis({
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT),
-      password: process.env.REDIS_PASSWORD,
-    });
-
     await redisClient.flushall(); // delete all 💣
     console.log(`Database dropped.`);
 
@@ -17,9 +11,9 @@ async function resetDatabase() {
   }
 }
 
-export async function run(): Promise<void> {
+export async function run(redisClient: Redis): Promise<void> {
   try {
-    await resetDatabase();
+    await resetDatabase(redisClient);
   } catch (error) {
     throw new Error('in delete Redis: ' + error);
   }
