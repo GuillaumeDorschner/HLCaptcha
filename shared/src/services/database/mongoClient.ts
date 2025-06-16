@@ -1,4 +1,4 @@
-import { MongoClient, Db, Collection } from 'mongodb';
+import { MongoClient, Db, Collection, ObjectId } from 'mongodb';
 import { DatabaseClient } from './databaseClient';
 
 export class MongoDBClient implements DatabaseClient {
@@ -47,12 +47,66 @@ export class MongoDBClient implements DatabaseClient {
     return this.db.collection('Tasks').findOne({ project: Number(projectId), id: Number(taskId) });
   }
 
+  public async findTasksByProject<T = any>(collection: string, projectId: number): Promise<any[]> {
+    return this.db
+      .collection('Tasks')
+      .find({ project: Number(projectId) })
+      .toArray();
+  }
+
   public async updateOneTask<T = any>(collection: string, projectId: number, taskId: number, data: any): Promise<void> {
+    // TODO rename to push task
     await this.db.collection('Tasks').updateOne({ project: Number(projectId), id: Number(taskId) }, {
       $push: { annotations: data },
     } as any);
   }
+
+  public async insertOneProject<T = any>(collection: string, project: any): Promise<void> {
+    await this.db.collection('Projects').insertOne(project);
+  }
+
+  public async insertManyTasks<T = any>(collection: string, tasks: any[]): Promise<void> {
+    await this.db.collection('Tasks').insertMany(tasks);
+  }
+
+  public async insertOneGroundTrust<T = any>(collection: string, taskId: any, resultGroundTrust: any): Promise<void> {
+    await this.db.collection('Tasks').insertOne({
+      _id: taskId,
+      groundTruth: {
+        resultGroundTrust,
+      },
+    });
+  }
+
+  public async findReadyGTTasks<T = any>(collection: string, thresholdBeforeVerify: number): Promise<any[]> {
+    return this.db
+      .collection('Tasks')
+      .find({
+        groundTruth: null,
+        [`annotations.${thresholdBeforeVerify - 1}`]: { $exists: true },
+      })
+      .toArray();
+  }
+
+  public async deleteManyTasks<T = any>(collections: string, taskIdsToRemove: any[]): Promise<void> {
+    await this.db.collection('Tasks').deleteMany({ id: { $in: taskIdsToRemove } });
+  }
+
+  public async deleteManyTaskObjectId<T = any>(collections: string, taskObjectIdsToRemove: ObjectId[]): Promise<void> {
+    await this.db.collection('Tasks').deleteMany({ _id: { $in: taskObjectIdsToRemove } });
+  }
+
+  public async notFinishProjectId<T = any>(collection: string): Promise<any[]> {
+    return this.db.collection('Tasks').distinct('project', {
+      groundTruth: null,
+    });
+  }
+
+  public async dropDatabase(): Promise<void> {
+    await this.db.dropDatabase();
+  }
 }
+
 // // import { MongoClient, Db, Collection, Document } from 'mongodb';
 
 // // // import mongoose, { Connection, Model, Schema, Document } from 'mongoose';

@@ -1,25 +1,17 @@
-import { MongoClient } from 'mongodb';
+import { DatabaseClient } from 'shared';
 
-const client = new MongoClient(
-  `mongodb://${process.env.MONGO_INITDB_ROOT_USERNAME}:${process.env.MONGO_INITDB_ROOT_PASSWORD}@${process.env.MONGO_HOST}:${process.env.MONGO_PORT}`,
-);
-
-async function resetDatabase() {
+async function resetDatabase(databaseClient: DatabaseClient) {
   try {
-    await client.connect();
-    const db = client.db(process.env.MONGO_INITDB_DATABASE);
-    await db.dropDatabase(); // delete all 💣
+    databaseClient.dropDatabase(); // delete all 💣
     console.log(`Database dropped.`);
   } catch (error) {
     throw error;
-  } finally {
-    await client.close();
   }
 }
 
-export async function run(): Promise<void> {
+export async function run(databaseClient: DatabaseClient): Promise<void> {
   try {
-    await resetDatabase();
+    await resetDatabase(databaseClient);
   } catch (error) {
     throw 'in delete Mongo: ' + error;
   }
