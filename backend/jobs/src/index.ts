@@ -3,27 +3,32 @@ import { run as runGroundTruth } from './groundTruthManager';
 import { run as runSyncRedis } from './syncRedisManager';
 import { run as runDeleteMongo } from './deleteMongo';
 import { run as runDeleteRedis } from './deleteRedis';
+import { Redis } from 'ioredis';
+import { RedisClient, DatabaseFactory, DatabaseClient } from 'shared';
 
 async function main() {
   try {
-    // console.log('Starting delete Mongo job...');
-    // await runDeleteMongo();
-    // console.log('Delete job completed successfully ✅');
+    const redisClient: Redis = RedisClient.getInstance();
+    const databaseClient: DatabaseClient = await DatabaseFactory.createClient();
 
     // console.log('Starting delete Redis job...');
-    // await runDeleteRedis();
+    // await runDeleteRedis(redisClient, databaseClient);
     // console.log('Delete Redis job completed successfully ✅');
 
+    // console.log('Starting delete Mongo job...');
+    // await runDeleteMongo(redisClient, databaseClient);
+    // console.log('Delete job completed successfully ✅');
+
     console.log('Starting Projects job...');
-    await runCampaignManager();
+    await runCampaignManager(redisClient, databaseClient);
     console.log('Campaign gt job completed successfully ✅');
 
     console.log('Starting GroundTruth job...');
-    await runGroundTruth();
+    await runGroundTruth(redisClient, databaseClient);
     console.log('GroundTruth job completed successfully ✅');
 
     console.log('Starting syncredis job...');
-    await runSyncRedis();
+    await runSyncRedis(redisClient, databaseClient);
     console.log('Syncredis job completed successfully ✅');
 
     console.log('All jobs completed successfully! ✅');
@@ -32,9 +37,7 @@ async function main() {
   }
 }
 
-// TODO: change this to a cron job
-// TODO: change 30 seconds to 10 min
-// TODO: in the future rerun the job and put a process.exit(0); to end the job
+// TODO: change this to a cron job 30 seconds to 10 min in the future rerun the job and put a process.exit(0); to end the job
 setInterval(() => {
   main().catch((error) => {
     console.error(error);

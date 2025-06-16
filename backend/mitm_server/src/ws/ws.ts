@@ -10,8 +10,8 @@ export class WebSocketManager {
   private taskManager: TaskManager;
   private clients: Set<WebSocket> = new Set();
 
-  constructor() {
-    this.taskManager = new TaskManager();
+  constructor(taskManager: TaskManager) {
+    this.taskManager = taskManager;
 
     this.ws = new WebSocketServer({ port: MITM_WS_PORT });
     console.log(`WebSocket server running on port: ${MITM_WS_PORT}`);

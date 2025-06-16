@@ -11,6 +11,11 @@
     "backend/mitm_server",
     "shared"
   ],
+  "pnpm": {
+    "overrides": {
+      "@radix-ui/react-dialog": "1.1.13"
+    }
+  },
   "description": "Captcha for generating crowdsourcing annotations.",
   "main": "index.js",
   "scripts": {
