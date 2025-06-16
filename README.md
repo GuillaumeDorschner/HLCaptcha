@@ -26,9 +26,7 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Demo
 
-> _Coming soon_
-
-<!-- TODO: add the video demo -->
+![demo](./docs/demo.mp4)
 
 ## Key Features
 
@@ -205,7 +203,6 @@ pnpm run dev --filter frontend
 - [Deployments README](./deployments/README.md)
 - [Shared README](./shared/README.md)
 - [Jupyter Notebook](./dev/jupyter/README.md)
--
 
 ## Testing
 
