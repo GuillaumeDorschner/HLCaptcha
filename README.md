@@ -26,7 +26,10 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 
 ## Demo
 
-![demo](./docs/demo.mp4)
+<video src="./docs/demo.mp4" controls width="600" style="display: block; margin: 0 auto;">
+  Sorry, your browser doesn't support embedded videos. 
+  <a href="./docs/demo.mp4">Download the demo video</a> instead.
+</video>
 
 ## Key Features
 
