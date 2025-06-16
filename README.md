@@ -195,6 +195,7 @@ pnpm run dev --filter frontend
 ## Further Reading
 
 - [Technical Design System](./docs/Technical%20Design%20System.md)
+- [Troubleshooting Guide](./docs/TROUBLESHOOTING.md)
 - [Frontend README](./frontend/README.md)
 - [MITM README](./backend/mitm_server/README.md)
 - [Jobs README](./backend/jobs/README.md)
@@ -203,6 +204,8 @@ pnpm run dev --filter frontend
 - [Label Studio README](./backend/label_studio/README.md)
 - [Deployments README](./deployments/README.md)
 - [Shared README](./shared/README.md)
+- [Jupyter Notebook](./dev/jupyter/README.md) for data analysis and visualization. See the included notebooks for example tests and workflows.
+-
 
 ## Testing
 
