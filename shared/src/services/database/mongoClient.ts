@@ -1,4 +1,4 @@
-import { MongoClient, Db, Collection, ObjectId } from 'mongodb';
+import { MongoClient, Db, ObjectId } from 'mongodb';
 import { DatabaseClient } from './databaseClient';
 
 export class MongoDBClient implements DatabaseClient {
@@ -17,11 +17,12 @@ export class MongoDBClient implements DatabaseClient {
         throw new Error('MONGO_INITDB_ROOT_PASSWORD environment variable is not set');
       }
 
-      if (!process.env.MONGO_PORT) {
-        throw new Error('MONGO_PORT environment variable is not set');
-      }
       if (!process.env.MONGO_HOST) {
         throw new Error('MONGO_HOST environment variable is not set');
+      }
+
+      if (!process.env.MONGO_PORT) {
+        throw new Error('MONGO_PORT environment variable is not set');
       }
 
       MongoDBClient.client = new MongoClient(
