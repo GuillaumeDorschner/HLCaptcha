@@ -11,13 +11,13 @@ async function main() {
     const redisClient: Redis = RedisClient.getInstance();
     const databaseClient: DatabaseClient = await DatabaseFactory.createClient();
 
-    // console.log('Starting delete Redis job...');
-    // await runDeleteRedis(redisClient, databaseClient);
-    // console.log('Delete Redis job completed successfully ✅');
+    console.log('Starting delete Redis job...');
+    await runDeleteRedis(redisClient);
+    console.log('Delete Redis job completed successfully ✅');
 
-    // console.log('Starting delete Mongo job...');
-    // await runDeleteMongo(redisClient, databaseClient);
-    // console.log('Delete job completed successfully ✅');
+    console.log('Starting delete Mongo job...');
+    await runDeleteDatabase(databaseClient);
+    console.log('Delete job completed successfully ✅');
 
     console.log('Starting Projects job...');
     await runCampaignManager(redisClient, databaseClient);
