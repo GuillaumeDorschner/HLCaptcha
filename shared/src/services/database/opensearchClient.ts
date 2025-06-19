@@ -8,7 +8,6 @@ export class OpenSearchClient implements DatabaseClient {
 
   private constructor() {
     this.client = OpenSearchClient.rawClient;
-    console.log('creation of OpenSearchClient instance');
   }
 
   public static async getInstance(): Promise<any> {
@@ -92,11 +91,25 @@ export class OpenSearchClient implements DatabaseClient {
         },
       });
     }
+    console.log('ensureIndeces() done');
   }
 
   public async findOneProject<T = any>(index: string, projectId: number): Promise<T | null> {
-    const { body } = await this.client.get({ index, id: projectId.toString() });
-    return body._source as T;
+    const resp = await this.client.get(
+      {
+        index,
+        id: projectId.toString(),
+      },
+      {
+        ignore: [404],
+      },
+    );
+
+    if (!resp.body.found) {
+      return null;
+    }
+
+    return resp.body._source as T;
   }
 
   public async findOneTask<T = any>(index: string, projectId: number, taskId: number): Promise<T | null> {
@@ -207,7 +220,12 @@ export class OpenSearchClient implements DatabaseClient {
   }
 
   public async dropDatabase(): Promise<void> {
-    await this.client.indices.delete({ index: '_all' });
+    await this.client.indices.delete({
+      index: '_all',
+      expand_wildcards: 'all',
+      ignore_unavailable: true,
+    });
     await this.ensureIndeces();
+    console.log('dropDatabase() done');
   }
 }
