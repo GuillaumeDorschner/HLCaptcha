@@ -1,7 +1,7 @@
 import { run as runCampaignManager } from './campaignsManager';
 import { run as runGroundTruth } from './groundTruthManager';
 import { run as runSyncRedis } from './syncRedisManager';
-import { run as runDeleteMongo } from './deleteMongo';
+import { run as runDeleteDatabase } from './deleteDatabase';
 import { run as runDeleteRedis } from './deleteRedis';
 import { Redis } from 'ioredis';
 import { RedisClient, DatabaseFactory, DatabaseClient } from 'shared';
