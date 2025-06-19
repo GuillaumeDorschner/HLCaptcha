@@ -6,7 +6,7 @@ const timeout = 1000 * 60;
 
 async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const mongoTasks = await databaseClient.findReadyGTTasks('Tasks', thresholdBeforeVerify);
+    const mongoTasks = await databaseClient.findReadyGTTasks('tasks', thresholdBeforeVerify);
 
     console.log(`Tasks to groundTrusth: ${mongoTasks.length}`);
 
@@ -28,7 +28,7 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
         },
       );
 
-      await databaseClient.insertOneGroundTrust('Tasks', taskObjectId, resultGroundTrust);
+      await databaseClient.insertOneGroundTrust('tasks', taskObjectId, resultGroundTrust);
       console.log(`Ground Trust created for task: ${taskObjectId}`);
     }
   } catch (error) {
