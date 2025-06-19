@@ -8,6 +8,7 @@ export class OpenSearchClient implements DatabaseClient {
 
   private constructor() {
     this.client = OpenSearchClient.rawClient;
+    console.log('creation of OpenSearchClient instance');
   }
 
   public static async getInstance(): Promise<any> {
@@ -52,6 +53,7 @@ export class OpenSearchClient implements DatabaseClient {
 
     if (!OpenSearchClient.instance) {
       OpenSearchClient.instance = new OpenSearchClient();
+      await OpenSearchClient.instance.ensureIndeces();
     }
 
     return OpenSearchClient.instance;
@@ -59,6 +61,37 @@ export class OpenSearchClient implements DatabaseClient {
 
   public async close(): Promise<void> {
     return;
+  }
+
+  private async ensureIndeces(): Promise<void> {
+    if (!(await this.client.indices.exists({ index: 'projects' })).body) {
+      await this.client.indices.create({
+        index: 'projects',
+        body: {
+          mappings: {
+            properties: {
+              id: { type: 'keyword' },
+              title: { type: 'text' },
+            },
+          },
+        },
+      });
+    }
+
+    if (!(await this.client.indices.exists({ index: 'tasks' })).body) {
+      await this.client.indices.create({
+        index: 'tasks',
+        body: {
+          mappings: {
+            properties: {
+              id: { type: 'keyword' },
+              project: { type: 'keyword' },
+              started_at: { type: 'date' },
+            },
+          },
+        },
+      });
+    }
   }
 
   public async findOneProject<T = any>(index: string, projectId: number): Promise<T | null> {
@@ -175,5 +208,6 @@ export class OpenSearchClient implements DatabaseClient {
 
   public async dropDatabase(): Promise<void> {
     await this.client.indices.delete({ index: '_all' });
+    await this.ensureIndeces();
   }
 }
