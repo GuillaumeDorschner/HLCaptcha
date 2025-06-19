@@ -41,37 +41,37 @@ export class MongoDBClient implements DatabaseClient {
   }
 
   public async findOneProject<T = any>(collection: string, projectId: number): Promise<any> {
-    return this.db.collection('Projects').findOne({ id: Number(projectId) });
+    return this.db.collection('projects').findOne({ id: Number(projectId) });
   }
 
   public async findOneTask<T = any>(collection: string, projectId: number, taskId: number): Promise<any> {
-    return this.db.collection('Tasks').findOne({ project: Number(projectId), id: Number(taskId) });
+    return this.db.collection('tasks').findOne({ project: Number(projectId), id: Number(taskId) });
   }
 
   public async findTasksByProject<T = any>(collection: string, projectId: number): Promise<any[]> {
     return this.db
-      .collection('Tasks')
+      .collection('tasks')
       .find({ project: Number(projectId) })
       .toArray();
   }
 
   public async updateOneTask<T = any>(collection: string, projectId: number, taskId: number, data: any): Promise<void> {
     // TODO rename to push task
-    await this.db.collection('Tasks').updateOne({ project: Number(projectId), id: Number(taskId) }, {
+    await this.db.collection('tasks').updateOne({ project: Number(projectId), id: Number(taskId) }, {
       $push: { annotations: data },
     } as any);
   }
 
   public async insertOneProject<T = any>(collection: string, project: any): Promise<void> {
-    await this.db.collection('Projects').insertOne(project);
+    await this.db.collection('projects').insertOne(project);
   }
 
   public async insertManyTasks<T = any>(collection: string, tasks: any[]): Promise<void> {
-    await this.db.collection('Tasks').insertMany(tasks);
+    await this.db.collection('tasks').insertMany(tasks);
   }
 
   public async insertOneGroundTrust<T = any>(collection: string, taskId: any, resultGroundTrust: any): Promise<void> {
-    await this.db.collection('Tasks').insertOne({
+    await this.db.collection('tasks').insertOne({
       _id: taskId,
       groundTruth: {
         resultGroundTrust,
@@ -81,7 +81,7 @@ export class MongoDBClient implements DatabaseClient {
 
   public async findReadyGTTasks<T = any>(collection: string, thresholdBeforeVerify: number): Promise<any[]> {
     return this.db
-      .collection('Tasks')
+      .collection('tasks')
       .find({
         groundTruth: null,
         [`annotations.${thresholdBeforeVerify - 1}`]: { $exists: true },
@@ -90,15 +90,15 @@ export class MongoDBClient implements DatabaseClient {
   }
 
   public async deleteManyTasks<T = any>(collections: string, taskIdsToRemove: any[]): Promise<void> {
-    await this.db.collection('Tasks').deleteMany({ id: { $in: taskIdsToRemove } });
+    await this.db.collection('tasks').deleteMany({ id: { $in: taskIdsToRemove } });
   }
 
   public async deleteManyTaskObjectId<T = any>(collections: string, taskObjectIdsToRemove: ObjectId[]): Promise<void> {
-    await this.db.collection('Tasks').deleteMany({ _id: { $in: taskObjectIdsToRemove } });
+    await this.db.collection('tasks').deleteMany({ _id: { $in: taskObjectIdsToRemove } });
   }
 
   public async notFinishProjectId<T = any>(collection: string): Promise<any[]> {
-    return this.db.collection('Tasks').distinct('project', {
+    return this.db.collection('tasks').distinct('project', {
       groundTruth: null,
     });
   }
