@@ -22,7 +22,7 @@ export async function syncLSProjects(redisClient: Redis, databaseClient: Databas
     for (let project of projects) {
       let idProject = null;
       console.log(`\n--- Project: ${project.id} ---`);
-      const existing = await databaseClient.findOneProject('Projects', project.id);
+      const existing = await databaseClient.findOneProjectID('projects', project.id);
       const tasksResponse = await fetch(
         `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
         {
@@ -36,8 +36,7 @@ export async function syncLSProjects(redisClient: Redis, databaseClient: Databas
       const tasks = (await tasksResponse.json()).tasks;
 
       if (!existing) {
-        const result = await databaseClient.insertOneProject('Projects', project);
-        idProject = result.insertedId;
+        idProject = await databaseClient.insertOneProject('projects', project);
         console.log(`🆕 Inserted new project`);
       } else {
         idProject = existing._id;
@@ -45,21 +44,24 @@ export async function syncLSProjects(redisClient: Redis, databaseClient: Databas
 
       // check ls and mongo
       const lsTaskIds = tasks.map((t: any) => t.id);
-      const mongoTasks = await databaseClient.findTasksByProject('Projects', project.id);
-      const mongoTasksId = mongoTasks.map((t) => t.id);
+      const databaseTasks = await databaseClient.findTasksByProject('tasks', project.id);
+      const databaseTasksId = databaseTasks.map((t) => t.id);
+
+      console.log(`labelstudio tasks: ${lsTaskIds}`);
+      console.log(`database tasks: ${databaseTasksId}`);
 
       // Tasks delete (no longer exists in LS)
-      const tasksToRemoveDocs = mongoTasks.filter((t) => !lsTaskIds.includes(t.id));
+      const tasksToRemoveDocs = databaseTasks.filter((t) => !lsTaskIds.includes(t.id));
       const taskIdsToRemove = tasksToRemoveDocs.map((t) => t.id);
       const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
 
       if (taskIdsToRemove.length > 0) {
-        await databaseClient.deleteManyTasks('Tasks', taskIdsToRemove);
+        await databaseClient.deleteManyTasks('tasks', taskIdsToRemove);
         console.log(`🗑️ Removed ${taskIdsToRemove.length} old tasks`);
       }
 
       // Tasks à ajouter
-      let tasksToAdd = tasks.filter((t: any) => !mongoTasksId.includes(t.id));
+      let tasksToAdd = tasks.filter((t: any) => !databaseTasksId.includes(t.id));
       tasksToAdd = tasksToAdd.map((t: any) => {
         return {
           ...t,
@@ -69,8 +71,8 @@ export async function syncLSProjects(redisClient: Redis, databaseClient: Databas
       });
 
       if (tasksToAdd.length > 0) {
-        const insertResult = await databaseClient.insertManyTasks('Tasks', tasksToAdd);
-        console.log(`🆕 Inserted ${insertResult.insertedCount} new tasks`);
+        const insertResult = await databaseClient.insertManyTasks('tasks', tasksToAdd);
+        console.log(`🆕 Inserted ${tasksToAdd.length} new tasks`);
       }
     }
   } catch (error) {

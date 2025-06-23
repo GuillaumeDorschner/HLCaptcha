@@ -1,0 +1,4 @@
+[project]
+name = "consensus_engine"
+description = "A consensus engine server for generating a grand truth from a captcha system."
+version = "0.2.0"

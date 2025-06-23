@@ -3,13 +3,7 @@ import { DatabaseClient } from 'shared';
 
 async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const projectNotFinishId = await databaseClient.notFinishProjectId('Tasks');
-
-    const redisClient = new Redis({
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT),
-      password: process.env.REDIS_PASSWORD,
-    });
+    const projectNotFinishId = await databaseClient.notFinishProjectId('tasks');
 
     const answerCurrentProjectRedis = await redisClient.scan(0, 'MATCH', 'projects:*');
     const projectRedis = answerCurrentProjectRedis[1].map((project) => {
@@ -29,7 +23,7 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
 
     // tasks and gt
     for (const projectId of projectNotFinishId) {
-      const tasks = await databaseClient.findTasksByProject('Tasks', projectId);
+      const tasks = await databaseClient.findTasksByProject('tasks', projectId);
       const tasksId = tasks.map((task) => task.id);
       const gtTasks = tasks.filter((task) => task.ground_truth !== null);
       const gtTasksId = gtTasks.map((task) => task.id);
@@ -39,7 +33,7 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
       const taskIdsToRemove = tasksToRemoveDocs.map((t) => t.id);
       const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
       if (taskIdsToRemove.length > 0) {
-        await databaseClient.deleteManyTaskObjectId('Tasks', taskObjectIdsToRemove);
+        await databaseClient.deleteManyTaskObjectId('tasks', taskObjectIdsToRemove);
         await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(taskIdsToRemove));
         await redisClient.hdel(`projects:${projectId}`, 'gt', JSON.stringify(taskIdsToRemove));
       }

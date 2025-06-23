@@ -21,7 +21,7 @@ const envSchema = z.object({
   MONGO_INITDB_DATABASE: z.string(),
   DOMAIN: z.string(),
 
-  DB_TYPE: z.enum(['mongodb', 'postgres']),
+  DB_TYPE: z.enum(['mongodb', 'opensearch']),
 
   CONSENSUS_ENGINE_PORT: z.string().transform((val) => Number(val)),
 
