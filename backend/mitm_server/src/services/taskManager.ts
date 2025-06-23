@@ -98,7 +98,6 @@ export class TaskManager {
     const project = await this.db.findOneProject('projects', Number(currentProjectId));
     const task = await this.db.findOneTask('tasks', Number(currentProjectId), Number(currentTaskId));
 
-    console.log(task);
     const lsfConfig = {
       config: project?.label_config,
       description: project?.description,
