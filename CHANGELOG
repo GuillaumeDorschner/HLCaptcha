@@ -23,7 +23,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - LLM scoring implementation
 - MITM will verify if the user is tasked to the annotaion data before sending it to the user for security reasons
 
-## \[0.1.0] - 2025-06-02
+## \[0.2.0] - 30-06-2025
+
+### Added
+
+- **Database Enhancements**
+  - **Optimization** of Redis and database interactions for better performance using the Singleton pattern
+  - Implementation of Factory pattern for database abstractions (MongoDB and Opensearch)
+  - **Opensearch** integration providing advanced search capabilities
+
+## \[0.1.0] - 02-06-2025
 
 ### Added
 

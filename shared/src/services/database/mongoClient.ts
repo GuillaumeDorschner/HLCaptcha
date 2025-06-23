@@ -1,4 +1,4 @@
-import { MongoClient, Db, Collection, ObjectId } from 'mongodb';
+import { MongoClient, Db, ObjectId } from 'mongodb';
 import { DatabaseClient } from './databaseClient';
 
 export class MongoDBClient implements DatabaseClient {
@@ -17,11 +17,12 @@ export class MongoDBClient implements DatabaseClient {
         throw new Error('MONGO_INITDB_ROOT_PASSWORD environment variable is not set');
       }
 
-      if (!process.env.MONGO_PORT) {
-        throw new Error('MONGO_PORT environment variable is not set');
-      }
       if (!process.env.MONGO_HOST) {
         throw new Error('MONGO_HOST environment variable is not set');
+      }
+
+      if (!process.env.MONGO_PORT) {
+        throw new Error('MONGO_PORT environment variable is not set');
       }
 
       MongoDBClient.client = new MongoClient(
@@ -39,38 +40,43 @@ export class MongoDBClient implements DatabaseClient {
     await MongoDBClient.client.close();
   }
 
+  public async findOneProjectID<T = any>(collection: string, projectId: number): Promise<any> {
+    return this.db.collection(collection).findOne({ id: Number(projectId) });
+  }
+
   public async findOneProject<T = any>(collection: string, projectId: number): Promise<any> {
-    return this.db.collection('Projects').findOne({ id: Number(projectId) });
+    return this.db.collection(collection).findOne({ id: Number(projectId) });
   }
 
   public async findOneTask<T = any>(collection: string, projectId: number, taskId: number): Promise<any> {
-    return this.db.collection('Tasks').findOne({ project: Number(projectId), id: Number(taskId) });
+    return this.db.collection(collection).findOne({ project: Number(projectId), id: Number(taskId) });
   }
 
   public async findTasksByProject<T = any>(collection: string, projectId: number): Promise<any[]> {
     return this.db
-      .collection('Tasks')
+      .collection(collection)
       .find({ project: Number(projectId) })
       .toArray();
   }
 
   public async updateOneTask<T = any>(collection: string, projectId: number, taskId: number, data: any): Promise<void> {
     // TODO rename to push task
-    await this.db.collection('Tasks').updateOne({ project: Number(projectId), id: Number(taskId) }, {
+    await this.db.collection(collection).updateOne({ project: Number(projectId), id: Number(taskId) }, {
       $push: { annotations: data },
     } as any);
   }
 
-  public async insertOneProject<T = any>(collection: string, project: any): Promise<void> {
-    await this.db.collection('Projects').insertOne(project);
+  public async insertOneProject<T = any>(collection: string, project: any): Promise<ObjectId | string> {
+    const res = await this.db.collection(collection).insertOne(project);
+    return res.insertedId;
   }
 
   public async insertManyTasks<T = any>(collection: string, tasks: any[]): Promise<void> {
-    await this.db.collection('Tasks').insertMany(tasks);
+    await this.db.collection(collection).insertMany(tasks);
   }
 
   public async insertOneGroundTrust<T = any>(collection: string, taskId: any, resultGroundTrust: any): Promise<void> {
-    await this.db.collection('Tasks').insertOne({
+    await this.db.collection(collection).insertOne({
       _id: taskId,
       groundTruth: {
         resultGroundTrust,
@@ -80,7 +86,7 @@ export class MongoDBClient implements DatabaseClient {
 
   public async findReadyGTTasks<T = any>(collection: string, thresholdBeforeVerify: number): Promise<any[]> {
     return this.db
-      .collection('Tasks')
+      .collection(collection)
       .find({
         groundTruth: null,
         [`annotations.${thresholdBeforeVerify - 1}`]: { $exists: true },
@@ -88,16 +94,16 @@ export class MongoDBClient implements DatabaseClient {
       .toArray();
   }
 
-  public async deleteManyTasks<T = any>(collections: string, taskIdsToRemove: any[]): Promise<void> {
-    await this.db.collection('Tasks').deleteMany({ id: { $in: taskIdsToRemove } });
+  public async deleteManyTasks<T = any>(collection: string, taskIdsToRemove: any[]): Promise<void> {
+    await this.db.collection(collection).deleteMany({ id: { $in: taskIdsToRemove } });
   }
 
-  public async deleteManyTaskObjectId<T = any>(collections: string, taskObjectIdsToRemove: ObjectId[]): Promise<void> {
-    await this.db.collection('Tasks').deleteMany({ _id: { $in: taskObjectIdsToRemove } });
+  public async deleteManyTaskObjectId<T = any>(collection: string, taskObjectIdsToRemove: ObjectId[]): Promise<void> {
+    await this.db.collection(collection).deleteMany({ _id: { $in: taskObjectIdsToRemove } });
   }
 
   public async notFinishProjectId<T = any>(collection: string): Promise<any[]> {
-    return this.db.collection('Tasks').distinct('project', {
+    return this.db.collection(collection).distinct('project', {
       groundTruth: null,
     });
   }

@@ -4,8 +4,6 @@ async function resetDatabase(redisClient: Redis) {
   try {
     await redisClient.flushall(); // delete all 💣
     console.log(`Database dropped.`);
-
-    redisClient.quit();
   } catch (error) {
     throw error;
   }

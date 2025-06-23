@@ -1,5 +1,6 @@
 export interface DatabaseClient {
   close(): Promise<void>;
+  findOneProjectID<T = any>(collection: string, projectId: Number): Promise<any>;
   findOneProject<T = any>(collection: string, projectId: Number): Promise<any>;
   findOneTask<T = any>(collection: string, projectId: Number, taskId: Number): Promise<any>;
   findTasksByProject<T = any>(collection: string, projectId: Number): Promise<any[]>;

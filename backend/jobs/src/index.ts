@@ -1,7 +1,7 @@
 import { run as runCampaignManager } from './campaignsManager';
 import { run as runGroundTruth } from './groundTruthManager';
 import { run as runSyncRedis } from './syncRedisManager';
-import { run as runDeleteMongo } from './deleteMongo';
+import { run as runDeleteDatabase } from './deleteDatabase';
 import { run as runDeleteRedis } from './deleteRedis';
 import { Redis } from 'ioredis';
 import { RedisClient, DatabaseFactory, DatabaseClient } from 'shared';
@@ -12,11 +12,11 @@ async function main() {
     const databaseClient: DatabaseClient = await DatabaseFactory.createClient();
 
     // console.log('Starting delete Redis job...');
-    // await runDeleteRedis(redisClient, databaseClient);
+    // await runDeleteRedis(redisClient);
     // console.log('Delete Redis job completed successfully ✅');
 
     // console.log('Starting delete Mongo job...');
-    // await runDeleteMongo(redisClient, databaseClient);
+    // await runDeleteDatabase(databaseClient);
     // console.log('Delete job completed successfully ✅');
 
     console.log('Starting Projects job...');
@@ -38,10 +38,10 @@ async function main() {
 }
 
 // TODO: change this to a cron job 30 seconds to 10 min in the future rerun the job and put a process.exit(0); to end the job
-setInterval(() => {
-  main().catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
-  console.log('Job run successfully');
-}, 30 * 1000);
+// setInterval(() => {
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
+console.log('Job run successfully');
+// }, 30 * 1000);

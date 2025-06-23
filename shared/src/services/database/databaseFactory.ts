@@ -1,6 +1,6 @@
 import { DatabaseClient } from './databaseClient';
 import { MongoDBClient } from './mongoClient';
-// import { OpenSearchClient } from './opensearchClient';
+import { OpenSearchClient } from './opensearchClient';
 
 export enum DbType {
   Mongo = 'mongodb',
@@ -13,8 +13,8 @@ export class DatabaseFactory {
     switch (type) {
       case DbType.Mongo:
         return await MongoDBClient.getInstance();
-      // case DbType.OpenSearch:
-      //   return OpenSearchClient.getInstance();
+      case DbType.OpenSearch:
+        return await OpenSearchClient.getInstance();
       default:
         throw new Error(`Unsupported DB_TYPE "${type}", expected "mongodb" or "opensearch"`);
     }
