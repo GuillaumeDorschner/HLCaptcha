@@ -198,23 +198,22 @@ export class OpenSearchClient implements DatabaseClient {
     await this.client.bulk({ body: operations });
   }
 
-  public async notFinishProjectId<T = any>(index: string): Promise<any[]> {
-    const { body } = await this.client.search({
+  public async notFinishProjectId(index: string): Promise<number[]> {
+    const resp = await this.client.search({
       index,
       body: {
         size: 0,
+        query: { bool: { must_not: { exists: { field: 'groundTruth' } } } },
         aggs: {
           unfinished: { terms: { field: 'project', size: 10000 } },
         },
-        query: { bool: { must_not: { exists: { field: 'groundTruth' } } } },
       },
     });
 
-    // optional chaining: si une étape renvoie undefined → on coupe la chaîne
-    // nullish coalescing: si le résultat est null ou undefined → on retourne []
-    // return body.aggregations?.unfinished?.buckets.map((b: any) => b.key) ?? [];
-    // console.log('Unfinished projects:', body);
-    return [];
+    const aggs = (resp.body.aggregations as { unfinished?: TermsAggregation }) ?? {};
+    const buckets = aggs.unfinished?.buckets ?? [];
+
+    return buckets.map((b) => Number(b.key));
   }
 
   public async dropDatabase(): Promise<void> {
@@ -226,4 +225,15 @@ export class OpenSearchClient implements DatabaseClient {
     await this.ensureIndeces();
     console.log('dropDatabase() done');
   }
+}
+
+export interface TermsBucket {
+  key: string;
+  doc_count_error_upper_bound?: number;
+  sum_other_doc_count?: number;
+  doc_count?: number;
+}
+
+export interface TermsAggregation {
+  buckets: TermsBucket[];
 }

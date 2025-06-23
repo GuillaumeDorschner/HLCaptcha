@@ -6,11 +6,11 @@ const timeout = 1000 * 60;
 
 async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Promise<void> {
   try {
-    const mongoTasks = await databaseClient.findReadyGTTasks('tasks', thresholdBeforeVerify);
+    const databaseTasks = await databaseClient.findReadyGTTasks('tasks', thresholdBeforeVerify);
 
-    console.log(`Tasks to groundTrusth: ${mongoTasks.length}`);
+    console.log(`Tasks to groundTrusth: ${databaseTasks.length}`);
 
-    for (const task of mongoTasks) {
+    for (const task of databaseTasks) {
       const taskObjectId = task._id;
       const annotations = task.annotations;
 
