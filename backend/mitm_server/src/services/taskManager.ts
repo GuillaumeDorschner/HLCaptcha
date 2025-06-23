@@ -95,10 +95,10 @@ export class TaskManager {
       currentTaskId = allIdTask[Math.floor(Math.random() * allIdTask.length)];
     }
     await this.redis.hset(`user:${userId}`, 'current_task', currentTaskId);
+    const project = await this.db.findOneProject('projects', Number(currentProjectId));
+    const task = await this.db.findOneTask('tasks', Number(currentProjectId), Number(currentTaskId));
 
-    const project = await this.db.findOneProject('Projects', Number(currentProjectId));
-    const task = await this.db.findOneTask('Tasks', Number(currentProjectId), Number(currentTaskId));
-
+    console.log(task);
     const lsfConfig = {
       config: project?.label_config,
       description: project?.description,

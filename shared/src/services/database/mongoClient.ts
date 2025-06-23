@@ -40,6 +40,10 @@ export class MongoDBClient implements DatabaseClient {
     await MongoDBClient.client.close();
   }
 
+  public async findOneProjectID<T = any>(collection: string, projectId: number): Promise<any> {
+    return this.db.collection(collection).findOne({ id: Number(projectId) });
+  }
+
   public async findOneProject<T = any>(collection: string, projectId: number): Promise<any> {
     return this.db.collection(collection).findOne({ id: Number(projectId) });
   }

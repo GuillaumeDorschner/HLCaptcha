@@ -22,7 +22,7 @@ export async function syncLSProjects(redisClient: Redis, databaseClient: Databas
     for (let project of projects) {
       let idProject = null;
       console.log(`\n--- Project: ${project.id} ---`);
-      const existing = await databaseClient.findOneProject('projects', project.id);
+      const existing = await databaseClient.findOneProjectID('projects', project.id);
       const tasksResponse = await fetch(
         `http://${process.env.LABELSTUDIO_HOST}:${process.env.LABELSTUDIO_PORT}/api/tasks/?project=${project.id}&fields=all`,
         {

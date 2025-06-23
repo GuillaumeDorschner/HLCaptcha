@@ -94,7 +94,7 @@ export class OpenSearchClient implements DatabaseClient {
     console.log('ensureIndeces() done');
   }
 
-  public async findOneProject<T = any>(index: string, projectId: number): Promise<(T & { _id: string }) | null> {
+  public async findOneProjectID<T = any>(index: string, projectId: number): Promise<(T & { _id: string }) | null> {
     const resp = await this.client.get({ index, id: projectId.toString() }, { ignore: [404] });
     if (!resp.body.found) return null;
 
@@ -103,6 +103,24 @@ export class OpenSearchClient implements DatabaseClient {
       _id: resp.body._id,
       ...source,
     };
+  }
+
+  public async findOneProject<T = any>(index: string, projectId: number): Promise<T | null> {
+    const resp = await this.client.get(
+      {
+        index,
+        id: projectId.toString(),
+      },
+      {
+        ignore: [404],
+      },
+    );
+
+    if (!resp.body.found) {
+      return null;
+    }
+
+    return resp.body._source as T;
   }
 
   public async findOneTask<T = any>(index: string, projectId: number, taskId: number): Promise<T | null> {
