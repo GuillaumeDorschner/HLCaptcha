@@ -128,60 +128,60 @@ services:
       - '${FRONT_PORT}:${FRONT_PORT}'
     network_mode: 'host'
 
-  # mitm_server:
-  #   build:
-  #     context: .
-  #     dockerfile: mitm_server.Dockerfile
-  #   container_name: mitm_server
-  #   env_file:
-  #     - .env
-  #   ports:
-  #     - '${MITM_PORT}:${MITM_PORT}'
-  #     - '${MITM_WS_PORT}:${MITM_WS_PORT}'
-  #   network_mode: 'host'
-  #   healthcheck:
-  #     test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
-  #     interval: 10s
-  #     timeout: 5s
-  #     retries: 5
-  #     start_period: 10s
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #     mongodb:
-  #       condition: service_healthy
-  #     label_studio:
-  #       condition: service_healthy
-  #     consensus_engine:
-  #       condition: service_healthy
+  mitm_server:
+    build:
+      context: .
+      dockerfile: mitm_server.Dockerfile
+    container_name: mitm_server
+    env_file:
+      - .env
+    ports:
+      - '${MITM_PORT}:${MITM_PORT}'
+      - '${MITM_WS_PORT}:${MITM_WS_PORT}'
+    network_mode: 'host'
+    healthcheck:
+      test: ['CMD', '/nodejs/bin/node', '/app/healthcheck.js']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
+        condition: service_healthy
 
-  # # # TODO: jobs in compose or outside ?
-  # jobs:
-  #   build:
-  #     context: .
-  #     dockerfile: jobs.Dockerfile
-  #   env_file:
-  #     - .env
-  #   network_mode: 'host'
-  #   depends_on:
-  #     redis:
-  #       condition: service_healthy
-  #     mongodb:
-  #       condition: service_healthy
-  #     label_studio:
-  #       condition: service_healthy
-  #     consensus_engine:
-  #       condition: service_healthy
-  # #   entrypoint: >
-  # #     sh -c "
-  # #       while true; do
-  # #         # Remplacez par votre commande de lancement des jobs, p.ex. :
-  # #         pnpm run dev;
-  # #         echo \"Jobs exécutés à $(date)\";
-  # #         sleep 30;  # 300 s = 5 min
-  # #       done
-  # #     "
-  # #   restart: always
+  # # TODO: jobs in compose or outside ?
+  jobs:
+    build:
+      context: .
+      dockerfile: jobs.Dockerfile
+    env_file:
+      - .env
+    network_mode: 'host'
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      label_studio:
+        condition: service_healthy
+      consensus_engine:
+        condition: service_healthy
+  #   entrypoint: >
+  #     sh -c "
+  #       while true; do
+  #         # Remplacez par votre commande de lancement des jobs, p.ex. :
+  #         pnpm run dev;
+  #         echo \"Jobs exécutés à $(date)\";
+  #         sleep 30;  # 300 s = 5 min
+  #       done
+  #     "
+  #   restart: always
 
   nginx:
     image: nginx:1.25-alpine
