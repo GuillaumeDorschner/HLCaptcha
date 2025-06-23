@@ -62,8 +62,9 @@ export class MongoDBClient implements DatabaseClient {
     } as any);
   }
 
-  public async insertOneProject<T = any>(collection: string, project: any): Promise<void> {
-    await this.db.collection('projects').insertOne(project);
+  public async insertOneProject<T = any>(collection: string, project: any): Promise<ObjectId | string> {
+    const res = await this.db.collection('projects').insertOne(project);
+    return res.insertedId;
   }
 
   public async insertManyTasks<T = any>(collection: string, tasks: any[]): Promise<void> {

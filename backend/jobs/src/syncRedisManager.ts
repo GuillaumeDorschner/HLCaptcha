@@ -5,12 +5,6 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
   try {
     const projectNotFinishId = await databaseClient.notFinishProjectId('tasks');
 
-    const redisClient = new Redis({
-      host: process.env.REDIS_HOST,
-      port: Number(process.env.REDIS_PORT),
-      password: process.env.REDIS_PASSWORD,
-    });
-
     const answerCurrentProjectRedis = await redisClient.scan(0, 'MATCH', 'projects:*');
     const projectRedis = answerCurrentProjectRedis[1].map((project) => {
       return project.split(':')[1];

@@ -38,10 +38,10 @@ async function main() {
 }
 
 // TODO: change this to a cron job 30 seconds to 10 min in the future rerun the job and put a process.exit(0); to end the job
-setInterval(() => {
-  main().catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
-  console.log('Job run successfully');
-}, 30 * 1000);
+// setInterval(() => {
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
+console.log('Job run successfully');
+// }, 30 * 1000);
