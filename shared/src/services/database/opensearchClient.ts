@@ -94,22 +94,15 @@ export class OpenSearchClient implements DatabaseClient {
     console.log('ensureIndeces() done');
   }
 
-  public async findOneProject<T = any>(index: string, projectId: number): Promise<T | null> {
-    const resp = await this.client.get(
-      {
-        index,
-        id: projectId.toString(),
-      },
-      {
-        ignore: [404],
-      },
-    );
+  public async findOneProject<T = any>(index: string, projectId: number): Promise<(T & { _id: string }) | null> {
+    const resp = await this.client.get({ index, id: projectId.toString() }, { ignore: [404] });
+    if (!resp.body.found) return null;
 
-    if (!resp.body.found) {
-      return null;
-    }
-
-    return resp.body._source as T;
+    const source = resp.body._source as T;
+    return {
+      _id: resp.body._id,
+      ...source,
+    };
   }
 
   public async findOneTask<T = any>(index: string, projectId: number, taskId: number): Promise<T | null> {
@@ -154,7 +147,12 @@ export class OpenSearchClient implements DatabaseClient {
   }
 
   public async insertOneProject<T = any>(index: string, project: any): Promise<any> {
-    return this.client.index({ index, id: project.id.toString(), body: project });
+    const resp = await this.client.index({
+      index,
+      id: project.id.toString(),
+      body: project,
+    });
+    return resp.body._id;
   }
 
   public async insertManyTasks<T = any>(index: string, tasks: any[]): Promise<any> {
@@ -215,7 +213,7 @@ export class OpenSearchClient implements DatabaseClient {
     // optional chaining: si une étape renvoie undefined → on coupe la chaîne
     // nullish coalescing: si le résultat est null ou undefined → on retourne []
     // return body.aggregations?.unfinished?.buckets.map((b: any) => b.key) ?? [];
-    console.log('Unfinished projects:', body);
+    // console.log('Unfinished projects:', body);
     return [];
   }
 
