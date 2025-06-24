@@ -145,19 +145,32 @@ export class OpenSearchClient implements DatabaseClient {
       body: {
         query: { term: { project: projectId } },
         size: 10000,
+        sort: [{ created_at: { order: 'asc' } }, { id: { order: 'asc' } }],
       },
     });
     return body.hits.hits.map((hit: any) => hit._source as T);
   }
 
   public async updateOneTask<T = any>(index: string, projectId: number, taskId: number, data: any): Promise<void> {
-    await this.client.update({
+    await this.client.updateByQuery({
       index,
-      id: `${projectId}-${taskId}`,
       body: {
+        query: {
+          bool: {
+            must: [{ term: { project: projectId } }, { term: { id: taskId } }],
+          },
+        },
         script: {
-          source: 'ctx._source.annotations.add(params.annotation)',
           lang: 'painless',
+          source: `
+            if (ctx._source.annotations == null) {
+              ctx._source.annotations = [];
+            }
+            ctx._source.annotations.add(params.annotation);
+            if (ctx._source.total_annotations != null) {
+              ctx._source.total_annotations += 1;
+            }
+          `,
           params: { annotation: data },
         },
       },
@@ -225,6 +238,7 @@ export class OpenSearchClient implements DatabaseClient {
         aggs: {
           unfinished: { terms: { field: 'project', size: 10000 } },
         },
+        sort: [{ created_at: { order: 'asc' } }, { id: { order: 'asc' } }],
       },
     });
 
