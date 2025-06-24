@@ -9,15 +9,14 @@ numpy = "==2.2.4"
 pandas = "==2.2.3"
 pydantic = "==2.10.6"
 pytest = "==8.3.5"
-scikit_learn = "==1.6.1"
+scikit-learn = "==1.6.1"
 scipy = "==1.15.2"
-uvicorn = "==0.34.0"
+uvicorn = {extras = ["standard"], version = "==0.34.0"}
 matplotlib = "==3.10.1"
 opencv-python = "==4.11.0.86"
 opencv-python-headless = "==4.11.0.86"
 
-
 [dev-packages]
 
 [requires]
-python_version = "3"
+python_version = "3.12"
