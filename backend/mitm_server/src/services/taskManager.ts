@@ -167,7 +167,7 @@ export class TaskManager {
 
       if (step === 'verify') {
         if (redisProject.gt.length > 0) {
-          const task = await this.db.findOneTask('Tasks', Number(projectId), Number(taskId));
+          const task = await this.db.findOneTask('tasks', Number(projectId), Number(taskId));
 
           if (!task) {
             return { error: 'Task not found' };
@@ -208,7 +208,7 @@ export class TaskManager {
               result: annotation,
               project: String(projectId),
             };
-            await this.db.updateOneTask('Tasks', Number(projectId), Number(taskId), data);
+            await this.db.updateOneTask('tasks', Number(projectId), Number(taskId), data);
           }
           await this.redis.hset(`user:${userId}`, 'step', 'gt');
         }
@@ -222,7 +222,7 @@ export class TaskManager {
             result: annotation,
             project: String(projectId),
           };
-          await this.db.updateOneTask('Tasks', Number(projectId), Number(taskId), data);
+          await this.db.updateOneTask('tasks', Number(projectId), Number(taskId), data);
         }
 
         await this.redis.hset(`user:${userId}`, 'step', '');
