@@ -57,6 +57,7 @@ const Captcha = ({
 
   const DOMAIN = process.env.NEXT_PUBLIC_DOMAIN || 'captcha.example.com';
   const MITM_WS_PORT = process.env.NEXT_PUBLIC_MITM_WS_PORT || 62103;
+  const ENV = process.env.NEXT_PUBLIC_ENV;
 
   const retryCountRef = useRef(0);
   const maxRetries = 3;
@@ -97,6 +98,9 @@ const Captcha = ({
           setLsfConfig(message.data.lsfConfig);
           setLoading(false);
           setIsOpen(true);
+          if (ENV === 'development') {
+            console.log('Task assigned:', message.data);
+          }
           break;
 
         case 'captcha_complete':
