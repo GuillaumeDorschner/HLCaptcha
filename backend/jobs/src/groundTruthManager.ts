@@ -8,15 +8,13 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
   try {
     const databaseTasks = await databaseClient.findReadyGTTasks('tasks', thresholdBeforeVerify);
 
-    console.log(`Tasks to groundTrusth: ${databaseTasks.length}`);
-
     for (const task of databaseTasks) {
       const taskObjectId = task._id;
       const annotations = task.annotations;
 
       // TODO: check the type of data
-      const resultGroundTrust = fetch(
-        `http://${process.env.CONSENSUS_ENGINE_HOST}/api/${process.env.CONSENSUS_ENGINE_VERSION}/objectDetection/gt`,
+      const resultGroundTrust = await fetch(
+        `http://${process.env.DOMAIN}/api/${process.env.CONSENSUS_ENGINE_VERSION}/objectDetection/gt`,
         {
           method: 'POST',
           headers: {
@@ -27,6 +25,8 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
           }),
         },
       );
+
+      console.log(resultGroundTrust);
 
       await databaseClient.insertOneGroundTrust('tasks', taskObjectId, resultGroundTrust);
       console.log(`Ground Trust created for task: ${taskObjectId}`);

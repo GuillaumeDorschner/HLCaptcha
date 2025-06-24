@@ -80,7 +80,7 @@ async def health_check():
         "version": "1.0.0"
     }
 
-@app.get("/api/health", tags=["Health"])
+@app.get("/api/consensus/health", tags=["Health"])
 async def health_check():
     return {
         "status": "ok",
@@ -89,7 +89,7 @@ async def health_check():
     }
 
 # ----------------- router -----------------
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, prefix="/api/consensus/v1")
 
 if __name__ == "__main__":
     import uvicorn
