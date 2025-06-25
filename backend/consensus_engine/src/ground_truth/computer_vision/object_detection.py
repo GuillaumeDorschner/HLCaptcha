@@ -255,6 +255,7 @@ class ObjectDetection(ComputerVision):
             df (pd.DataFrame): DataFrame with an additional 'IoU' column
         """
         try:
+            df = df.reset_index(drop=True)  # Reset index to ensure consistent indexing
             iou_values = np.zeros(len(df))
 
             for cluster_id, cluster_df in df.groupby("cluster"):
