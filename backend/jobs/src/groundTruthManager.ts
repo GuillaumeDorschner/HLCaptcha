@@ -12,16 +12,18 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
       const taskObjectId = task._id;
       const annotations = task.annotations;
 
+      console.log(annotations);
+
       // TODO: check the type of data
       const resultGroundTrust = await fetch(
-        `http://${process.env.DOMAIN}/api/${process.env.CONSENSUS_ENGINE_VERSION}/objectDetection/gt`,
+        `http://${process.env.DOMAIN}/api/consensus/${process.env.CONSENSUS_ENGINE_VERSION}/objectDetection/gt`,
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            annotations,
+            data: annotations,
           }),
         },
       );

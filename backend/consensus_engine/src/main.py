@@ -39,8 +39,9 @@ Forecast = Forecasting(logger)
 @api_router.post("/objectDetection/gt")
 async def object_detection(data: ObjectDetectionRequestGT):
     try:
-        if data is None:
+        if data is None or data.data is None:
             return {"status": "error", "message": "No data provided"}
+        data = data.data
         result = ObjectD.compute_gt(data)
         return {"status": "success", "result": result}
     except Exception as e:
@@ -65,6 +66,10 @@ async def object_detection(data: ObjectDetectionRequestVerify):
 # ----------------- time series -----------------
 @api_router.post("/timeSeries/gt")
 async def time_series_analysis(request: TimeSeriesRequest):
+    return {
+        "status": "None",
+        "message": "This feature does not exist yet."
+    }
     pass
 
 @api_router.post("/timeSeries/verify")
