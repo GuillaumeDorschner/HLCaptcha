@@ -27,8 +27,8 @@ class ObjectDetectionRequestGT(BaseModel):
     data: list
 
 class ObjectDetectionRequestVerify(BaseModel):
-    groundTruth: list
-    annotations: list
+    groundTruth: dict
+    annotations: dict
 class TimeSeriesRequest(BaseModel):
     data: list
 
