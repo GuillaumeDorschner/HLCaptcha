@@ -33,26 +33,28 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
       const allTasksRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'tasks')) ?? '[]');
       const allGTRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'gt')) ?? '[]');
 
-      console.log(`Project ${projectId} - Task IDs:`, tasksId);
-      console.log(`Project ${projectId} - GT Task IDs:`, gtTasksId);
-      console.log(`Project ${projectId} - Not GT Task IDs:`, notGtTasksId);
-      console.log(`All Tasks in Redis:`, allTasksRedis);
-
-      // Remove
       const removeTasksNOTGT = allTasksRedis.filter((task: any) => !notGtTasksId.includes(task.id));
       const removeTasksNOTGTId = removeTasksNOTGT.map((task: any) => task.id);
-      const addTasksGT = gtTasks.filter((task: any) => allGTRedis.includes(task.id));
-      const addTasksGTId = addTasksGT.map((tasks: any) => tasks.id);
       const addTasksNOTGT = notGtTasks.filter((task: any) => !allGTRedis.includes(task.id));
       const addTasksNOTGTID = addTasksNOTGT.map((task: any) => task.id);
+      const addTasksGT = gtTasks.filter((task: any) => allGTRedis.includes(task.id));
+      const addTasksGTId = addTasksGT.map((tasks: any) => tasks.id);
 
+      // Remove
       if (removeTasksNOTGTId.length > 0) {
         await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(removeTasksNOTGTId));
+        console.log(`Removed tasks from project ${projectId}:`, removeTasksNOTGT);
       }
 
       // Add
-      await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(addTasksNOTGTID));
-      await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(addTasksGTId));
+      if (addTasksNOTGTID.length > 0) {
+        await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(addTasksNOTGTID));
+        console.log(`Added tasks to project ${projectId}:`, addTasksNOTGTID);
+      }
+      if (addTasksGTId.length > 0) {
+        await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(addTasksGTId));
+        console.log(`Added ground truth tasks to project ${projectId}:`, addTasksGTId);
+      }
     }
 
     // Update list of projects
