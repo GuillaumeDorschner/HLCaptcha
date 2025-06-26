@@ -12,10 +12,8 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
       const taskObjectId = task._id;
       const annotations = task.annotations;
 
-      console.log(annotations);
-
       // TODO: check the type of data
-      const resultGroundTrust = await fetch(
+      const reponse = await fetch(
         `http://${process.env.DOMAIN}/api/consensus/${process.env.CONSENSUS_ENGINE_VERSION}/objectDetection/gt`,
         {
           method: 'POST',
@@ -28,10 +26,31 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
         },
       );
 
-      console.log(resultGroundTrust);
+      if (!reponse.ok) {
+        console.error('Error fetching ground truth from server:', reponse.statusText);
+        continue;
+      }
 
-      await databaseClient.insertOneGroundTrust('tasks', taskObjectId, resultGroundTrust);
-      console.log(`Ground Trust created for task: ${taskObjectId}`);
+      const payload = await reponse.json();
+      if (!payload) {
+        console.error('Invalid response from ground truth service:', payload);
+        continue;
+      }
+
+      const status = payload.status;
+
+      let groundTruthResult = payload.result;
+      if (typeof groundTruthResult === 'string') {
+        groundTruthResult = JSON.parse(groundTruthResult);
+      }
+
+      if (status! == 'success') {
+        console.log(groundTruthResult);
+        await databaseClient.insertOneGroundTrust('tasks', taskObjectId, groundTruthResult);
+        console.log(`Ground Trust created for task: ${taskObjectId}`);
+      } else {
+        console.error('could not create a gt for task: ' + taskObjectId + 'will retry later');
+      }
     }
   } catch (error) {
     throw error;
