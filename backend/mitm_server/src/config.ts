@@ -24,6 +24,7 @@ const envSchema = z.object({
   DB_TYPE: z.enum(['mongodb', 'opensearch']),
 
   CONSENSUS_ENGINE_PORT: z.string().transform((val) => Number(val)),
+  CONSENSUS_ENGINE_VERSION: z.string().default('v1'),
 
   OIDC_SECRET: z.string().min(32, 'OIDC_SECRET must be at least 32 characters'),
 
@@ -55,6 +56,7 @@ export const DOMAIN = config.DOMAIN;
 export const CONSENSUS = {
   host: config.DOMAIN,
   port: config.CONSENSUS_ENGINE_PORT,
+  version: config.CONSENSUS_ENGINE_VERSION,
 };
 export const DB_TYPE = config.DB_TYPE;
 // export const JOBS_THRESHOLD_BEFORE_GT = config.JOBS_THRESHOLD_BEFORE_GT;

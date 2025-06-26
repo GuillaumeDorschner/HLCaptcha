@@ -76,19 +76,14 @@ export class MongoDBClient implements DatabaseClient {
   }
 
   public async insertOneGroundTrust<T = any>(collection: string, taskId: any, resultGroundTrust: any): Promise<void> {
-    await this.db.collection(collection).insertOne({
-      _id: taskId,
-      groundTruth: {
-        resultGroundTrust,
-      },
-    });
+    await this.db.collection(collection).updateOne({ _id: taskId }, { $set: { ground_truth: resultGroundTrust } });
   }
 
   public async findReadyGTTasks<T = any>(collection: string, thresholdBeforeVerify: number): Promise<any[]> {
     return this.db
       .collection(collection)
       .find({
-        groundTruth: null,
+        ground_truth: null,
         [`annotations.${thresholdBeforeVerify - 1}`]: { $exists: true },
       })
       .toArray();
@@ -104,7 +99,7 @@ export class MongoDBClient implements DatabaseClient {
 
   public async notFinishProjectId<T = any>(collection: string): Promise<any[]> {
     return this.db.collection(collection).distinct('project', {
-      groundTruth: null,
+      ground_truth: null,
     });
   }
 
