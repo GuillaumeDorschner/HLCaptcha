@@ -45,7 +45,6 @@ async function createGT(redisClient: Redis, databaseClient: DatabaseClient): Pro
       }
 
       if (status! == 'success') {
-        console.log(groundTruthResult);
         await databaseClient.insertOneGroundTrust('tasks', taskObjectId, groundTruthResult);
         console.log(`Ground Trust created for task: ${taskObjectId}`);
       } else {
