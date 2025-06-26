@@ -16,6 +16,10 @@
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
+<!-- TODO: add id annotator -->
+<!-- TODO: improve the jobs with event base -->
+<!-- TODO: unify the response status with code and body -->
+<!-- TODO: unify the table mongo redis opensearch -->
 
 ## Motivation
 

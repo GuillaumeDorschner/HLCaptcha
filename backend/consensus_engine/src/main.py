@@ -27,8 +27,8 @@ class ObjectDetectionRequestGT(BaseModel):
     data: list
 
 class ObjectDetectionRequestVerify(BaseModel):
-    groundTruth: list
-    annotations: list
+    groundTruth: dict
+    annotations: dict
 class TimeSeriesRequest(BaseModel):
     data: list
 
@@ -39,8 +39,9 @@ Forecast = Forecasting(logger)
 @api_router.post("/objectDetection/gt")
 async def object_detection(data: ObjectDetectionRequestGT):
     try:
-        if data is None:
+        if data is None or data.data is None:
             return {"status": "error", "message": "No data provided"}
+        data = data.data
         result = ObjectD.compute_gt(data)
         return {"status": "success", "result": result}
     except Exception as e:
@@ -65,6 +66,10 @@ async def object_detection(data: ObjectDetectionRequestVerify):
 # ----------------- time series -----------------
 @api_router.post("/timeSeries/gt")
 async def time_series_analysis(request: TimeSeriesRequest):
+    return {
+        "status": "None",
+        "message": "This feature does not exist yet."
+    }
     pass
 
 @api_router.post("/timeSeries/verify")
@@ -80,7 +85,7 @@ async def health_check():
         "version": "1.0.0"
     }
 
-@app.get("/api/health", tags=["Health"])
+@app.get("/api/consensus/health", tags=["Health"])
 async def health_check():
     return {
         "status": "ok",
@@ -89,7 +94,7 @@ async def health_check():
     }
 
 # ----------------- router -----------------
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(api_router, prefix="/api/consensus/v1")
 
 if __name__ == "__main__":
     import uvicorn

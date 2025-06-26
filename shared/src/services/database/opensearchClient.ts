@@ -71,6 +71,7 @@ export class OpenSearchClient implements DatabaseClient {
             properties: {
               id: { type: 'keyword' },
               title: { type: 'text' },
+              created_at: { type: 'date' },
             },
           },
         },
@@ -86,6 +87,7 @@ export class OpenSearchClient implements DatabaseClient {
               id: { type: 'keyword' },
               project: { type: 'keyword' },
               started_at: { type: 'date' },
+              created_at: { type: 'date' },
             },
           },
         },
@@ -145,19 +147,32 @@ export class OpenSearchClient implements DatabaseClient {
       body: {
         query: { term: { project: projectId } },
         size: 10000,
+        sort: [{ created_at: { order: 'asc' } }, { id: { order: 'asc' } }],
       },
     });
     return body.hits.hits.map((hit: any) => hit._source as T);
   }
 
   public async updateOneTask<T = any>(index: string, projectId: number, taskId: number, data: any): Promise<void> {
-    await this.client.update({
+    await this.client.updateByQuery({
       index,
-      id: `${projectId}-${taskId}`,
       body: {
+        query: {
+          bool: {
+            must: [{ term: { project: projectId } }, { term: { id: taskId } }],
+          },
+        },
         script: {
-          source: 'ctx._source.annotations.add(params.annotation)',
           lang: 'painless',
+          source: `
+            if (ctx._source.annotations == null) {
+              ctx._source.annotations = [];
+            }
+            ctx._source.annotations.add(params.annotation);
+            if (ctx._source.total_annotations != null) {
+              ctx._source.total_annotations += 1;
+            }
+          `,
           params: { annotation: data },
         },
       },
@@ -182,28 +197,45 @@ export class OpenSearchClient implements DatabaseClient {
     return this.client.bulk({ body: operations });
   }
 
-  public async insertOneGroundTrust<T = any>(index: string, taskId: any, resultGroundTrust: any): Promise<any> {
-    return this.client.index({
+  public async insertOneGroundTrust<T = any>(index: string, taskId: string, resultGroundTrust: any): Promise<any> {
+    return this.client.update({
       index,
-      id: taskId.toString(),
-      body: { groundTruth: resultGroundTrust },
+      id: taskId,
+      body: {
+        doc: {
+          ground_truth: resultGroundTrust,
+        },
+      },
     });
   }
 
   public async findReadyGTTasks<T = any>(index: string, thresholdBeforeVerify: number): Promise<T[]> {
     const { body } = await this.client.search({
       index,
+      size: 10000,
       body: {
         query: {
           bool: {
-            must_not: { exists: { field: 'groundTruth' } },
-            filter: { exists: { field: `annotations.${thresholdBeforeVerify - 1}` } },
+            must_not: {
+              exists: { field: 'ground_truth' },
+            },
+            filter: {
+              range: {
+                total_annotations: {
+                  gt: thresholdBeforeVerify - 1,
+                },
+              },
+            },
           },
         },
-        size: 10000,
+        sort: [{ created_at: { order: 'asc' } }, { id: { order: 'asc' } }],
       },
     });
-    return body.hits.hits.map((hit: any) => hit._source as T);
+
+    return body.hits.hits.map((hit: any) => ({
+      _id: hit._id,
+      ...hit._source,
+    }));
   }
 
   public async deleteManyTasks<T = any>(index: string, taskIdsToRemove: any[]): Promise<void> {
@@ -221,10 +253,11 @@ export class OpenSearchClient implements DatabaseClient {
       index,
       body: {
         size: 0,
-        query: { bool: { must_not: { exists: { field: 'groundTruth' } } } },
+        query: { bool: { must_not: { exists: { field: 'ground_truth' } } } },
         aggs: {
           unfinished: { terms: { field: 'project', size: 10000 } },
         },
+        sort: [{ created_at: { order: 'asc' } }, { id: { order: 'asc' } }],
       },
     });
 
