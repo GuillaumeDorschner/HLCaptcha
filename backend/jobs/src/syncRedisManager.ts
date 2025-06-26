@@ -27,20 +27,32 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
       const tasksId = tasks.map((task) => task.id);
       const gtTasks = tasks.filter((task) => task.ground_truth !== null);
       const gtTasksId = gtTasks.map((task) => task.id);
+      const notGtTasks = tasks.filter((task) => task.ground_truth === null);
+      const notGtTasksId = notGtTasks.map((task) => task.id);
+
+      const allTasksRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'tasks')) ?? '[]');
+      const allGTRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'gt')) ?? '[]');
+
+      console.log(`Project ${projectId} - Task IDs:`, tasksId);
+      console.log(`Project ${projectId} - GT Task IDs:`, gtTasksId);
+      console.log(`Project ${projectId} - Not GT Task IDs:`, notGtTasksId);
+      console.log(`All Tasks in Redis:`, allTasksRedis);
 
       // Remove
-      const tasksToRemoveDocs = tasks.filter((t) => !tasksId.includes(t.id));
-      const taskIdsToRemove = tasksToRemoveDocs.map((t) => t.id);
-      const taskObjectIdsToRemove = tasksToRemoveDocs.map((t) => t._id);
-      if (taskIdsToRemove.length > 0) {
-        await databaseClient.deleteManyTaskObjectId('tasks', taskObjectIdsToRemove);
-        await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(taskIdsToRemove));
-        await redisClient.hdel(`projects:${projectId}`, 'gt', JSON.stringify(taskIdsToRemove));
+      const removeTasksNOTGT = allTasksRedis.filter((task: any) => !notGtTasksId.includes(task.id));
+      const removeTasksNOTGTId = removeTasksNOTGT.map((task: any) => task.id);
+      const addTasksGT = gtTasks.filter((task: any) => allGTRedis.includes(task.id));
+      const addTasksGTId = addTasksGT.map((tasks: any) => tasks.id);
+      const addTasksNOTGT = notGtTasks.filter((task: any) => !allGTRedis.includes(task.id));
+      const addTasksNOTGTID = addTasksNOTGT.map((task: any) => task.id);
+
+      if (removeTasksNOTGTId.length > 0) {
+        await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(removeTasksNOTGTId));
       }
 
       // Add
-      await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(tasksId));
-      await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(gtTasksId));
+      await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(addTasksNOTGTID));
+      await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(addTasksGTId));
     }
 
     // Update list of projects
