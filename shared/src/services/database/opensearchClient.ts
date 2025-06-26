@@ -198,7 +198,7 @@ export class OpenSearchClient implements DatabaseClient {
   }
 
   public async insertOneGroundTrust<T = any>(index: string, taskId: string, resultGroundTrust: any): Promise<any> {
-    return this.client.index({
+    return this.client.update({
       index,
       id: taskId,
       body: {
@@ -232,7 +232,10 @@ export class OpenSearchClient implements DatabaseClient {
       },
     });
 
-    return body.hits.hits.map((hit: any) => hit._source as T);
+    return body.hits.hits.map((hit: any) => ({
+      _id: hit._id,
+      ...hit._source,
+    }));
   }
 
   public async deleteManyTasks<T = any>(index: string, taskIdsToRemove: any[]): Promise<void> {
