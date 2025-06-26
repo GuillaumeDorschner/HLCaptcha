@@ -16,6 +16,8 @@
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
+<!-- TODO: add id annotator -->
+<!-- TODO: improve the jobs with event base -->
 
 ## Motivation
 
