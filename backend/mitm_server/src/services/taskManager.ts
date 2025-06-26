@@ -9,12 +9,14 @@ export class TaskManager {
   private DOMAIN: string;
   private consensusHost: string;
   private consensusPort: number;
+  private consensusVersion: string;
 
   private constructor(dbClient: DatabaseClient) {
     this.db = dbClient;
+    this.DOMAIN = CONSENSUS.host;
     this.consensusHost = CONSENSUS.host;
     this.consensusPort = CONSENSUS.port;
-    this.DOMAIN = CONSENSUS.host;
+    this.consensusVersion = CONSENSUS.version;
   }
 
   public static async build(): Promise<TaskManager> {
@@ -145,8 +147,8 @@ export class TaskManager {
   async verifyTask(userId: string, data: any): Promise<WSServerToClient | { error: string }> {
     try {
       const redisData = await this.redis.hgetall(`user:${userId}`);
-      const redisProject = await this.redis.hgetall(`project:${redisData.projectId}`);
-      const annotation = data.data;
+      const redisProject = await this.redis.hgetall(`projects:${redisData.current_project}`);
+      const annotations = data.data;
       const projectIdSend = data.project;
       const taskIdSend = data.taskId;
       const score = redisData.score;
@@ -178,16 +180,28 @@ export class TaskManager {
             return { error: 'Ground truth not found' };
           }
 
-          // TODO: test the consensus response
-          const consensusEngineData: any = await fetch(`http://${this.DOMAIN}:${this.consensusPort}/verify`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ groundTruth, annotation }),
-          });
+          const reformatAnnotations = {
+            result: annotations,
+          };
 
-          if (consensusEngineData.status === 'error') {
+          const labelingType = 'objectDetection';
+          // TODO: test the consensus response
+          // TODO: make https vs http auto
+          // TODO: make detect the type of data
+          const reponse: any = await fetch(
+            `http://${this.DOMAIN}/api/consensus/${this.consensusVersion}/${labelingType}/verify`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ groundTruth, annotations: reformatAnnotations }),
+            },
+          );
+
+          const consensusEngineData = await reponse.json();
+
+          if (consensusEngineData.status === 'failed') {
             console.error('Error in consensus engine:', consensusEngineData.status);
             return { error: 'Error in consensus engine' };
           }
@@ -205,7 +219,7 @@ export class TaskManager {
             const data = {
               created_username: userId,
               started_at: new Date().toISOString(),
-              result: annotation,
+              result: annotations,
               project: String(projectId),
             };
             await this.db.updateOneTask('tasks', Number(projectId), Number(taskId), data);
@@ -219,7 +233,7 @@ export class TaskManager {
           const data = {
             created_username: userId,
             started_at: new Date().toISOString(),
-            result: annotation,
+            result: annotations,
             project: String(projectId),
           };
           await this.db.updateOneTask('tasks', Number(projectId), Number(taskId), data);
