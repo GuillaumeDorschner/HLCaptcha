@@ -29,6 +29,9 @@ export class TaskManager {
     let step = redisData.step;
     if (!step || step === '') {
       step = 'verify';
+      await this.redis.hset(`user:${userId}`, {
+        step: 'verify',
+      });
     }
 
     let currentProjectId = redisData.current_project;
@@ -200,10 +203,11 @@ export class TaskManager {
           );
 
           const consensusEngineData = await reponse.json();
+          console.log(consensusEngineData);
 
           if (consensusEngineData.status === 'failed') {
             console.error('Error in consensus engine:', consensusEngineData.status);
-            return { error: 'Error in consensus engine' };
+            return this.taskAssigned(userId);
           }
 
           if (consensusEngineData.answer) {
