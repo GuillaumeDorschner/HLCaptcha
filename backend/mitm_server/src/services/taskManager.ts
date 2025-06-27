@@ -29,6 +29,9 @@ export class TaskManager {
     let step = redisData.step;
     if (!step || step === '') {
       step = 'verify';
+      await this.redis.hset(`user:${userId}`, {
+        step: 'verify',
+      });
     }
 
     let currentProjectId = redisData.current_project;
