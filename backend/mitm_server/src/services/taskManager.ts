@@ -203,10 +203,11 @@ export class TaskManager {
           );
 
           const consensusEngineData = await reponse.json();
+          console.log(consensusEngineData);
 
           if (consensusEngineData.status === 'failed') {
             console.error('Error in consensus engine:', consensusEngineData.status);
-            return { error: 'Error in consensus engine' };
+            return this.taskAssigned(userId);
           }
 
           if (consensusEngineData.answer) {
