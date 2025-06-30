@@ -24,37 +24,20 @@ async function createLSInMongoDB(redisClient: Redis, databaseClient: DatabaseCli
     // tasks and gt
     for (const projectId of projectNotFinishId) {
       const tasks = await databaseClient.findTasksByProject('tasks', projectId);
-      const tasksId = tasks.map((task) => task.id);
-      const gtTasks = tasks.filter((task) => task.ground_truth !== null);
-      const gtTasksId = gtTasks.map((task) => task.id);
-      const notGtTasks = tasks.filter((task) => task.ground_truth === null);
-      const notGtTasksId = notGtTasks.map((task) => task.id);
+      const noGtIds = [];
+      const gtIds = [];
 
-      const allTasksRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'tasks')) ?? '[]');
-      const allGTRedis = JSON.parse((await redisClient.hget(`projects:${projectId}`, 'gt')) ?? '[]');
-
-      const removeTasksNOTGT = allTasksRedis.filter((task: any) => !notGtTasksId.includes(task.id));
-      const removeTasksNOTGTId = removeTasksNOTGT.map((task: any) => task.id);
-      const addTasksNOTGT = notGtTasks.filter((task: any) => !allGTRedis.includes(task.id));
-      const addTasksNOTGTID = addTasksNOTGT.map((task: any) => task.id);
-      const addTasksGT = gtTasks.filter((task: any) => allGTRedis.includes(task.id));
-      const addTasksGTId = addTasksGT.map((tasks: any) => tasks.id);
-
-      // Remove
-      if (removeTasksNOTGTId.length > 0) {
-        await redisClient.hdel(`projects:${projectId}`, 'tasks', JSON.stringify(removeTasksNOTGTId));
-        console.log(`Removed tasks from project ${projectId}:`, removeTasksNOTGT);
+      for (const t of tasks) {
+        if (t.ground_truth === null) {
+          noGtIds.push(t.id);
+        } else {
+          gtIds.push(t.id);
+        }
       }
 
-      // Add
-      if (addTasksNOTGTID.length > 0) {
-        await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(addTasksNOTGTID));
-        console.log(`Added tasks to project ${projectId}:`, addTasksNOTGTID);
-      }
-      if (addTasksGTId.length > 0) {
-        await redisClient.hset(`projects:${projectId}`, 'gt', JSON.stringify(addTasksGTId));
-        console.log(`Added ground truth tasks to project ${projectId}:`, addTasksGTId);
-      }
+      await redisClient.hset(`projects:${projectId}`, 'tasks', JSON.stringify(noGtIds), 'gt', JSON.stringify(gtIds));
+
+      console.log(`Project ${projectId} synced atomically (tasks: [${noGtIds}], gt: [${gtIds}])`);
     }
 
     // Update list of projects
