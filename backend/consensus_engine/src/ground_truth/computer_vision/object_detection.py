@@ -423,7 +423,7 @@ class ObjectDetection(ComputerVision):
                     "y_center_percentage": y_center_percentage,
                     "width_percentage": width_percentage,
                     "height_percentage": height_percentage,
-                    "label": df["label"].mode()[0],  # most common label
+                    "label": cluster_df["label"].mode()[0],  # most common label by cluster
                     "original_width": self.original_width,
                     "original_height": self.original_height,
                     "cluster": cluster_id

@@ -12,7 +12,7 @@ def main():
 
     conn = http.client.HTTPConnection('127.0.0.1', port)
     try:
-        conn.request('GET', '/api/health')
+        conn.request('GET', '/api/consensus/health')
         res = conn.getresponse()
         body = res.read().decode('utf-8')
 
