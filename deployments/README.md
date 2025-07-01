@@ -91,6 +91,13 @@ kubectl apply -f https://raw.githubusercontent.com/GuillaumeDorschner/captcha/re
 
 I didn't include the frontend in the raw manifests as it is a separate React app and should be deployed and managed by your self.
 
+Verify the deployment:
+
+```bash
+kubectl get all -n captcha
+kubectl get pvc -n captcha-system
+```
+
 ## Security Tips
 
 - Always use secrets for passwords and tokens.
