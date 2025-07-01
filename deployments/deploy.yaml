@@ -25,20 +25,20 @@ stringData:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: captcha-backend
+  name: captcha-mitm
   namespace: captcha
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: captcha-backend
+      app: captcha-mitm
   template:
     metadata:
       labels:
-        app: captcha-backend
+        app: captcha-mitm
     spec:
       containers:
-        - name: backend
+        - name: mitm_server
           image: guillaumedorschner/mitm_server:latest
           ports:
             - containerPort: 3000
@@ -57,28 +57,34 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: captcha-backend
+  name: captcha-mitm
   namespace: captcha
 spec:
   type: ClusterIP
   selector:
-    app: captcha-backend
+    app: captcha-mitm
   ports:
     - port: 80
       targetPort: 3000
 ---
 apiVersion: v1
-kind: Service
+kind: Deployment
 metadata:
-  name: captcha-backend
-  namespace: captcha
+  name: captcha-frontend
 spec:
-  type: ClusterIP
   selector:
-    app: captcha-backend
-  ports:
-    - port: 80
-      targetPort: 3000
+    matchLabels:
+      app: captcha-frontend
+  template:
+    metadata:
+      labels:
+        app: captcha-frontend
+    spec:
+      containers:
+        - name: captcha-frontend
+          image: guilllaumedorschner/front:latest
+          ports:
+            - containerPort: 80
 ---
 apiVersion: v1
 kind: Service
@@ -92,6 +98,55 @@ spec:
   ports:
     - port: 80
       targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: captcha-consensus_engine
+spec:
+  selector:
+    matchLabels:
+      app: captcha-consensus_engine
+  template:
+    metadata:
+      labels:
+        app: captcha-consensus_engine
+    spec:
+      containers:
+        - name: captcha-consensus_engine
+          image: guillaumedorschner/consensus_engine:latest
+          ports:
+            - containerPort: ???
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: captcha-consensus_engine
+spec:
+  selector:
+    app: captcha-consensus_engine
+  ports:
+    - port: ???
+      targetPort: ???
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: captcha-jobs
+spec:
+  selector:
+    matchLabels:
+      app: captcha-jobs
+  template:
+    metadata:
+      labels:
+        app: captcha-jobs
+    spec:
+      containers:
+        - name: captcha-jobs
+          image: guillaumedorschner/jobs:latest
+          ports:
+            - containerPort: ???
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -209,7 +264,7 @@ spec:
         - name: labelstudio
           image: heartexlabs/label-studio:latest
           ports:
-            - containerPort: 8080
+            - containerPort: ???
 ---
 apiVersion: v1
 kind: Service
