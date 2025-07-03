@@ -9,8 +9,35 @@ metadata:
   name: captcha-config
   namespace: captcha
 data:
-  FRONTEND_URL: 'http://captcha.example.com'
-  LABEL_STUDIO_URL: 'http://labelstudio.captcha.local'
+  LANGUAGE: fr
+  DB_TYPE: mongodb
+  DOMAIN: captcha.example.com
+  GETID: JWT
+  FRONT_PORT: '62101'
+  NEXT_TELEMETRY_DISABLED: '1'
+  MITM_HOST: mitm_server
+  MITM_PORT: '62102'
+  MITM_WS_PORT: '62103'
+  CONSENSUS_ENGINE_HOST: consensus_engine
+  CONSENSUS_ENGINE_PORT: '62104'
+  CONSENSUS_ENGINE_VERSION: v1
+  JOBS_PORT: '62105'
+  JOBS_THRESHOLD_BEFORE_GT: '50'
+  REDIS_HOST: redis
+  REDIS_PORT: '6379'
+  MONGO_HOST: mongodb
+  MONGO_PORT: '27017'
+  MONGO_INITDB_DATABASE: mydatabase
+  OPENSEARCH_HOST: opensearch
+  OPENSEARCH_HTTP_PORT_NUMBER: '9200'
+  LABELSTUDIO_HOST: labelstudio
+  LABELSTUDIO_PORT: '8080'
+  COLLECT_ANALYTICS: 'False'
+  LABEL_STUDIO_DISABLE_SIGNUP_WITHOUT_LINK: 'true'
+  fflag__feature_develop__prompts__dia_1829_jwt_token_auth: 'false'
+  MINIO_PORT: '9000'
+  MINIO_PORT_CONSOLE: '9001'
+  MINIO_DEFAULT_BUCKETS: your_bucket_name
 ---
 apiVersion: v1
 kind: Secret
@@ -19,8 +46,17 @@ metadata:
   namespace: captcha
 type: Opaque
 stringData:
-  MONGO_URI: 'mongodb://user:password@mongodb-0.mongodb.captcha-system.svc.cluster.local:27017'
-  REDIS_PASSWORD: 'votreMotDePasseRedis'
+  OIDC_SECRET: a-string-secret-at-least-256-bits-long
+  REDIS_PASSWORD: supersecurepassword
+  MONGO_INITDB_ROOT_USERNAME: admin
+  MONGO_INITDB_ROOT_PASSWORD: supersecurepassword
+  OPENSEARCH_PASSWORD: supersecurepassword
+  OPENSEARCH_INITIAL_ADMIN_PASSWORD: Password@.1234
+  LABEL_STUDIO_USERNAME: john.doe@example.com
+  LABEL_STUDIO_PASSWORD: password1
+  LABEL_STUDIO_USER_TOKEN: '1234567890'
+  MINIO_ROOT_USER: your_username
+  MINIO_ROOT_PASSWORD: your_pasword
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -41,7 +77,14 @@ spec:
         - name: mitm_server
           image: guillaumedorschner/mitm_server:latest
           ports:
-            - containerPort: 3000
+            - containerPort: 62102
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '500m'
           envFrom:
             - configMapRef:
                 name: captcha-config
@@ -50,7 +93,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health
-              port: 3000
+              port: 62102
             initialDelaySeconds: 5
             periodSeconds: 10
 ---
@@ -64,17 +107,18 @@ spec:
   selector:
     app: captcha-mitm
   ports:
-    - port: 80
-      targetPort: 3000
+    - port: 62102
+      targetPort: 62102
 ---
-apiVersion: v1
+apiVersion: app/v1
 kind: Deployment
 metadata:
   name: captcha-frontend
+  namespace: captcha
 spec:
   selector:
     matchLabels:
-      app: captcha-frontend
+      app: 'captcha-frontend'
   template:
     metadata:
       labels:
@@ -84,7 +128,19 @@ spec:
         - name: captcha-frontend
           image: guilllaumedorschner/front:latest
           ports:
-            - containerPort: 80
+            - containerPort: 62101
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '500m'
+          envFrom:
+            - configMapRef:
+                name: captcha-config
+            - secretRef:
+                name: captcha-secrets
 ---
 apiVersion: v1
 kind: Service
@@ -96,17 +152,18 @@ spec:
   selector:
     app: captcha-frontend
   ports:
-    - port: 80
-      targetPort: 80
+    - port: 62101
+      targetPort: 62101
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: captcha-consensus_engine
+  namespace: captcha
 spec:
   selector:
     matchLabels:
-      app: captcha-consensus_engine
+      app: 'captcha-consensus_engine'
   template:
     metadata:
       labels:
@@ -116,23 +173,37 @@ spec:
         - name: captcha-consensus_engine
           image: guillaumedorschner/consensus_engine:latest
           ports:
-            - containerPort: ???
+            - containerPort: 62104
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '500m'
+          envFrom:
+            - configMapRef:
+                name: captcha-config
+            - secretRef:
+                name: captcha-secrets
 ---
-apiVersion: v1
+apiVersion: appv1
 kind: Service
 metadata:
   name: captcha-consensus_engine
+  namespace: captcha
 spec:
   selector:
     app: captcha-consensus_engine
   ports:
-    - port: ???
-      targetPort: ???
+    - port: 62104
+      targetPort: 62104
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: captcha-jobs
+  namespace: captcha
 spec:
   selector:
     matchLabels:
@@ -145,8 +216,18 @@ spec:
       containers:
         - name: captcha-jobs
           image: guillaumedorschner/jobs:latest
-          ports:
-            - containerPort: ???
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '500m'
+          envFrom:
+            - configMapRef:
+                name: captcha-config
+            - secretRef:
+                name: captcha-secrets
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -158,7 +239,7 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: redis
+      app: 'redis'
   template:
     metadata:
       labels:
@@ -176,6 +257,13 @@ spec:
                   key: REDIS_PASSWORD
           ports:
             - containerPort: 6379
+          resources:
+            requests:
+              memory: '128Mi'
+              cpu: '100m'
+            limits:
+              memory: '256Mi'
+              cpu: '500m'
           volumeMounts:
             - name: data
               mountPath: /data
@@ -188,13 +276,13 @@ spec:
           requests:
             storage: 1Gi
 ---
-apiVersion: v1
+apiVersion: appv1
 kind: Service
 metadata:
   name: redis
   namespace: captcha
 spec:
-  clusterIP: None
+  clusterIP: 'None'
   selector:
     app: redis
   ports:
@@ -221,6 +309,13 @@ spec:
           image: mongo:6.0
           ports:
             - containerPort: 27017
+          resources:
+            requests:
+              memory: '256Mi'
+              cpu: '100m'
+            limits:
+              memory: '512Mi'
+              cpu: '500m'
           volumeMounts:
             - name: mongo-data
               mountPath: /data/db
@@ -233,13 +328,13 @@ spec:
           requests:
             storage: 5Gi
 ---
-apiVersion: v1
+apiVersion: appv1
 kind: Service
 metadata:
   name: mongodb
   namespace: captcha
 spec:
-  clusterIP: None
+  clusterIP: 'None'
   selector:
     app: mongodb
   ports:
@@ -264,9 +359,21 @@ spec:
         - name: labelstudio
           image: heartexlabs/label-studio:latest
           ports:
-            - containerPort: ???
+            - containerPort: 8080
+          resources:
+            requests:
+              memory: '256Mi'
+              cpu: '100m'
+            limits:
+              memory: '512Mi'
+              cpu: '500m'
+          envFrom:
+            - configMapRef:
+                name: captcha-config
+            - secretRef:
+                name: captcha-secrets
 ---
-apiVersion: v1
+apiVersion: appv1
 kind: Service
 metadata:
   name: labelstudio
@@ -276,7 +383,7 @@ spec:
   selector:
     app: labelstudio
   ports:
-    - port: 80
+    - port: 8080
       targetPort: 8080
 ---
 apiVersion: networking.k8s.io/v1
@@ -297,7 +404,7 @@ spec:
               service:
                 name: captcha-frontend
                 port:
-                  number: 80
+                  number: 62101
     - host: labelstudio.example.com
       http:
         paths:
@@ -307,4 +414,4 @@ spec:
               service:
                 name: labelstudio
                 port:
-                  number: 80
+                  number: 8080
