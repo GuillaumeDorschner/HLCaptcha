@@ -254,21 +254,13 @@ package MongoDB {
       + project : UUID
       + annotations : UUID[]  // References to Annotation UUIDs
   }
-
-  entity "Annotation" as Annotation {
-      + id : UUID
-      + data : Json
-      + user_id : UUID  // Link to User who made the annotation
-      + task_id : UUID   // Link to Task
-  }
 }
 
-SetProject ||--o{ ProjectRef : contains
-User ||--o{ Annotation : creates
+SetProject ||--o{ ProjectRef : ID
+User ||--o{ Task : parent_annotation
 Project ||--o{ Task : contains
-Task ||--o{ Annotation : has
 
-UserRef }|..|| Project : references UUID
+UserRef }|..|| Project : project_en_cours
 ProjectRef }|..|| Project : references UUID
 ProjectRef }o..o| Task : GT_references UUID
 ProjectRef }o..o| Task : NGT_references UUID
