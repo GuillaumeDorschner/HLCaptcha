@@ -65,6 +65,8 @@ Excessive abuse → Permanent ban + Email notification.
 
 ### Class diagram
 
+<!-- TODO: end the class -->
+
 Describes the main classes and their roles in the system. The GroundTruth is the mother class and for all the data will be overchange in child class.
 
 ```plantuml
@@ -131,21 +133,6 @@ package "Backend" as  back {
 }
 
 package "Jobs (Python)" as jobs {
-  #class GroundTruth {
-    + fetchUnverifiedWithThresholdData(): void
-    + computeGroundTruth(): void
-    + computeAveraging(): void
-    + detectOOD(): void
-    + storeGroundTruth(): void
-  }
-
-  class ComputerVision {
-    + computeAverage(): void
-  }
-
-  class TimeSeries {
-    + computeAverage(): void
-  }
 
   class ManageProject {
     + CheckEndProject(): void
@@ -153,6 +140,54 @@ package "Jobs (Python)" as jobs {
     + scanNewProject(): void
   }
 }
+
+package "Consensus Engine" as Consensus {
+    abstract class GroundTruth {
+        + compute_gt(): string
+        + verify_gt(): boolean
+        + convert_to_json(): string
+        + convert_to_df(): pd.DataFrame
+    }
+
+    class ComputerVision {
+        + compute_gt(): string
+        + verify_gt(): boolean
+    }
+
+    class ObjectDetection {
+        + compute_gt(): string
+        + verify_gt(): boolean
+        - to_dataframe(annotation_data: dict | list, annotation_type: str): pd.DataFrame
+        - clusteriseInSpace(df: pd.DataFrame): pd.DataFrame
+        - filterLabelsPerCluster(df: pd.DataFrame): pd.DataFrame
+        - IuOInCluster(df: pd.DataFrame): pd.DataFrame
+        - filterClustersOnConsensus(df: pd.DataFrame): pd.DataFrame
+        - verify_annotations(gt_df: pd.DataFrame, user_df: pd.DataFrame, iou_threshold: float = 0.6): boolean
+        - compute_iou(box_a: tuple, box_b: tuple): float
+        - getBoundingBox(df: pd.DataFrame, method: string = "median"): pd.DataFrame
+        - generate_json(df: pd.DataFrame): dict
+    }
+
+    class SemanticSegmentation {
+        + compute_gt(): string
+        + verify_gt(): boolean
+    }
+
+    class ImageClassification {
+        + compute_gt(): string
+        + verify_gt(): boolean
+    }
+
+    class TimesSeries {
+        + computeAverage(): void
+    }
+
+    class Forecasting {
+        + compute_gt(): string
+        + verify_gt(): boolean
+    }
+}
+
 
 front -r[hidden]-> back
 back -r[hidden]-> jobs
@@ -176,10 +211,11 @@ MITM --> VerificationManager : "Validates annotation"
 VerificationManager --> Database : "Stores verified data"
 
 GroundTruth <|-- ComputerVision
-GroundTruth <|-- TimeSeries
-ManageProject --> LabelStudio : "Injects processed data"
-GroundTruth --> Database : "Fetches unverified data"
-GroundTruth --> Database : "Stores ground truth"
+ComputerVision <|-- ObjectDetection
+ComputerVision <|-- SemanticSegmentation
+ComputerVision <|-- ImageClassification
+GroundTruth <|-- TimesSeries
+TimesSeries <|-- Forecasting
 @enduml
 ```
 
