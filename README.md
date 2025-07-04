@@ -1,9 +1,10 @@
-<div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
-    <img src="./docs/MinARM.png" width="100" style="align-self: center;" alt="MinARM Logo">
+# CAPTCHA
+
+<!-- <div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
     <div style="padding: 20px; text-align: left;">
         <h1 style="font-size: 30px;">Captcha</h3>
     </div>
-</div>
+</div> -->
 
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
@@ -20,8 +21,6 @@
 <!-- TODO: improve the jobs with event base -->
 <!-- TODO: unify the response status with code and body -->
 <!-- TODO: unify the table mongo redis opensearch -->
-
-## Motivation
 
 The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system into your site for your need this clearly inspired by reCAPTCHA. This project come from the need of data with annotation inside the ministary. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
 

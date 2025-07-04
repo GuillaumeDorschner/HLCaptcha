@@ -76,9 +76,9 @@ class ObjectDetection(ComputerVision):
 
             filtered_IoU = self._IuOInCluster(filtered_consensus_clusters)
 
-            gtCreation = self.getBoundingBox(filtered_IoU)
+            gtCreation = self._getBoundingBox(filtered_IoU)
 
-            return self.generate_json(gtCreation)
+            return self._generate_json(gtCreation)
         except Exception as e:
             self.logger.error(f"Error in compute_gt: {e}")
 
@@ -366,7 +366,7 @@ class ObjectDetection(ComputerVision):
         except Exception as e:
             self.logger.error(f"Error in _compute_iou: {e}")
     
-    def getBoundingBox(self, df: pd.DataFrame, method="median") -> pd.DataFrame:
+    def _getBoundingBox(self, df: pd.DataFrame, method="median") -> pd.DataFrame:
         """
         Compute a representative bounding box from the DataFrame using the specified method.
         
@@ -431,9 +431,9 @@ class ObjectDetection(ComputerVision):
         
             return pd.DataFrame(cluster_boxes)
         except Exception as e:
-            self.logger.error(f"Error in getBoundingBox: {e}")
+            self.logger.error(f"Error in _getBoundingBox: {e}")
             
-    def generate_json(self, df: pd.DataFrame) -> dict:
+    def _generate_json(self, df: pd.DataFrame) -> dict:
 
         """
         Generate the final JSON format with annotations per cluster.
@@ -477,4 +477,4 @@ class ObjectDetection(ComputerVision):
 
             return json.dumps(json_output, indent=4)
         except Exception as e:
-            self.logger.error(f"Error in generate_json: {e}")
+            self.logger.error(f"Error in _generate_json: {e}")
