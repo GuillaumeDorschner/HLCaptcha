@@ -5,16 +5,16 @@
     </div>
 </div>
 
-<!-- TODO; add Opensearch -->
+<!-- TODO; k8s -->
+<!-- TODO; helm -->
 <!-- TODO; nginx verify auth and if user is allow before giving task -->
 <!-- TODO; testing -->
 <!-- TODO; addapt jwt for intra -->
+<!-- TODO: IA preannotation -->
 <!-- TODO; better logs / telemetry grafana/prometheus -->
 <!-- TODO; language fr / en -->
 <!-- TODO; microservice compatible -->
 <!-- TODO; switch ws port to path domain.com/ws-->
-<!-- TODO; k8s -->
-<!-- TODO; helm -->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 <!-- TODO: add id annotator -->
 <!-- TODO: improve the jobs with event base -->
@@ -28,13 +28,13 @@ The Captcha Labeling System is a project designed to integrate a CAPTCHA-like la
 ## Demo
 
 In this video, you can see the CAPTCHA tool in action. The video shows two scenarios:
+
 - **First case – Correct answer:**  
   The user solves the Known CAPTCHA correctly → We present an Unknown Task for annotation.
 - **Second case – Incorrect answer:**  
   The user fails the Known CAPTCHA → We loop back and present a new Known CAPTCHA before proceeding to annotation.
 
 For more information, see the activity diagram [here](./docs/Technical%20Design%20System.md#Annotation-Activity-Diagram).
-
 
 https://github.com/user-attachments/assets/f2d3dc9d-c906-4222-af7a-7c688d74a4a8
 
