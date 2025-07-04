@@ -1,35 +1,38 @@
 # Deployments
 
-This folder contains all deployment manifests and Helm charts required to deploy the **Captcha System** either via raw Kubernetes manifests or using Helm.
+This folder contains all deployment manifests and Helm charts required to deploy the **Captcha System** either via raw Kubernetes or using Helm.
 
-You can deploy everything from the `captcha-system` namespace, including:
+You can deploy everything from the `captcha` namespace, including:
 
 - Microservices: Frontend, MITM, Jobs, Consensus Engine
 - Dependencies: Redis, MongoDB, MinIO, Label Studio, Postgres
-
-## Structure
-
-```
-
-deployments/
-├── helm/               # Helm chart for full system deployment
-│   └── captcha/        # Main
-│       ├── Chart.yaml
-│       ├── values.yaml
-│       └── templates/
-└── manifests/          # Raw Kubernetes YAML files (debugging & minimal setup)
-    ├── redis.yaml
-    ├── label-studio.yaml
-    ├── jobs.yaml
-    ├── postgres.yaml
-    ├── minio.yaml
-    └── namespace.yaml
-```
 
 ## Deployment Options
 
 - [Helm (recommended)](#helm)
 - [Raw Kubernetes Manifests](#raw-kubernetes-manifests)
+
+## Structure
+
+```
+deployments/
+├── captcha-chart        # Helm chart for the Captcha System
+│   ├── Chart.yaml
+│   ├── charts
+│   ├── templates
+│   │   ├── _helpers.tpl
+│   │   ├── deployment.yaml
+│   │   ├── hpa.yaml
+│   │   ├── ingress.yaml
+│   │   ├── NOTES.txt
+│   │   ├── service.yaml
+│   │   ├── serviceaccount.yaml
+│   │   └── tests
+│   │       └── test-connection.yaml
+│   ├── values-dev.yaml
+│   └── values-prod.yaml
+└── deploy.yaml     # Raw Kubernetes manifests for quick deployment
+```
 
 ### Helm
 
@@ -83,16 +86,17 @@ ingress:
 These are useful for Lightweight dev deployments and debugging the following commands are for deploy:
 
 ```bash
-kubectl apply -f manifests/namespace.yaml
-kubectl apply -f manifests/redis.yaml
-kubectl apply -f manifests/postgres.yaml
-kubectl apply -f manifests/label-studio.yaml
-kubectl apply -f manifests/mitm.yaml
-kubectl apply -f manifests/minio.yaml
-kubectl apply -f manifests/jobs.yaml
+kubectl apply -f https://raw.githubusercontent.com/GuillaumeDorschner/captcha/refs/heads/main/deployments/deploy.yaml
 ```
 
 I didn't include the frontend in the raw manifests as it is a separate React app and should be deployed and managed by your self.
+
+Verify the deployment:
+
+```bash
+kubectl get all -n captcha
+kubectl get pvc -n captcha-system
+```
 
 ## Security Tips
 

@@ -2,14 +2,14 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ include "captcha.fullname" . }}
+  name: {{ include "captcha-chart.fullname" . }}
   labels:
-    {{- include "captcha.labels" . | nindent 4 }}
+    {{- include "captcha-chart.labels" . | nindent 4 }}
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ include "captcha.fullname" . }}
+    name: {{ include "captcha-chart.fullname" . }}
   minReplicas: {{ .Values.autoscaling.minReplicas }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas }}
   metrics:
