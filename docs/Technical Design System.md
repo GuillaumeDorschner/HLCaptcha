@@ -308,6 +308,8 @@ ProjectRef }o..o| Task : NGT_references UUID
 
 Step-by-step flow of a user annotation, from task to storage.
 
+MITM
+
 ```plantuml
 @startuml
 title Sequence Diagram
@@ -359,7 +361,30 @@ else not project case
 end
 
 
-alt GT calculation
+@enduml
+```
+
+jobs
+
+```plantuml
+@startuml
+title Jobs Sequence Diagram
+participant "Redis" as redis
+participant "NoSQL" as database
+participant "Jobs" as jobs
+participant "Consensus Engine" as consensus
+participant "Label Studio" as ls
+
+alt Campaign manager
+  jobs -> database : Fetch Campaign Data
+  database -> jobs : Return Campaign Data
+  jobs -> ls : Fetch Campaign Data
+  ls -> jobs : Return Campaign Data
+  jobs -> database : Modify Campaign Data
+
+end
+
+alt Ground Truth manager
   jobs -> database : Fetch Not Ground Truth Data
   database -> jobs : Return Data
   jobs -> consensus : Send data
@@ -370,6 +395,13 @@ alt GT calculation
   end
 end
 
+alt Sync Redis & Database
+  jobs -> redis : Fetch GT Tasks
+  redis -> jobs : Return GT Tasks
+  jobs -> database : Fetch GT Tasks
+  database -> jobs : Return GT Tasks
+  jobs -> redis : Store GT Tasks
+end
 @enduml
 ```
 
