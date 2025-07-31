@@ -19,14 +19,15 @@ jobs:
           run_install: false
 
       - name: Read .nvmrc
-        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
         id: nvm
+        run: |
+          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
 
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '${{ steps.nvm.outputs.NVMRC }}'
-          cache: 'pnpm'
+          node-version: ${{ steps.nvm.outputs.NVMRC }}
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install
@@ -49,14 +50,15 @@ jobs:
           run_install: false
 
       - name: Read .nvmrc
-        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
         id: nvm
+        run: |
+          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
 
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '${{ steps.nvm.outputs.NVMRC }}'
-          cache: 'pnpm'
+          node-version: ${{ steps.nvm.outputs.NVMRC }}
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install
@@ -81,14 +83,15 @@ jobs:
           run_install: false
 
       - name: Read .nvmrc
-        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
         id: nvm
+        run: |
+          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
 
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '${{ steps.nvm.outputs.NVMRC }}'
-          cache: 'pnpm'
+          node-version: ${{ steps.nvm.outputs.NVMRC }}
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install
