@@ -18,10 +18,14 @@ jobs:
           version: 10
           run_install: false
 
+      - name: Read .nvmrc
+        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
+        id: nvm
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 23.11.0
+          node-version: '${{ steps.nvm.outputs.NVMRC }}'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -35,14 +39,28 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
         with:
-          node-version: '23.11.0'
+          version: 10
+          run_install: false
+
+      - name: Read .nvmrc
+        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
+        id: nvm
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '${{ steps.nvm.outputs.NVMRC }}'
           cache: 'pnpm'
-      - name: Install deps
+
+      - name: Install dependencies
         run: pnpm install
+
       - name: Run build
         run: pnpm --filter=frontend run build
 
@@ -53,17 +71,30 @@ jobs:
       github.event_name == 'push' &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
     steps:
-      - uses: actions/checkout@v3
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
         with:
-          node-version: '23.11.0'
+          version: 10
+          run_install: false
+
+      - name: Read .nvmrc
+        run: echo "##[set-output name=NVMRC;]$(cat .nvmrc)"
+        id: nvm
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '${{ steps.nvm.outputs.NVMRC }}'
           cache: 'pnpm'
-      - name: Install deps
+
+      - name: Install dependencies
         run: pnpm install
+
       - name: Run publish
         run: echo \"publish a faire\" && exit 0
-      # publish
 #   deploy:
 #     needs: publish
 #     runs-on: ubuntu-latest
