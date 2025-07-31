@@ -12,7 +12,8 @@
     "dev": "tsx watch src",
     "build": "tsc",
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "lint": "echo \"lint a faire\" && exit 0"
   },
   "keywords": [],
   "dependencies": {
