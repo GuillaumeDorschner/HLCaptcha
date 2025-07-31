@@ -78,50 +78,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
+      - uses: docker/login-action@v2
         with:
-          version: 10
-          run_install: false
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.CAPTCHA_CONTAINER }}
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
         with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run publish
-        run: echo \"publish a faire\" && exit 0
-
-    # TODO: a faire
-#   deploy:
-#     needs: publish
-#     runs-on: ubuntu-latest
-#     if: >
-#       github.event_name == 'push' &&
-#       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-#     steps:
-#       - uses: actions/checkout@v3
-#       - name: Setup kubectl & Helm
-#         uses: azure/setup-kubectl@v3
-#       - name: Auth to cluster
-#         run: |
-#           echo "${{ secrets.KUBE_CONFIG_DATA }}" | base64 -d > kubeconfig
-#           export KUBECONFIG=$PWD/kubeconfig
-#       - name: Helm upgrade frontend
-#         run: |
-#           helm upgrade captcha-frontend infra/helm/captcha-chart \
-#             --install --namespace captcha-system \
-#             --set frontend.image.tag=${{ github.sha }}
-#       - name: Wait for rollout
-#         run: |
-#           kubectl rollout status deployment/captcha-frontend \
-#             -n captcha-system --timeout=120s
+          context: front.Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/frontend:latest
+            ghcr.io/${{ github.repository }}/frontend:${{ github.sha }}
+        # TODO: change the yaml and the compose
