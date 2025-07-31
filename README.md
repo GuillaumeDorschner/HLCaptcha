@@ -112,6 +112,10 @@ helm install captcha ./deployments/helm/captcha \
 kubectl get pods -n captcha-system
 ```
 
+:::info
+For a production deployment, you should use argoCD to follow the GitOps approach. Check the [argoCD documentation](https://argo-cd.readthedocs.io/en/stable/) for more information.
+:::
+
 ### Integraion inside you project/website
 
 The captcha composnent is a React component that can be used in your project. But don't forget to set env so the captcha can communicate with the services.
