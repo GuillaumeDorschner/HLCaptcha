@@ -33,7 +33,7 @@ jobs:
         run: pnpm install
 
       - name: Run tests
-        run: pnpm --filter=frontend run test
+        run: pnpm --filter=captcha run test
       # fait tu linting
 
   build:
@@ -64,7 +64,7 @@ jobs:
         run: pnpm install
 
       - name: Run build
-        run: pnpm --filter=frontend run build
+        run: pnpm --filter=captcha run build
 
   publish:
     needs: build
