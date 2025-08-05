@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'backend/jobs/**'
+      - '.github/workflows/jobs.yml'
 
 jobs:
   test:

@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'backend/mitm_server/**'
+      - '.github/workflows/mitm.yml'
 
 jobs:
   test:

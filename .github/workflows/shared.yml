@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'shared/**'
+      - '.github/workflows/shared.yml'
 
 jobs:
   test:
