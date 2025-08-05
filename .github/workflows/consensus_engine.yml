@@ -3,7 +3,7 @@ name: CONSENSUS ENGINE CI & CD
 on:
   push:
     paths:
-      - 'backend/consensus_engine'
+      - 'backend/consensus_engine/**'
 
 jobs:
   test:
