@@ -12,10 +12,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          sparse-checkout: |
-            backend/consensus_engine
 
       - name: Get Python version from pyproject.toml
         id: get_python
@@ -34,8 +30,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          ls
-          cat requirements.txt
+          cd backend/consensus_engine
           pip install -r requirements.txt
 
       - name: Run testing
@@ -50,10 +45,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          sparse-checkout: |
-            backend/consensus_engine
 
       - name: Get Python version from pyproject.toml
         id: get_python
@@ -72,10 +63,11 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
+          cd backend/consensus_engine
           pip install -r requirements.txt
 
       - name: Run build
-        run: pipenv install --deploy
+        run: pip install --deploy
 
   publish:
     needs: build
