@@ -39,7 +39,7 @@ jobs:
         run: pytest
 
       - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
+        run: echo \"lint a faire\" && exit 0 # TODO: a faire jklqdjsflkqjdslfk
 
   build:
     needs: test
