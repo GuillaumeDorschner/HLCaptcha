@@ -12,7 +12,7 @@ import sys
 # ------------------ INIT ------------------
 logger = Logger()
 app = FastAPI(
-    title="Captcha Consensus Engine APIs",
+    title="Captcha Consensus Engine API",
     version="1.0.0",
     description="API to calculate ground truth and verify user annotations. for more info on the data on annotations, please refer to the documentation of LS [project](https://api.labelstud.io/api-reference/api-reference/tasks/create-many-status), [get list task](https://api.labelstud.io/api-reference/api-reference/tasks/list)",
 )
