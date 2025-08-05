@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'backend/consensus_engine/**'
+      - '.github/workflows/consensus_engine.yml'
 
 jobs:
   test:
