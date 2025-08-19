@@ -6,19 +6,18 @@
     </div>
 </div> -->
 
-<!-- TODO; add Opensearch -->
-<!-- TODO; nginx verify auth and if user is allow before giving task -->
-<!-- TODO; testing -->
-<!-- TODO; addapt jwt for intra -->
-<!-- TODO; better logs / telemetry grafana/prometheus -->
-<!-- TODO; language fr / en -->
-<!-- TODO; microservice compatible -->
-<!-- TODO; switch ws port to path domain.com/ws-->
+<!-- TODO: create the component publish to pnpm -->
+<!-- TODO: integrate the main into the package -->
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
+<!-- TODO; testing -->
+<!-- TODO; microservice compatible -->
+<!-- TODO; switch ws port to path domain.com/ws-->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 <!-- TODO: add id annotator -->
+<!-- TODO; nginx verify auth and if user is allow before giving task -->
 <!-- TODO: improve the jobs with event base -->
+<!-- TODO; language fr / en -->
 <!-- TODO: unify the response status with code and body -->
 <!-- TODO: unify the table mongo redis opensearch -->
 
