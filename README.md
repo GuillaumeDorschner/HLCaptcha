@@ -216,13 +216,14 @@ pnpm run dev --filter frontend
 - [Shared README](./shared/README.md)
 - [Jupyter Notebook](./dev/jupyter/README.md)
 
-## Testing
+## Makefile
 
-```make
-make test
-```
+The `Makefile` provides two practical options for streamlined development across all services:
 
-Will run all the tests in the project.
+- **test**: Run tests for all services to ensure functionality and stability.
+- **build**: Build all services for quick development and deployment.
+
+These commands are designed to simplify and accelerate your development workflow.
 
 ## Troubleshooting
 
