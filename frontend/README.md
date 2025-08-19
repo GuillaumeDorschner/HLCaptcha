@@ -97,6 +97,11 @@ The current frontend is a Next.js app that use use as a demo example for the cap
 ## Info for dev
 
 I'm using shacdn and raduix for the component and tailwind for the css.
+Inside the popup, there is a `main.js` script, which was built using the deprecated frontend of [Label Studio](https://github.com/HumanSignal/label-studio-frontend).
+
+```js
+<script src="/main.js" onLoad={() => setScriptLoading(false)} />
+```
 
 ## License
 
