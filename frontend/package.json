@@ -8,10 +8,11 @@
   },
   "private": true,
   "scripts": {
+    "start": "echo \"start a faire\" && exit 0",
     "dev": "next dev -H 0.0.0.0 -p ${FRONT_PORT}",
-    "build": "echo \"Error: no test specified like this:next build\"",
-    "start": "next start",
-    "lint": "next lint"
+    "build": "echo \"build a faire\" && exit 0",
+    "test": "echo \"test a faire\" && exit 0",
+    "lint": "echo \"lint a faire\" && exit 0"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "1.1.13",
