@@ -1,9 +1,0 @@
-services:
-  minio:
-    image: docker.io/bitnami/minio:2022
-    env_file:
-      # Need to put the .env into the minio folder
-      - .env
-    ports:
-      - '${MINIO_PORT}:9000'
-      - '${MINIO_PORT_CONSOLE}:9001'

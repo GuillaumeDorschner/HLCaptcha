@@ -6,19 +6,18 @@
     </div>
 </div> -->
 
+<!-- TODO: create the component publish to pnpm -->
+<!-- TODO: integrate the main into the package -->
 <!-- TODO; k8s -->
 <!-- TODO; helm -->
-<!-- TODO; nginx verify auth and if user is allow before giving task -->
 <!-- TODO; testing -->
-<!-- TODO; addapt jwt for intra -->
-<!-- TODO: IA preannotation -->
-<!-- TODO; better logs / telemetry grafana/prometheus -->
-<!-- TODO; language fr / en -->
 <!-- TODO; microservice compatible -->
 <!-- TODO; switch ws port to path domain.com/ws-->
 <!-- TODO: pass postgres for labelstudio https://labelstud.io/guide/storedata#PostgreSQL-database -->
 <!-- TODO: add id annotator -->
+<!-- TODO; nginx verify auth and if user is allow before giving task -->
 <!-- TODO: improve the jobs with event base -->
+<!-- TODO; language fr / en -->
 <!-- TODO: unify the response status with code and body -->
 <!-- TODO: unify the table mongo redis opensearch -->
 
@@ -111,6 +110,10 @@ helm install captcha ./deployments/helm/captcha \
 # verify the installation
 kubectl get pods -n captcha-system
 ```
+
+:::info
+For a production deployment, you should use argoCD to follow the GitOps approach. Check the [argoCD documentation](https://argo-cd.readthedocs.io/en/stable/) for more information.
+:::
 
 ### Integraion inside you project/website
 
@@ -213,13 +216,14 @@ pnpm run dev --filter frontend
 - [Shared README](./shared/README.md)
 - [Jupyter Notebook](./dev/jupyter/README.md)
 
-## Testing
+## Makefile
 
-```make
-make test
-```
+The `Makefile` provides two practical options for streamlined development across all services:
 
-Will run all the tests in the project.
+- **test**: Run tests for all services to ensure functionality and stability.
+- **build**: Build all services for quick development and deployment.
+
+These commands are designed to simplify and accelerate your development workflow.
 
 ## Troubleshooting
 
