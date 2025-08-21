@@ -1,10 +1,11 @@
-# CAPTCHA
-
-<!-- <div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
+<div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
     <div style="padding: 20px; text-align: left;">
-        <h1 style="font-size: 30px;">Captcha</h3>
+        <h1 style="font-size: 30px;">HLCaptcha</h1>
     </div>
-</div> -->
+    <div style="padding: 20px; text-align: right;">
+        <img src="./docs/logo.png" alt="HLCaptcha Logo" style="height: 200px; width: 200px;">
+    </div>
+</div>
 
 <!-- TODO: create the component publish to pnpm -->
 <!-- TODO: integrate the main into the package -->
@@ -21,7 +22,7 @@
 <!-- TODO: unify the response status with code and body -->
 <!-- TODO: unify the table mongo redis opensearch -->
 
-The Captcha Labeling System is a project designed to integrate a CAPTCHA-like labeling system into your site for your need this clearly inspired by reCAPTCHA. This project come from the need of data with annotation inside the ministary. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
+HLCaptcha is a project designed to integrate a CAPTCHA-like labeling system into your site for your need this clearly inspired by reCAPTCHA. This project come from the need of data with annotation inside the ministary. Users complete annotation tasks via Label Studio, displayed in a pop-up. This system is designed to be user-friendly to install and use (see installation)[##Installation], for developers see the [Technical Design System](./docs/Technical%20Design%20System.md). The sytem aggregates annotations to compute ground truth values based on ODD consensus base on crowdfunding.
 
 ## Demo
 
@@ -224,6 +225,11 @@ The `Makefile` provides two practical options for streamlined development across
 - **build**: Build all services for quick development and deployment.
 
 These commands are designed to simplify and accelerate your development workflow.
+
+## Name
+
+HLCaptcha: Human Labor Captcha
+Annotate to prove you exist. Descartes approved.
 
 ## Troubleshooting
 
