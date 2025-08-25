@@ -3,7 +3,7 @@
         <h1 style="font-size: 30px;">HLCaptcha</h1>
     </div>
     <div style="padding: 20px; text-align: right;">
-        <img src="./docs/logo.png" alt="HLCaptcha Logo" style="height: 200px; width: 200px;">
+        <img src="./docs/logo.png" alt="HLCaptcha Logo" style="height: 100px; width: 100px;">
     </div>
 </div>
 
