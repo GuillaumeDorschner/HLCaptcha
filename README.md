@@ -1,4 +1,4 @@
-<div style="display: flex; justify-content: center; align-items: center; width: 500px; margin: 0 auto;">
+<div style="display: flex; justify-content: center; align-items: center;margin: 0 auto;">
     <div style="padding: 20px; text-align: left;">
         <h1 style="font-size: 30px;">HLCaptcha</h1>
     </div>
