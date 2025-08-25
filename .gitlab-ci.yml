@@ -1,0 +1,34 @@
+.gitlab-ci.yml:
+#   Required CI/CD variables (Settings ▸ CI/CD ▸ Variables):
+#   GHCR_USERNAME (optional, if you also push to a registry)
+#   GHCR_TOKEN    (optional, token with "write:packages")
+#   NVM_VERSION   (default: 23.11.0)
+#   PNPM_VERSION  (default: 10.13.1)
+
+stages:
+  - lint
+  - test
+  - build
+  - docker
+  - security
+  - publish
+
+workflow:
+  rules:
+    # Skip if docs / meta change
+    - changes:
+        - README.md
+        - LICENSE
+        - .editorconfig
+        - .prettierrc*
+        - .vscode/**
+        - docs/**
+      when: never
+    - when: always
+
+include:
+  - local: 'gitlab/ci/frontend.yml'
+  - local: 'gitlab/ci/jobs.yml'
+  - local: 'gitlab/ci/mitm.yml'
+  - local: 'gitlab/ci/consensus_engine.yml'
+  - local: 'gitlab/ci/shared.yml'
