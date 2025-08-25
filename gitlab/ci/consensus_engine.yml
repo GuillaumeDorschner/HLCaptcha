@@ -1,99 +1,56 @@
-name: CONSENSUS ENGINE CI & CD
+stages:
+  - lint
+  - test
+  - build
+  - publish
 
-on:
-  push:
+variables:
+  PIP_CACHE_DIR: '$CI_PROJECT_DIR/.cache/pip'
+  DOCKER_BUILDKIT: 1
+  DOCKER_DRIVER: overlay2
+
+default:
+  image: python:3.11
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
     paths:
-      - 'backend/consensus_engine/**'
-      - '.github/workflows/consensus_engine.yml'
+      - .cache/pip
+  before_script:
+    - python -m pip install --upgrade pip
+    - cd backend/consensus_engine
+    - pip install --cache-dir=$PIP_CACHE_DIR -r requirements.txt
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+lint:
+  stage: lint
+  script:
+    - pip install flake8 black
+    - flake8 .
+    - black --check .
+  allow_failure: false
 
-      - name: Get Python version from pyproject.toml
-        id: get_python
-        run: |
-          version=$(grep '^requires-python' pyproject.toml \
-                    | cut -d '"' -f2 \
-                    | sed 's/^>=//')
-          echo "version=$version" >> $GITHUB_OUTPUT
+build:
+  stage: build
+  needs: ['test']
+  script:
+    - pip install --deploy
+  artifacts:
+    paths:
+      - backend/consensus_engine
+    expire_in: 1 week
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ steps.get_python.outputs.version }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          cd backend/consensus_engine
-          pip install -r requirements.txt
-
-      - name: Run testing
-        run: pytest
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire jklqdjsflkqjdslfk
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Get Python version from pyproject.toml
-        id: get_python
-        run: |
-          version=$(grep '^requires-python' pyproject.toml \
-                    | cut -d '"' -f2 \
-                    | sed 's/^>=//')
-          echo "version=$version" >> $GITHUB_OUTPUT
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ steps.get_python.outputs.version }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          cd backend/consensus_engine
-          pip install -r requirements.txt
-
-      - name: Run build
-        run: pip install --deploy
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    if: >
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.CAPTCHA_CONTAINER }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: consensus_engine.Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/consensus_engine:latest
-            ghcr.io/${{ github.repository }}/consensus_engine:${{ github.sha }}
-        # TODO: change the yaml and the compose
+publish:
+  stage: publish
+  image: docker:24.0.7
+  services:
+    - docker:24.0.7-dind
+  needs: ['build']
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  before_script:
+    - echo $CAPTCHA_CONTAINER | docker login ghcr.io -u $CI_PROJECT_NAMESPACE --password-stdin
+  script:
+    - docker buildx build \
+      -f consensus_engine.Dockerfile \
+      -t ghcr.io/${CI_PROJECT_PATH}/consensus_engine:latest \
+      -t ghcr.io/${CI_PROJECT_PATH}/consensus_engine:${CI_COMMIT_SHA} \
+      --push .

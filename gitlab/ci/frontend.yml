@@ -1,99 +1,70 @@
-name: Frontend CI & CD
+stages:
+  - lint
+  - test
+  - build
+  - publish
 
-on:
-  push:
+variables:
+  PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
+  PATH: '$PNPM_HOME:$PATH'
+  NODE_VERSION: '23.11.0' # fallback if not .nvmrc found
+  DOCKER_BUILDKIT: 1
+  DOCKER_DRIVER: overlay2
+
+default:
+  image: node:$NODE_VERSION
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
     paths:
-      - 'frontend/**'
-      - '.github/workflows/frontend.yml'
+      - .pnpm-store
+  before_script:
+    - npm install -g pnpm@10
+    - |
+      if [ -f .nvmrc ]; then
+        export NODE_VERSION=$(cat .nvmrc)
+      fi
+    - nvm install $NODE_VERSION || true
+    - nvm use $NODE_VERSION || true
+    - pnpm install --frozen-lockfile
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+lint:
+  stage: lint
+  script:
+    - pnpm --filter=captcha run lint || true # TODO: replace with real lint
+  allow_failure: false
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+test:
+  stage: test
+  script:
+    - pnpm --filter=captcha run test
+  artifacts:
+    reports:
+      junit: frontend/test-results.xml # if pnpm generates junit
+    expire_in: 1 week
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+build:
+  stage: build
+  needs: ['test']
+  script:
+    - pnpm --filter=captcha run build
+  artifacts:
+    paths:
+      - frontend/dist
+    expire_in: 1 week
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter=captcha run test
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
-
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run build
-        run: pnpm --filter=captcha run build
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    if: >
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.CAPTCHA_CONTAINER }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: front.Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/frontend:latest
-            ghcr.io/${{ github.repository }}/frontend:${{ github.sha }}
-        # TODO: change the yaml and the compose
+publish:
+  stage: publish
+  image: docker:24.0.7
+  services:
+    - docker:24.0.7-dind
+  needs: ['build']
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"
+  before_script:
+    - echo $CAPTCHA_CONTAINER | docker login ghcr.io -u $CI_PROJECT_NAMESPACE --password-stdin
+  script:
+    - docker buildx build \
+      -f front.Dockerfile \
+      -t ghcr.io/${CI_PROJECT_PATH}/frontend:latest \
+      -t ghcr.io/${CI_PROJECT_PATH}/frontend:${CI_COMMIT_SHA} \
+      --push .
