@@ -1,86 +1,72 @@
-stages:
-  - test
-  - build
+name: SHARED CI & CD
 
-workflow:
-  rules:
-    - changes:
-        - shared/**/*
-        - .gitlab-ci.yml
-        - .nvmrc
-        - pnpm-lock.yaml
-    - when: manual
-
-.pnpm_node_template:
-  image: node:20-bullseye
-  before_script:
-    # Install nvm and use the version from .nvmrc (keeps parity with GitHub)
-    - apt-get update -y && apt-get install -y --no-install-recommends curl ca-certificates git
-    - curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
-    - export NVM_DIR="$HOME/.nvm"
-    - '[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"'
-    - nvm install "$(cat .nvmrc)"
-    - nvm use "$(cat .nvmrc)"
-    # Enable corepack + exact pnpm version
-    - corepack enable
-    - corepack prepare pnpm@10.0.0 --activate
-    # pnpm store path for cache
-    - export PNPM_STORE_PATH="$CI_PROJECT_DIR/.pnpm-store"
-    # Print versions
-    - node -v && pnpm -v
-  cache:
-    key:
-      files:
-        - pnpm-lock.yaml
-        - .nvmrc
+on:
+  push:
     paths:
-      - .pnpm-store
-    policy: pull-push
-  variables:
-    # Make sure pnpm uses our store path
-    PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
-    PATH: '$PNPM_HOME:$PATH'
-  interruptible: true
+      - 'shared/**'
+      - '.github/workflows/shared.yml'
 
-test:
-  stage: test
-  extends: .pnpm_node_template
-  rules:
-    - changes:
-        - shared/**/*
-        - .nvmrc
-        - pnpm-lock.yaml
-        - package.json
-        - pnpm-workspace.yaml
-  script:
-    - pnpm install --frozen-lockfile
-    - pnpm --filter=shared run test
-    # Lint create the linting
-    - echo "lint à faire"
-  artifacts:
-    when: always
-    expire_in: 1 week
-    reports:
-      junit: shared/junit*.xml
-    paths:
-      - shared/coverage/
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-build:
-  stage: build
-  extends: .pnpm_node_template
-  needs: ['test']
-  rules:
-    - changes:
-        - shared/**/*
-        - .nvmrc
-        - pnpm-lock.yaml
-        - package.json
-        - pnpm-workspace.yaml
-  script:
-    - pnpm install --frozen-lockfile
-    - pnpm --filter=shared run build
-  artifacts:
-    name: 'shared-build-$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA'
-    expire_in: 2 weeks
-    paths:
-      - shared/dist/
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
+        with:
+          version: 10
+          run_install: false
+
+      - name: Read .nvmrc
+        id: nvm
+        run: |
+          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nvm.outputs.NVMRC }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run tests
+        run: pnpm --filter=shared run test
+
+      - name: Run linting
+        run: echo \"lint a faire\" && exit 0 # TODO: a faire
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        name: Install pnpm
+        with:
+          version: 10
+          run_install: false
+
+      - name: Read .nvmrc
+        id: nvm
+        run: |
+          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.nvm.outputs.NVMRC }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run build
+        run: pnpm --filter=shared run build
+
+        # TODO: make the captcha and all services recompli and push

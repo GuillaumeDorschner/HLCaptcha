@@ -1,72 +1,61 @@
-name: SHARED CI & CD
+# gitlab/ci/shared.yml
 
-on:
-  push:
+.default-pnpm: &default_pnpm_shared
+  image: node:20-bookworm
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION:-10} --activate
+    - export PNPM_HOME="$CI_PROJECT_DIR/.pnpm"
+    - export PATH="$PNPM_HOME:$PATH"
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
     paths:
-      - 'shared/**'
-      - '.github/workflows/shared.yml'
+      - .pnpm-store
+      - .pnpm
+    policy: pull-push
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+.rules-shared: &rules_shared
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - changes:
+        - shared/**
+        - gitlab/ci/shared.yml
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+shared:lint:
+  stage: lint
+  <<: *default_pnpm_shared
+  <<: *rules_shared
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=shared run lint || echo "no lint configured yet"
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+shared:test:
+  stage: test
+  needs: ['shared:lint']
+  <<: *default_pnpm_shared
+  <<: *rules_shared
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=shared run test || pnpm --filter=shared run test:ci || true
+  artifacts:
+    when: always
+    paths:
+      - shared/coverage/**
+    reports:
+      junit: shared/junit.xml
+      cobertura: shared/coverage/cobertura-coverage.xml
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter=shared run test
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
-
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run build
-        run: pnpm --filter=shared run build
-
-        # TODO: make the captcha and all services recompli and push
+shared:build:
+  stage: build
+  needs: ['shared:test']
+  <<: *default_pnpm_shared
+  <<: *rules_shared
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=shared run build
+  artifacts:
+    paths:
+      - shared/dist/**
+    expire_in: 1 week

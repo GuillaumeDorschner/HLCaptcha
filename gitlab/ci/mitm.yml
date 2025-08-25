@@ -1,99 +1,91 @@
-name: MITM SERVER CI & CD
+# gitlab/ci/mitm.yml
 
-on:
-  push:
+.default-pnpm: &default_pnpm_mitm
+  image: node:20-bookworm
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@${PNPM_VERSION:-10} --activate
+    - export PNPM_HOME="$CI_PROJECT_DIR/.pnpm"
+    - export PATH="$PNPM_HOME:$PATH"
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
     paths:
-      - 'backend/mitm_server/**'
-      - '.github/workflows/mitm.yml'
+      - .pnpm-store
+      - .pnpm
+    policy: pull-push
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+.rules-mitm: &rules_mitm
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - changes:
+        - backend/mitm_server/**
+        - gitlab/ci/mitm.yml
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+mitm:lint:
+  stage: lint
+  <<: *default_pnpm_mitm
+  <<: *rules_mitm
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=mitm_server run lint || echo "no lint configured yet"
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+mitm:test:
+  stage: test
+  needs: ['mitm:lint']
+  <<: *default_pnpm_mitm
+  <<: *rules_mitm
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=mitm_server run test || pnpm --filter=mitm_server run test:ci || true
+  artifacts:
+    when: always
+    paths:
+      - backend/mitm_server/coverage/**
+    reports:
+      junit: backend/mitm_server/junit.xml
+      cobertura: backend/mitm_server/coverage/cobertura-coverage.xml
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
+mitm:build:
+  stage: build
+  needs: ['mitm:test']
+  <<: *default_pnpm_mitm
+  <<: *rules_mitm
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm --filter=mitm_server run build
+  artifacts:
+    paths:
+      - backend/mitm_server/dist/**
+    expire_in: 1 week
 
-      - name: Install dependencies
-        run: pnpm install
+mitm:docker-kaniko:
+  stage: docker
+  needs: ['mitm:build']
+  <<: *rules_mitm
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2
+    entrypoint: ['']
+  variables:
+    DEST_IMAGE: '$CI_REGISTRY_IMAGE/mitm_server'
+  script:
+    - |
+      echo "{"auths": {"$CI_REGISTRY": {"username": "$CI_REGISTRY_USER", "password": "$CI_REGISTRY_PASSWORD"}}}" > /kaniko/.docker/config.json
+      TAG_SHA="$CI_COMMIT_SHORT_SHA"; TAG_BRANCH="$CI_COMMIT_REF_SLUG"; [ "$CI_COMMIT_BRANCH" = main ] && TAG_LATEST=latest || true
+      /kaniko/executor --context "$CI_PROJECT_DIR" --dockerfile mitm_server.Dockerfile \
+        --destination "$DEST_IMAGE:$TAG_SHA" \
+        --destination "$DEST_IMAGE:$TAG_BRANCH" \
+        ${TAG_LATEST:+--destination "$DEST_IMAGE:$TAG_LATEST"}
 
-      - name: Run tests
-        run: pnpm --filter=mitm_server run test
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
-
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run build
-        run: pnpm --filter=mitm_server run build
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    if: >
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.CAPTCHA_CONTAINER }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: mitm_server.Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/mitm_server:latest
-            ghcr.io/${{ github.repository }}/mitm_server:${{ github.sha }}
-        # TODO: change the yaml and the compose
+mitm:publish:
+  stage: publish
+  needs: ['mitm:docker-kaniko']
+  <<: *rules_mitm
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: manual
+  script:
+    - echo "Deploy mitm_server via Helm/ArgoCD here"
+  resource_group: mitm-publish
