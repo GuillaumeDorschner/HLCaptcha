@@ -1,8 +1,7 @@
 # gitlab/ci/shared.yml
-# CI for the "shared" pnpm workspace package
 
 .pnpm_setup:
-  image: node:23.11.0 # keep explicit to avoid image/variable parsing quirks
+  image: node:23.11.0
   variables:
     PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
     PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
