@@ -1,13 +1,12 @@
 # gitlab/ci/shared.yml
-# Pipeline for the monorepo "shared" library (pnpm workspace)
-# Stages come from the root gitlab-ci.yml: verify → test → build → docker → deploy
+# CI for the "shared" pnpm workspace package
 
-.shared_node_pnpm:
-  image: node:${NODE_VERSION}
+.pnpm_setup:
+  image: node:23.11.0 # keep explicit to avoid image/variable parsing quirks
   variables:
     PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
-    PATH: '$PNPM_HOME:$PATH'
     PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
+    PATH: '$PNPM_HOME:$PATH'
     COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
   cache:
     key: 'pnpm-${CI_COMMIT_REF_SLUG}'
@@ -15,50 +14,44 @@
       - .pnpm-store/
       - .pnpm/
   before_script:
-    - node -v && npm -v
-    - npm i -g pnpm@${PNPM_VERSION}
-    - pnpm --version
-    - pnpm config set store-dir $PNPM_STORE_DIR
+    - set -euo pipefail
+    - npm i -g pnpm@10
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-# TODO: add real linter
-shared:lint:
-  stage: verify
-  extends: .shared_node_pnpm
+.only_shared_changes:
   rules:
     - changes:
         - shared/**/*
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
         - package.json
+    - when: never
+
+shared:lint:
+  stage: verify
+  extends:
+    - .pnpm_setup
+    - .only_shared_changes
   script:
-    - echo "TODO: lint" && exit 0
+    - 'echo "TODO: lint"'
 
 shared:test:
   stage: test
-  extends: .shared_node_pnpm
-  needs: ['shared:lint']
-  rules:
-    - changes:
-        - shared/**/*
-        - pnpm-lock.yaml
-        - pnpm-workspace.yaml
-        - package.json
+  extends:
+    - .pnpm_setup
+    - .only_shared_changes
   script:
-    - pnpm --filter=shared run test
+    - 'pnpm --filter=shared run test'
 
 shared:build:
   stage: build
-  extends: .shared_node_pnpm
+  extends:
+    - .pnpm_setup
+    - .only_shared_changes
   needs: ['shared:test']
-  rules:
-    - changes:
-        - shared/**/*
-        - pnpm-lock.yaml
-        - pnpm-workspace.yaml
-        - package.json
   script:
-    - pnpm --filter=shared run build
+    - 'pnpm --filter=shared run build'
   artifacts:
     name: 'shared-dist-$CI_COMMIT_SHORT_SHA'
     expire_in: 1 week
