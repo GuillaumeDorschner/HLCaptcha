@@ -9,6 +9,8 @@
         - shared/**
     - when: never
 
+    ##j jsdlkq fjsmlkfj qsl
+
 .pnpm_setup:
   image: node:23.11.0
   variables:
