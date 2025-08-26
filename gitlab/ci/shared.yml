@@ -6,6 +6,7 @@
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
         - package.json
+        - shared/**
     - when: never
 
 .pnpm_setup:
