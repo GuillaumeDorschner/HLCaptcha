@@ -1,6 +1,6 @@
 # gitlab/ci/shared.yml
 
-workflow:
+.only_shared_changes:
   rules:
     - changes:
         - pnpm-lock.yaml
@@ -32,6 +32,7 @@ workflow:
 shared:lint:
   stage: verify
   extends:
+    - .only_shared_changes
     - .pnpm_setup
   script:
     - 'echo "TODO: lint"'
@@ -39,16 +40,17 @@ shared:lint:
 shared:test:
   stage: test
   extends:
-    - .pnpm_setup
     - .only_shared_changes
+    - .pnpm_setup
+  needs: ['shared:lint']
   script:
     - 'pnpm --filter=shared run test'
 
 shared:build:
   stage: build
   extends:
-    - .pnpm_setup
     - .only_shared_changes
+    - .pnpm_setup
   needs: ['shared:test']
   script:
     - 'pnpm --filter=shared run build'
