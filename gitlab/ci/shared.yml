@@ -16,7 +16,6 @@
   variables:
     PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
     PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
-    PATH: '$PNPM_HOME:$PATH'
     COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
   cache:
     key: 'pnpm-${CI_COMMIT_REF_SLUG}'
@@ -25,6 +24,8 @@
       - .pnpm/
   before_script:
     - set -euo pipefail
+    # prepend PNPM to PATH here (safe)
+    - export PATH="$PNPM_HOME:$PATH"
     - npm i -g pnpm@10
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
