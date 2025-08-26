@@ -3,8 +3,9 @@ name: MITM SERVER CI & CD
 on:
   push:
     paths:
-      - 'backend/mitm_server/**'
       - '.github/workflows/mitm.yml'
+      - 'backend/mitm_server/**'
+      - 'mitm_server.Dockerfile'
 
 jobs:
   test:
