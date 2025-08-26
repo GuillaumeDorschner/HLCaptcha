@@ -6,9 +6,9 @@ workflow:
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
         - package.json
-        - .gitlab-ci.yml
-        - gitlab/ci/shared.yml
-        - shared/*
+        # - .gitlab-ci.yml
+        # - gitlab/ci/shared.yml
+        # - shared/*
     - when: always
 
 .pnpm_setup:
@@ -33,7 +33,6 @@ shared:lint:
   stage: verify
   extends:
     - .pnpm_setup
-    - .only_shared_changes
   script:
     - 'echo "TODO: lint"'
 
