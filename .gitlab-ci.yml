@@ -1,17 +1,18 @@
-.gitlab-ci.yml:
 #   Required CI/CD variables (Settings ▸ CI/CD ▸ Variables):
 #   GHCR_USERNAME (optional, if you also push to a registry)
+#   GHCR_TOKEN    (optional, token with "write:packages")
+#   _USERNAME (optional, if you also push to a registry)
 #   GHCR_TOKEN    (optional, token with "write:packages")
 #   NVM_VERSION   (default: 23.11.0)
 #   PNPM_VERSION  (default: 10.13.1)
 
+# Optional default stages if not set
 stages:
-  - lint
+  - verify
   - test
   - build
   - docker
-  - security
-  - publish
+  - deploy
 
 workflow:
   rules:
@@ -25,10 +26,12 @@ workflow:
         - docs/**
       when: never
     - when: always
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
 
 include:
+  - local: 'gitlab/ci/consensus_engine.yml'
   - local: 'gitlab/ci/frontend.yml'
   - local: 'gitlab/ci/jobs.yml'
   - local: 'gitlab/ci/mitm.yml'
-  - local: 'gitlab/ci/consensus_engine.yml'
   - local: 'gitlab/ci/shared.yml'

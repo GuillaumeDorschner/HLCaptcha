@@ -1,61 +1,146 @@
-# gitlab/ci/shared.yml
+stages:
+  - verify
+  - test
+  - build
+  - docker
+  - deploy
 
-.default-pnpm: &default_pnpm_shared
-  image: node:20-bookworm
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@${PNPM_VERSION:-10} --activate
-    - export PNPM_HOME="$CI_PROJECT_DIR/.pnpm"
-    - export PATH="$PNPM_HOME:$PATH"
+default:
+  interruptible: true
+  retry: 1
+
+# ---------- Common RULES (anchors kept in hidden jobs so we can reuse the rule arrays) ----------
+.frontend_rules:
+  rules: &frontend_rules
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - frontend/** # your FE sources
+        - pnpm-lock.yaml
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        - frontend/**
+        - pnpm-lock.yaml
+
+.jobs_rules:
+  rules: &jobs_rules
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - backend/jobs/**
+        - pnpm-lock.yaml
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        - backend/jobs/**
+        - pnpm-lock.yaml
+
+.mitm_rules:
+  rules: &mitm_rules
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - backend/mitm_server/**
+        - pnpm-lock.yaml
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        - backend/mitm_server/**
+        - pnpm-lock.yaml
+
+.consensus_rules:
+  rules: &consensus_rules
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - backend/consensus_engine/**
+        - backend/consensus_engine/requirements.txt
+        - backend/consensus_engine/pyproject.toml
+    - if: $CI_COMMIT_BRANCH
+      changes:
+        - backend/consensus_engine/**
+        - backend/consensus_engine/requirements.txt
+        - backend/consensus_engine/pyproject.toml
+
+# ---------- Node + pnpm base template ----------
+.node_pnpm:
+  image: node:${NODE_VERSION:-22}-bookworm
+  variables:
+    PNPM_CACHE_FOLDER: .pnpm-store
   cache:
     key:
       files:
         - pnpm-lock.yaml
+      prefix: 'pnpm-${CI_COMMIT_REF_SLUG}'
     paths:
       - .pnpm-store
-      - .pnpm
     policy: pull-push
+  before_script:
+    - node -v
+    - corepack enable
+    # If not pinned via "packageManager" in package.json, uncomment next line:
+    # - corepack prepare pnpm@${PNPM_VERSION:-10} --activate
+    - pnpm config set store-dir ${PNPM_CACHE_FOLDER}
+    - pnpm install --frozen-lockfile
 
-.rules-shared: &rules_shared
+# ---------- Python base template ----------
+.python_pip:
+  image: python:${PYTHON_VERSION:-3.11}-bookworm
+  variables:
+    PIP_CACHE_DIR: '$CI_PROJECT_DIR/.cache/pip'
+  cache:
+    key:
+      files:
+        - backend/consensus_engine/requirements.txt
+      prefix: 'pip-${CI_COMMIT_REF_SLUG}'
+    paths:
+      - .cache/pip
+    policy: pull-push
+  before_script:
+    - python --version
+    - pip install --upgrade pip
+    - pip install -r backend/consensus_engine/requirements.txt
+
+# ---------- Docker Buildx base (DIND) ----------
+.docker_buildx:
+  image: docker:27.2.0
+  services:
+    - name: docker:27.2.0-dind
+      command: ['--experimental']
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_DRIVER: overlay2
+    BUILD_PLATFORMS: 'linux/amd64' # set "linux/amd64,linux/arm64" if your runner supports QEMU
+  before_script:
+    - docker version
+    - docker info
+    # Login to GitLab Container Registry
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    # (Optional) Use GHCR instead — uncomment and set GHCR_TOKEN as masked variable:
+    # - echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+    - docker buildx create --use --name builder || docker buildx use builder
+  script:
+    - |
+      IMAGE="${TARGET_REGISTRY_IMAGE:-$CI_REGISTRY_IMAGE}/${IMAGE_NAME}"
+      TAGS="--tag $IMAGE:${CI_COMMIT_SHORT_SHA}"
+      if [[ "$CI_COMMIT_BRANCH" =~ ^(main|dev)$ ]]; then
+        TAGS="$TAGS --tag $IMAGE:${CI_COMMIT_BRANCH} --tag $IMAGE:latest"
+      fi
+
+      # Build context dir defaults to repo root, can be overridden per job.
+      docker buildx build \
+        --progress=plain \
+        --platform "${BUILD_PLATFORMS}" \
+        -f "${DOCKERFILE_PATH}" \
+        ${BUILD_CONTEXT_DIR:+${BUILD_CONTEXT_DIR}} \
+        $TAGS \
+        --push \
+        .
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - changes:
-        - shared/**
-        - gitlab/ci/shared.yml
+    - if: $CI_COMMIT_BRANCH
+  stage: docker
 
-shared:lint:
-  stage: lint
-  <<: *default_pnpm_shared
-  <<: *rules_shared
+# ---------- Simple Hadolint (Dockerfile lint) (optional, allow_failure=true) ----------
+.hadolint:
+  image: hadolint/hadolint:latest-alpine
+  stage: verify
+  allow_failure: true
   script:
-    - pnpm install --frozen-lockfile
-    - pnpm --filter=shared run lint || echo "no lint configured yet"
-
-shared:test:
-  stage: test
-  needs: ['shared:lint']
-  <<: *default_pnpm_shared
-  <<: *rules_shared
-  script:
-    - pnpm install --frozen-lockfile
-    - pnpm --filter=shared run test || pnpm --filter=shared run test:ci || true
-  artifacts:
-    when: always
-    paths:
-      - shared/coverage/**
-    reports:
-      junit: shared/junit.xml
-      cobertura: shared/coverage/cobertura-coverage.xml
-
-shared:build:
-  stage: build
-  needs: ['shared:test']
-  <<: *default_pnpm_shared
-  <<: *rules_shared
-  script:
-    - pnpm install --frozen-lockfile
-    - pnpm --filter=shared run build
-  artifacts:
-    paths:
-      - shared/dist/**
-    expire_in: 1 week
+    - hadolint "${DOCKERFILE_PATH}"
+  rules:
+    - if: $CI_MERGE_REQUEST_IID
