@@ -6,10 +6,7 @@
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
         - package.json
-        # - .gitlab-ci.yml
-        # - gitlab/ci/shared.yml
-        # - shared/*
-    - when: always
+    - when: never
 
 .pnpm_setup:
   image: node:23.11.0

@@ -29,10 +29,6 @@ stages:
 
 workflow:
   rules:
-    - if: '$CI_COMMIT_MESSAGE =~ /(\[skip ci\]|\[ci skip\])/i'
-      when: never
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-      when: always
     - when: always
 
 include:
