@@ -21,6 +21,8 @@
 .only_shared_changes:
   rules:
     - changes:
+        - .gitlab-ci.yml
+        - gitlab/ci/shared.yml
         - shared/**/*
         - pnpm-lock.yaml
         - pnpm-workspace.yaml
