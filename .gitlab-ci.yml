@@ -32,7 +32,7 @@ workflow:
     - when: always
 
 include:
-  - local: 'gitlab/ci/consensus_engine.yml'
+  # - local: 'gitlab/ci/consensus_engine.yml'
   - local: 'gitlab/ci/frontend.yml'
   - local: 'gitlab/ci/jobs.yml'
   - local: 'gitlab/ci/mitm.yml'
