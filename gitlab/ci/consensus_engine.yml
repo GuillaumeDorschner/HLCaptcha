@@ -29,7 +29,9 @@ consensus_lint:
     - .only_consensus_changes
     - .python_setup
   script:
-    - 'echo "TODO: lint"' # TODO: implement linting
+    - 'pip install ruff'
+    - 'ruff check .'
+    - 'ruff format --check .'
 
 consensus_test:
   stage: test
