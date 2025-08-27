@@ -6,6 +6,11 @@
     "name": "Guillaume Dorschner",
     "email": "guillaume.dorschner@gmail.com"
   },
+  "private": true,
+  "engines": {
+    "node": ">=23.11.0",
+    "pnpm": ">=10.13.1"
+  },
   "workspaces": [
     "frontend",
     "backend/mitm_server",
