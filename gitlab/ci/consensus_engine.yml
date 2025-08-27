@@ -9,20 +9,6 @@
         - backend/consensus_engine/**
     - when: never
 
-.python_setup:
-  image: python:${PYTHON_VERSION}
-  cache:
-    key: 'pip-${CI_COMMIT_REF_SLUG}'
-    paths:
-      - .cache/pip
-  before_script:
-    - set -euo pipefail
-    - python -V
-    - python -m pip install --upgrade pip
-    - pip config set global.cache-dir "$CI_PROJECT_DIR/.cache/pip"
-    - cd backend/consensus_engine
-    - pip install -r requirements.txt
-
 consensus_lint:
   stage: verify
   extends:
