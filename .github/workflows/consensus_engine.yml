@@ -3,8 +3,9 @@ name: CONSENSUS ENGINE CI & CD
 on:
   push:
     paths:
-      - 'backend/consensus_engine/**'
       - '.github/workflows/consensus_engine.yml'
+      - 'backend/consensus_engine/**'
+      - 'consensus_engine.Dockerfile'
 
 jobs:
   test:

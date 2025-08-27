@@ -3,8 +3,9 @@ name: Jobs CI & CD
 on:
   push:
     paths:
-      - 'backend/jobs/**'
       - '.github/workflows/jobs.yml'
+      - 'backend/jobs/**'
+      - 'jobs.Dockerfile'
 
 jobs:
   test:

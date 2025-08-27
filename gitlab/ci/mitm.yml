@@ -1,99 +1,88 @@
-name: MITM SERVER CI & CD
+# gitlab/ci/mitm.yml
 
-on:
-  push:
+.only_shared_changes:
+  rules:
+    - changes:
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - package.json
+        - .gitlab-ci.yml
+        - gitlab/ci/mitm.yml
+        - mitm_server.Dockerfile
+        - backend/mitm_server/**
+    - when: never
+
+.pnpm_setup:
+  image: node:${NODE_VERSION}
+  variables:
+    PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
+    PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+  cache:
+    key: 'pnpm-${CI_COMMIT_REF_SLUG}'
     paths:
-      - 'backend/mitm_server/**'
-      - '.github/workflows/mitm.yml'
+      - .pnpm-store/
+      - .pnpm/
+  before_script:
+    - set -euo pipefail
+    - export PATH="$PNPM_HOME:$PATH"
+    - npm i -g pnpm@10
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - pnpm install --frozen-lockfile
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+mitm:lint:
+  stage: verify
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  script:
+    - 'pnpm --filter=captcha run lint'
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+mitm:test:
+  stage: test
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  needs: ['mitm:lint']
+  script:
+    - 'pnpm --filter=mitm_server run test'
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
+mitm:build:
+  stage: build
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  needs: ['mitm:test']
+  script:
+    - 'pnpm --filter=shared run build'
+  artifacts:
+    name: 'shared-dist-$CI_COMMIT_SHORT_SHA'
+    expire_in: 1 week
+    paths:
+      - shared/dist/
+# TODO: test publishing the Docker image
 
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter=mitm_server run test
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
-
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run build
-        run: pnpm --filter=mitm_server run build
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    if: >
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.CAPTCHA_CONTAINER }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: mitm_server.Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/mitm_server:latest
-            ghcr.io/${{ github.repository }}/mitm_server:${{ github.sha }}
-        # TODO: change the yaml and the compose
+# mitm:docker:publish:
+#   stage: docker
+#   image: docker:24.0.9
+#   services: ['docker:24.0.9-dind']
+#   variables:
+#     DOCKER_DRIVER: overlay2
+#     DOCKER_TLS_CERTDIR: '/certs'
+#     IMAGE_NAME: 'mitm'
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
+#       changes:
+#         - pnpm-lock.yaml
+#         - pnpm-workspace.yaml
+#         - package.json
+#         - .gitlab-ci.yml
+#         - gitlab/ci/mitm.yml
+#         - mitm_server.Dockerfile
+#         - backend/mitm_server/**
+#   needs: ['mitm:build']
+#   script:
+#     - set -euo pipefail
+#     # Optional custom CA for Harbor
+#     - |
+#       if [ -n]()

@@ -1,0 +1,39 @@
+# Required CI/CD variables (Settings ▸ CI/CD ▸ Variables)
+# --- Harbor ---
+#   HARBOR_REGISTRY          # e.g. harbor.example.com
+#   IMAGE_NAMESPACE          # e.g. captcha  (final image: $HARBOR_REGISTRY/$IMAGE_NAMESPACE/$IMAGE_NAME)
+#   HARBOR_ROBOT_USERNAME    # e.g. robot$captcha+ci-push (masked, protected)
+#   HARBOR_ROBOT_TOKEN       # robot token (masked, protected)
+#   HARBOR_CA_CERT           # (optional) file var for custom CA, PEM
+
+# --- Nexus npm (shared library) --- not used now maybe in the future
+#   NEXUS_NPM_REGISTRY_URL   # e.g. https://nexus.example.com/repository/npm-group/
+#   NEXUS_NPM_TOKEN          # (preferred) masked, protected
+#   # or:
+#   NEXUS_NPM_USER           # masked, protected
+#   NEXUS_NPM_PASSWORD       # masked, protected
+#   NPM_SCOPE                # optional, e.g. @captcha
+
+variables:
+  NODE_VERSION: '23.11.0'
+  PNPM_VERSION: '10.13.1'
+  PYTHON_VERSION: '3.11'
+
+# Optional default stages if not set
+stages:
+  - verify
+  - test
+  - build
+  - docker
+  - deploy
+
+workflow:
+  rules:
+    - when: always
+
+include:
+  - local: 'gitlab/ci/consensus_engine.yml'
+  - local: 'gitlab/ci/frontend.yml'
+  - local: 'gitlab/ci/jobs.yml'
+  - local: 'gitlab/ci/mitm.yml'
+  - local: 'gitlab/ci/shared.yml'

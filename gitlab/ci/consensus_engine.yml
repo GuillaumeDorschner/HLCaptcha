@@ -1,99 +1,88 @@
-name: CONSENSUS ENGINE CI & CD
+# gitlab/ci/consensus_engine.yml
 
-on:
-  push:
+.only_consensus_changes:
+  rules:
+    - changes:
+        - .gitlab-ci.yml
+        - gitlab/ci/consensus_engine.yml
+        - consensus_engine.Dockerfile
+        - backend/consensus_engine/**
+    - when: never
+
+.python_setup:
+  image: python:${PYTHON_VERSION}
+  cache:
+    key: 'pip-${CI_COMMIT_REF_SLUG}'
     paths:
-      - 'backend/consensus_engine/**'
-      - '.github/workflows/consensus_engine.yml'
+      - .cache/pip
+  before_script:
+    - set -euo pipefail
+    - python -V
+    - python -m pip install --upgrade pip
+    - pip config set global.cache-dir "$CI_PROJECT_DIR/.cache/pip"
+    - cd backend/consensus_engine
+    - pip install -r requirements.txt
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+consensus_lint:
+  stage: verify
+  extends:
+    - .only_consensus_changes
+    - .python_setup
+  script:
+    - 'pip install ruff'
+    - 'ruff check .'
+    - 'ruff format --check .'
 
-      - name: Get Python version from pyproject.toml
-        id: get_python
-        run: |
-          version=$(grep '^requires-python' pyproject.toml \
-                    | cut -d '"' -f2 \
-                    | sed 's/^>=//')
-          echo "version=$version" >> $GITHUB_OUTPUT
+consensus_test:
+  stage: test
+  extends:
+    - .only_consensus_changes
+    - .python_setup
+  needs: ['consensus_lint']
+  script:
+    - 'pytest -q'
 
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ steps.get_python.outputs.version }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          cd backend/consensus_engine
-          pip install -r requirements.txt
-
-      - name: Run testing
-        run: pytest
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire jklqdjsflkqjdslfk
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Get Python version from pyproject.toml
-        id: get_python
-        run: |
-          version=$(grep '^requires-python' pyproject.toml \
-                    | cut -d '"' -f2 \
-                    | sed 's/^>=//')
-          echo "version=$version" >> $GITHUB_OUTPUT
-
-      - name: Set up Python
-        uses: actions/setup-python@v4
-        with:
-          python-version: ${{ steps.get_python.outputs.version }}
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          cd backend/consensus_engine
-          pip install -r requirements.txt
-
-      - name: Run build
-        run: pip install --deploy
-
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
-    if: >
-      github.event_name == 'push' &&
-      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: docker/login-action@v2
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.CAPTCHA_CONTAINER }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v2
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: consensus_engine.Dockerfile
-          push: true
-          tags: |
-            ghcr.io/${{ github.repository }}/consensus_engine:latest
-            ghcr.io/${{ github.repository }}/consensus_engine:${{ github.sha }}
-        # TODO: change the yaml and the compose
+consensus_build:
+  stage: build
+  extends:
+    - .only_consensus_changes
+    - .python_setup
+  needs: ['consensus_test']
+  script:
+    - 'pip wheel . -w dist'
+  artifacts:
+    name: 'consensus-build-$CI_COMMIT_SHORT_SHA'
+    expire_in: 1 week
+    paths:
+      - backend/consensus_engine/dist/
+# TODO: test publishing the Docker image
+# consensus:docker:publish:
+#   stage: docker
+#   image: docker:24.0.9
+#   services: ['docker:24.0.9-dind']
+#   variables:
+#     DOCKER_DRIVER: overlay2
+#     DOCKER_TLS_CERTDIR: '/certs'
+#     IMAGE_NAME: 'consensus_engine'
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
+#       changes:
+#         - .gitlab-ci.yml
+#         - gitlab/ci/consensus_engine.yml
+#         - consensus_engine.Dockerfile
+#         - backend/consensus_engine/**
+#   needs: ['consensus:build']
+#   script:
+#     - set -euo pipefail
+#     - |
+#       if [ -n "${HARBOR_CA_CERT:-}" ]; then
+#         mkdir -p "/etc/docker/certs.d/$HARBOR_REGISTRY"
+#         printf "%s" "$HARBOR_CA_CERT" > "/etc/docker/certs.d/$HARBOR_REGISTRY/ca.crt"
+#       fi
+#     - echo "$HARBOR_ROBOT_TOKEN" | docker login "$HARBOR_REGISTRY" -u "$HARBOR_ROBOT_USERNAME" --password-stdin
+#     - export IMG="$HARBOR_REGISTRY/$IMAGE_NAMESPACE/$IMAGE_NAME"
+#     - export TAG_SHA="$CI_COMMIT_SHORT_SHA" TAG_BRANCH="$CI_COMMIT_REF_SLUG"
+#     - docker build -f consensus_engine.Dockerfile -t "$IMG:$TAG_SHA" -t "$IMG:$TAG_BRANCH" -t "$IMG:latest" .
+#     - docker push "$IMG:$TAG_SHA"
+#     - docker push "$IMG:$TAG_BRANCH"
+#     - docker push "$IMG:latest"

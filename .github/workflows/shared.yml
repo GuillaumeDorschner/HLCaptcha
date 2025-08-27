@@ -3,8 +3,8 @@ name: SHARED CI & CD
 on:
   push:
     paths:
-      - 'shared/**'
       - '.github/workflows/shared.yml'
+      - 'shared/**'
 
 jobs:
   test:
