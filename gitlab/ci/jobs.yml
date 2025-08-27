@@ -25,6 +25,7 @@
       - .pnpm/
   before_script:
     - set -euo pipefail
+    # prepend PNPM to PATH here (safe)
     - export PATH="$PNPM_HOME:$PATH"
     - npm i -g pnpm@10
     - pnpm config set store-dir "$PNPM_STORE_DIR"
@@ -36,7 +37,7 @@ jobs:lint:
     - .only_jobs_changes
     - .pnpm_setup
   script:
-    - echo "TODO: lint"
+    - 'echo "TODO: lint"'
 
 jobs:test:
   stage: test
@@ -45,7 +46,7 @@ jobs:test:
     - .pnpm_setup
   needs: ['jobs:lint']
   script:
-    - pnpm --filter=jobs run test
+    - 'pnpm --filter=jobs run test'
 
 jobs:build:
   stage: build
@@ -54,7 +55,7 @@ jobs:build:
     - .pnpm_setup
   needs: ['jobs:test']
   script:
-    - pnpm --filter=jobs run build
+    - 'pnpm --filter=jobs run build'
   artifacts:
     name: 'jobs-build-$CI_COMMIT_SHORT_SHA'
     expire_in: 1 week
