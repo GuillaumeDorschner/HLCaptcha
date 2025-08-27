@@ -40,7 +40,7 @@ shared:test:
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['shared:lint']
+  # needs: ['shared:lint']
   script:
     - 'pnpm --filter=shared run test'
 

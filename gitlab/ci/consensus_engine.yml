@@ -35,7 +35,7 @@ consensus:test:
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus:lint']
+  # needs: ['consensus:lint']
   script:
     - 'pytest -q'
 

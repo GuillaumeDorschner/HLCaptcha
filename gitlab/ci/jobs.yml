@@ -41,7 +41,7 @@ jobs:test:
   extends:
     - .only_jobs_changes
     - .pnpm_setup
-  needs: ['jobs:lint']
+  # needs: ['jobs:lint']
   script:
     - 'pnpm --filter=captcha run test'
 

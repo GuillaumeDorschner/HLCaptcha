@@ -41,7 +41,7 @@ mitm:test:
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['mitm:lint']
+  # needs: ['mitm:lint']
   script:
     - 'pnpm --filter=mitm_server run test'
 

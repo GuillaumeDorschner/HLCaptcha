@@ -41,7 +41,7 @@ frontend:test:
   extends:
     - .only_frontend_changes
     - .pnpm_setup
-  needs: ['frontend:lint']
+  # needs: ['frontend:lint']
   script:
     - 'pnpm --filter=captcha run test'
 
