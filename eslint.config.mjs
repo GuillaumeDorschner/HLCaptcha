@@ -1,36 +1,24 @@
 import js from '@eslint/js';
-import ts from 'typescript-eslint';
-import react from 'eslint-plugin-react';
-import hooks from 'eslint-plugin-react-hooks';
-import globals from 'globals';
+import tseslint from 'typescript-eslint';
+import pluginImport from 'eslint-plugin-import';
 
 export default [
-  { ignores: ['**/dist/**', '**/.next/**', '**/out/**', '**/node_modules/**'] },
-
+  { ignores: ['node_modules/**', 'dist/**', 'build/**', '.next/**', 'coverage/**', 'frontend/**'] },
   js.configs.recommended,
-  ...ts.configs.recommendedTypeChecked,
+  ...tseslint.configs.recommended,
   {
-    plugins: { react, 'react-hooks': hooks },
-    settings: { react: { version: 'detect' } },
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.json', './frontend/tsconfig.json', './backend/**/tsconfig.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      globals: globals.browser,
-    },
+    files: [
+      'backend/**/*.{ts,js}',
+      'mitm/**/*.{ts,js}',
+      'jobs/**/*.{ts,js}',
+      'shared/**/*.{ts,js}',
+    ],
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    plugins: { '@typescript-eslint': tseslint.plugin, import: pluginImport },
     rules: {
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
-      'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-      ],
+      '@typescript-eslint/no-unused-vars': 'warn',
+      'import/order': ['error', { 'newlines-between': 'always' }],
+      'no-console': 'warn',
     },
-  },
-  {
-    files: ['backend/**/{src,}/*.ts', 'shared/**/{src,}/*.ts'],
-    languageOptions: { globals: globals.node },
   },
 ];

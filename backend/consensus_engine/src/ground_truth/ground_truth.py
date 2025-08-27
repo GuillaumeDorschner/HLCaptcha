@@ -1,7 +1,9 @@
-from abc import ABC, abstractmethod
-import pandas as pd
 import json
+from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Type
+
+import pandas as pd
+
 if TYPE_CHECKING:
     from utils.Logger import Logger
 t_logger = Type["Logger"]

@@ -1,6 +1,7 @@
 import logging
 import os
 
+
 class Logger:
     def __init__(self, log_file="ground_truth.log"):
         self.logger = logging.getLogger("GroundTruthLogger")
