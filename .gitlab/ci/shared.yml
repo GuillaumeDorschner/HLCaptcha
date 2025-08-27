@@ -1,72 +1,59 @@
-name: SHARED CI & CD
+.only_shared_changes:
+  rules:
+    - changes:
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - package.json
+        - .gitlab-ci.yml
+        - gitlab/ci/shared.yml
+        - shared/**
+    - when: never
 
-on:
-  push:
+.pnpm_setup:
+  image: node:${NODE_VERSION}
+  variables:
+    PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
+    PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+  cache:
+    key: 'pnpm-${CI_COMMIT_REF_SLUG}'
     paths:
-      - 'shared/**'
-      - '.github/workflows/shared.yml'
+      - .pnpm-store/
+      - .pnpm/
+  before_script:
+    - set -euo pipefail
+    - export PATH="$PNPM_HOME:$PATH"
+    - npm i -g pnpm@10
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - pnpm install --frozen-lockfile
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+shared:lint:
+  stage: verify
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  script:
+    - 'pnpm --filter=captcha run lint'
 
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
+shared:test:
+  stage: test
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  needs: ['shared:lint']
+  script:
+    - 'pnpm --filter=shared run test'
 
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run tests
-        run: pnpm --filter=shared run test
-
-      - name: Run linting
-        run: echo \"lint a faire\" && exit 0 # TODO: a faire
-
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        name: Install pnpm
-        with:
-          version: 10
-          run_install: false
-
-      - name: Read .nvmrc
-        id: nvm
-        run: |
-          echo "NVMRC=$(cat .nvmrc)" >> $GITHUB_OUTPUT
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ steps.nvm.outputs.NVMRC }}
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run build
-        run: pnpm --filter=shared run build
-
-        # TODO: make the captcha and all services recompli and push
+shared:build:
+  stage: build
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  needs: ['shared:test']
+  script:
+    - 'pnpm --filter=shared run build'
+  artifacts:
+    name: 'shared-dist-$CI_COMMIT_SHORT_SHA'
+    expire_in: 1 week
+    paths:
+      - shared/dist/

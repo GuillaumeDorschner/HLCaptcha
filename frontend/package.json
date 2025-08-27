@@ -12,7 +12,8 @@
     "dev": "next dev -H 0.0.0.0 -p ${FRONT_PORT}",
     "build": "echo \"build a faire\" && exit 0",
     "test": "echo \"test a faire\" && exit 0",
-    "lint": "echo \"lint a faire\" && exit 0"
+    "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "1.1.13",
