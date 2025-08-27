@@ -13,7 +13,6 @@ consensus_lint:
   stage: verify
   extends:
     - .only_consensus_changes
-    - .python_setup
   script:
     - 'echo "TODO: lint"' # string inside an array
 
@@ -21,7 +20,6 @@ consensus_test:
   stage: test
   extends:
     - .only_consensus_changes
-    - .python_setup
   needs: ['consensus_lint']
   script:
     - pytest -q
@@ -30,7 +28,6 @@ consensus_build:
   stage: build
   extends:
     - .only_consensus_changes
-    - .python_setup
   needs: ['consensus_test']
   script:
     - pip wheel . -w dist
