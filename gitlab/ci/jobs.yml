@@ -30,7 +30,7 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-jobs_lint:
+jobs:lint:
   stage: verify
   extends:
     - .only_jobs_changes
@@ -38,21 +38,21 @@ jobs_lint:
   script:
     - echo "TODO: lint"
 
-jobs_test:
+jobs:test:
   stage: test
   extends:
     - .only_jobs_changes
     - .pnpm_setup
-  needs: ['jobs_lint']
+  needs: ['jobs:lint']
   script:
     - pnpm --filter=jobs run test
 
-jobs_build:
+jobs:build:
   stage: build
   extends:
     - .only_jobs_changes
     - .pnpm_setup
-  needs: ['jobs_test']
+  needs: ['jobs:test']
   script:
     - pnpm --filter=jobs run build
   artifacts:
@@ -62,7 +62,7 @@ jobs_build:
       - backend/jobs/dist/
 # TODO: test publishing the Docker image
 
-# jobs_docker:publish:
+# jobs:docker:publish:
 #   stage: docker
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
@@ -80,7 +80,7 @@ jobs_build:
 #         - gitlab/ci/jobs.yml
 #         - jobs.Dockerfile
 #         - backend/jobs/**
-#   needs: ['jobs_build']
+#   needs: ['jobs:build']
 #   script:
 #     - set -euo pipefail
 #     - |

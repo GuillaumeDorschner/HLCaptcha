@@ -9,17 +9,33 @@
         - backend/consensus_engine/**
     - when: never
 
+.python_setup:
+  image: python:${PYTHON_VERSION}
+  cache:
+    key: 'pip-${CI_COMMIT_REF_SLUG}'
+    paths:
+      - .cache/pip
+  before_script:
+    - set -euo pipefail
+    - python -V
+    - python -m pip install --upgrade pip
+    - pip config set global.cache-dir "$CI_PROJECT_DIR/.cache/pip"
+    - cd backend/consensus_engine
+    - pip install -r requirements.txt
+
 consensus_lint:
   stage: verify
   extends:
     - .only_consensus_changes
+    - .python_setup
   script:
-    - 'echo "TODO: lint"' # string inside an array
+    - echo "TODO: lint"
 
 consensus_test:
   stage: test
   extends:
     - .only_consensus_changes
+    - .python_setup
   needs: ['consensus_lint']
   script:
     - pytest -q
@@ -28,6 +44,7 @@ consensus_build:
   stage: build
   extends:
     - .only_consensus_changes
+    - .python_setup
   needs: ['consensus_test']
   script:
     - pip wheel . -w dist
@@ -37,7 +54,7 @@ consensus_build:
     paths:
       - backend/consensus_engine/dist/
 # TODO: test publishing the Docker image
-# consensus_docker:publish:
+# consensus:docker:publish:
 #   stage: docker
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
@@ -52,7 +69,7 @@ consensus_build:
 #         - gitlab/ci/consensus_engine.yml
 #         - consensus_engine.Dockerfile
 #         - backend/consensus_engine/**
-#   needs: ['consensus_build']
+#   needs: ['consensus:build']
 #   script:
 #     - set -euo pipefail
 #     - |
