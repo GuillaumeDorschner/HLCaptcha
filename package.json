@@ -25,9 +25,11 @@
     "update": "pnpm up -r",
     "clean": "pnpm -r exec rm -rf dist",
     "rebuild": "pnpm run clean && pnpm run build",
-    "test": "pnpm -r run test",
-    "lint": "pnpm -r run lint",
-    "format": "pnpm -r exec prettier --write ."
+    "test": "pnpm -r --if-present --parallel --stream run test",
+    "format:check": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "lint": "pnpm -r --if-present --parallel --stream run lint",
+    "lint:all": "pnpm run lint"
   },
   "keywords": [],
   "dependencies": {},
