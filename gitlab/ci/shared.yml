@@ -12,7 +12,7 @@
     - when: never
 
 .pnpm_setup:
-  image: node:lts
+  image: node:${NODE_VERSION}
   variables:
     PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
     PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
