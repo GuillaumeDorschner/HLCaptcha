@@ -29,7 +29,7 @@ consensus_lint:
     - .only_consensus_changes
     - .python_setup
   script:
-    - echo "TODO: lint"
+    - 'echo "TODO: lint"'
 
 consensus_test:
   stage: test
@@ -38,7 +38,7 @@ consensus_test:
     - .python_setup
   needs: ['consensus_lint']
   script:
-    - pytest -q
+    - 'pytest -q'
 
 consensus_build:
   stage: build
@@ -47,7 +47,7 @@ consensus_build:
     - .python_setup
   needs: ['consensus_test']
   script:
-    - pip wheel . -w dist
+    - 'pip wheel . -w dist'
   artifacts:
     name: 'consensus-build-$CI_COMMIT_SHORT_SHA'
     expire_in: 1 week
