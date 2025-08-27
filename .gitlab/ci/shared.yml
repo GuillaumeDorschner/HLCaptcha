@@ -1,5 +1,3 @@
-# gitlab/ci/shared.yml
-
 .only_shared_changes:
   rules:
     - changes:

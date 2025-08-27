@@ -1,5 +1,3 @@
-# gitlab/ci/jobs.yml
-
 .only_jobs_changes:
   rules:
     - changes:
