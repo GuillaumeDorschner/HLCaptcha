@@ -1,18 +1,18 @@
-import { Redis } from 'ioredis';
+import type { Redis } from 'ioredis';
 
-async function resetDatabase(redisClient: Redis) {
-  try {
-    await redisClient.flushall(); // delete all 💣
-    console.log(`Database dropped.`);
-  } catch (error) {
-    throw error;
-  }
+async function resetDatabase(redisClient: Redis): Promise<'OK'> {
+  // Use ASYNC to avoid blocking Redis on large datasets.
+  const res = await redisClient.flushall('ASYNC');
+  return res as 'OK';
 }
 
 export async function run(redisClient: Redis): Promise<void> {
   try {
     await resetDatabase(redisClient);
   } catch (error) {
-    throw new Error('in delete Redis: ' + error);
+    // keep a catch here to add context; not "useless" because we enrich the error
+    const enrichedError = new Error('delete Redis failed');
+    (enrichedError as any).cause = error;
+    throw enrichedError;
   }
 }

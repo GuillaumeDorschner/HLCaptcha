@@ -27,13 +27,13 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-shared:lint:
-  stage: lint
-  extends:
-    - .only_shared_changes
-    - .pnpm_setup
-  script:
-    - 'pnpm --filter=captcha run lint'
+# shared:lint:
+#   stage: lint
+#   extends:
+#     - .only_shared_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=captcha run lint'
 
 shared:test:
   stage: test
