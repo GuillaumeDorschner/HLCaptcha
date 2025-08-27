@@ -1,5 +1,3 @@
-# gitlab/ci/consensus_engine.yml
-
 .only_consensus_changes:
   rules:
     - changes:
