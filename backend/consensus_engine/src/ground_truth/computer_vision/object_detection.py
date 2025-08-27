@@ -1,6 +1,8 @@
+from __future__ import annotations
+
 import json
 from datetime import datetime
-from typing import TYPE_CHECKING, Type
+from typing import TYPE_CHECKING  # <- keep only this from typing
 
 import numpy as np
 import pandas as pd
@@ -9,16 +11,15 @@ from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import cdist
 from sklearn.cluster import DBSCAN
 
-from utils.Logger import Logger
-
 from .computer_vision import ComputerVision
 
 if TYPE_CHECKING:
-    from utils.Logger import Logger
-t_logger = type["Logger"]
+    from utils.Logger import Logger  # type-only import
+
 
 class ObjectDetection(ComputerVision):
-    def __init__(self, logger: t_logger):
+    def __init__(self, logger: Logger):
+
         """
         Initialize the ObjectDetection class. Inherits from ComputerVision.
         You shouldn't use the constructor directly, but rather call the compute_gt() and verify_annotations() methods.
@@ -315,7 +316,7 @@ class ObjectDetection(ComputerVision):
             # pairing
             gt_indices, user_indices = linear_sum_assignment(dist_matrix)
 
-            for gt_idx, user_idx in zip(gt_indices, user_indices):
+            for gt_idx, user_idx in zip(gt_indices, user_indices, strict=True):
                 gt_box = gt_df.iloc[gt_idx]
                 user_box = user_df.iloc[user_idx]
 
@@ -453,7 +454,7 @@ class ObjectDetection(ComputerVision):
                 "project": str(self.projectID)
             }
 
-            for id, box in df.groupby("cluster"):
+            for _cluster_id, box in df.groupby("cluster"):
                 gt_box = box.iloc[0]
 
                 annotation = {
