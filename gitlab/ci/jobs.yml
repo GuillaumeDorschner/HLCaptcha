@@ -29,12 +29,12 @@
     - pnpm install --frozen-lockfile
 
 jobs:lint:
-  stage: verify
+  stage: lint
   extends:
     - .only_jobs_changes
     - .pnpm_setup
   script:
-    - 'echo "TODO: lint"' # TODO: implement linting
+    - 'pnpm --filter=jobs run lint'
 
 jobs:test:
   stage: test
@@ -43,7 +43,7 @@ jobs:test:
     - .pnpm_setup
   needs: ['jobs:lint']
   script:
-    - 'pnpm --filter=captcha run lint'
+    - 'pnpm --filter=captcha run test'
 
 jobs:build:
   stage: build
@@ -61,7 +61,7 @@ jobs:build:
 # TODO: test publishing the Docker image
 
 # jobs:docker:publish:
-#   stage: docker
+#   stage: publish
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
 #   variables:

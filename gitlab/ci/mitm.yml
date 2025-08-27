@@ -29,7 +29,7 @@
     - pnpm install --frozen-lockfile
 
 mitm:lint:
-  stage: verify
+  stage: lint
   extends:
     - .only_shared_changes
     - .pnpm_setup
@@ -61,7 +61,7 @@ mitm:build:
 # TODO: test publishing the Docker image
 
 # mitm:docker:publish:
-#   stage: docker
+#   stage: publish
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
 #   variables:

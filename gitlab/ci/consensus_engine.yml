@@ -21,8 +21,8 @@
     - cd backend/consensus_engine
     - pip install -r requirements.txt
 
-consensus_lint:
-  stage: verify
+consensus:lint:
+  stage: lint
   extends:
     - .only_consensus_changes
     - .python_setup
@@ -30,21 +30,21 @@ consensus_lint:
     - 'pip install ruff'
     - 'ruff check --fix .'
 
-consensus_test:
+consensus:test:
   stage: test
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus_lint']
+  needs: ['consensus:lint']
   script:
     - 'pytest -q'
 
-consensus_build:
+consensus:build:
   stage: build
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus_test']
+  needs: ['consensus:test']
   script:
     - 'pip wheel . -w dist'
   artifacts:
@@ -54,7 +54,7 @@ consensus_build:
       - backend/consensus_engine/dist/
 # TODO: test publishing the Docker image
 # consensus:docker:publish:
-#   stage: docker
+#   stage: publish
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
 #   variables:

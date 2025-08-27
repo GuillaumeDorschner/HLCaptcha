@@ -28,7 +28,7 @@
     - pnpm install --frozen-lockfile
 
 shared:lint:
-  stage: verify
+  stage: lint
   extends:
     - .only_shared_changes
     - .pnpm_setup
