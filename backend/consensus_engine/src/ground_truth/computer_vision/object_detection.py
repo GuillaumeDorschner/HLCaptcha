@@ -15,7 +15,7 @@ from .computer_vision import ComputerVision
 
 if TYPE_CHECKING:
     from utils.Logger import Logger
-t_logger = Type["Logger"]
+t_logger = type["Logger"]
 
 class ObjectDetection(ComputerVision):
     def __init__(self, logger: t_logger):
@@ -260,7 +260,7 @@ class ObjectDetection(ComputerVision):
             df = df.reset_index(drop=True)  # Reset index to ensure consistent indexing
             iou_values = np.zeros(len(df))
 
-            for cluster_id, cluster_df in df.groupby("cluster"):
+            for _cluster_id, cluster_df in df.groupby("cluster"):
                 cluster_indices = cluster_df.index.tolist()
 
                 for i, idx in enumerate(cluster_indices):
