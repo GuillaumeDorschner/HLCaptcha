@@ -36,7 +36,7 @@ frontend:lint:
     - .only_frontend_changes
     - .pnpm_setup
   script:
-    - 'echo "TODO: lint"' # TODO: implement linting
+    - 'pnpm --filter=captcha run lint'
 
 frontend:test:
   stage: test

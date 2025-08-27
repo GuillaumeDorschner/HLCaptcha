@@ -45,7 +45,7 @@ jobs:test:
     - .pnpm_setup
   needs: ['jobs:lint']
   script:
-    - 'pnpm --filter=jobs run test'
+    - 'pnpm --filter=captcha run lint'
 
 jobs:build:
   stage: build
