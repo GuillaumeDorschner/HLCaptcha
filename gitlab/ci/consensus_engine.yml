@@ -23,7 +23,7 @@
     - cd backend/consensus_engine
     - pip install -r requirements.txt
 
-consensus:lint:
+consensus_lint:
   stage: verify
   extends:
     - .only_consensus_changes
@@ -31,57 +31,56 @@ consensus:lint:
   script:
     - echo "TODO: lint"
 
-consensus:test:
+consensus_test:
   stage: test
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus:lint']
+  needs: ['consensus_lint']
   script:
     - pytest -q
 
-consensus:build:
+consensus_build:
   stage: build
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus:test']
+  needs: ['consensus_test']
   script:
-    # build a wheel / installable pkg if needed; keep simple for now
-    - pip install --no-deps .
+    - pip wheel . -w dist
   artifacts:
     name: 'consensus-build-$CI_COMMIT_SHORT_SHA'
     expire_in: 1 week
     paths:
-      - backend/consensus_engine/
-
-consensus:docker:publish:
-  stage: docker
-  image: docker:24.0.9
-  services: ['docker:24.0.9-dind']
-  variables:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: '/certs'
-    IMAGE_NAME: 'consensus_engine'
-  rules:
-    - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
-      changes:
-        - .gitlab-ci.yml
-        - gitlab/ci/consensus_engine.yml
-        - consensus_engine.Dockerfile
-        - backend/consensus_engine/**
-  needs: ['consensus:build']
-  script:
-    - set -euo pipefail
-    - |
-      if [ -n "${HARBOR_CA_CERT:-}" ]; then
-        mkdir -p "/etc/docker/certs.d/$HARBOR_REGISTRY"
-        printf "%s" "$HARBOR_CA_CERT" > "/etc/docker/certs.d/$HARBOR_REGISTRY/ca.crt"
-      fi
-    - echo "$HARBOR_ROBOT_TOKEN" | docker login "$HARBOR_REGISTRY" -u "$HARBOR_ROBOT_USERNAME" --password-stdin
-    - export IMG="$HARBOR_REGISTRY/$IMAGE_NAMESPACE/$IMAGE_NAME"
-    - export TAG_SHA="$CI_COMMIT_SHORT_SHA" TAG_BRANCH="$CI_COMMIT_REF_SLUG"
-    - docker build -f consensus_engine.Dockerfile -t "$IMG:$TAG_SHA" -t "$IMG:$TAG_BRANCH" -t "$IMG:latest" .
-    - docker push "$IMG:$TAG_SHA"
-    - docker push "$IMG:$TAG_BRANCH"
-    - docker push "$IMG:latest"
+      - backend/consensus_engine/dist/
+# TODO: test publishing the Docker image
+# consensus:docker:publish:
+#   stage: docker
+#   image: docker:24.0.9
+#   services: ['docker:24.0.9-dind']
+#   variables:
+#     DOCKER_DRIVER: overlay2
+#     DOCKER_TLS_CERTDIR: '/certs'
+#     IMAGE_NAME: 'consensus_engine'
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
+#       changes:
+#         - .gitlab-ci.yml
+#         - gitlab/ci/consensus_engine.yml
+#         - consensus_engine.Dockerfile
+#         - backend/consensus_engine/**
+#   needs: ['consensus:build']
+#   script:
+#     - set -euo pipefail
+#     - |
+#       if [ -n "${HARBOR_CA_CERT:-}" ]; then
+#         mkdir -p "/etc/docker/certs.d/$HARBOR_REGISTRY"
+#         printf "%s" "$HARBOR_CA_CERT" > "/etc/docker/certs.d/$HARBOR_REGISTRY/ca.crt"
+#       fi
+#     - echo "$HARBOR_ROBOT_TOKEN" | docker login "$HARBOR_REGISTRY" -u "$HARBOR_ROBOT_USERNAME" --password-stdin
+#     - export IMG="$HARBOR_REGISTRY/$IMAGE_NAMESPACE/$IMAGE_NAME"
+#     - export TAG_SHA="$CI_COMMIT_SHORT_SHA" TAG_BRANCH="$CI_COMMIT_REF_SLUG"
+#     - docker build -f consensus_engine.Dockerfile -t "$IMG:$TAG_SHA" -t "$IMG:$TAG_BRANCH" -t "$IMG:latest" .
+#     - docker push "$IMG:$TAG_SHA"
+#     - docker push "$IMG:$TAG_BRANCH"
+#     - docker push "$IMG:latest"

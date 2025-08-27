@@ -62,28 +62,29 @@ frontend:build:
       - frontend/.next/
       - frontend/dist/
       - frontend/out/
+# TODO: test publishing the Docker image
 
-frontend:docker:publish:
-  stage: docker
-  image: docker:24.0.9
-  services: ['docker:24.0.9-dind']
-  variables:
-    DOCKER_DRIVER: overlay2
-    DOCKER_TLS_CERTDIR: '/certs'
-    IMAGE_NAME: 'frontend'
-  rules:
-    - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
-      changes:
-        - pnpm-lock.yaml
-        - pnpm-workspace.yaml
-        - package.json
-        - .gitlab-ci.yml
-        - gitlab/ci/frontend.yml
-        - front.Dockerfile
-        - frontend/**
-  needs: ['frontend:build']
-  script:
-    - set -euo pipefail
-    # Optional custom CA for Harbor
-    - |
-      if [ -n]()
+# frontend:docker:publish:
+#   stage: docker
+#   image: docker:24.0.9
+#   services: ['docker:24.0.9-dind']
+#   variables:
+#     DOCKER_DRIVER: overlay2
+#     DOCKER_TLS_CERTDIR: '/certs'
+#     IMAGE_NAME: 'frontend'
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
+#       changes:
+#         - pnpm-lock.yaml
+#         - pnpm-workspace.yaml
+#         - package.json
+#         - .gitlab-ci.yml
+#         - gitlab/ci/frontend.yml
+#         - front.Dockerfile
+#         - frontend/**
+#   needs: ['frontend:build']
+#   script:
+#     - set -euo pipefail
+#     # Optional custom CA for Harbor
+#     - |
+#       if [ -n]()

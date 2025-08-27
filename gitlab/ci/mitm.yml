@@ -61,3 +61,29 @@ mitm:build:
     expire_in: 1 week
     paths:
       - shared/dist/
+# TODO: test publishing the Docker image
+
+# mitm:docker:publish:
+#   stage: docker
+#   image: docker:24.0.9
+#   services: ['docker:24.0.9-dind']
+#   variables:
+#     DOCKER_DRIVER: overlay2
+#     DOCKER_TLS_CERTDIR: '/certs'
+#     IMAGE_NAME: 'mitm'
+#   rules:
+#     - if: '$CI_COMMIT_BRANCH =~ /^(main|dev)$/'
+#       changes:
+#         - pnpm-lock.yaml
+#         - pnpm-workspace.yaml
+#         - package.json
+#         - .gitlab-ci.yml
+#         - gitlab/ci/mitm.yml
+#         - mitm_server.Dockerfile
+#         - backend/mitm_server/**
+#   needs: ['mitm:build']
+#   script:
+#     - set -euo pipefail
+#     # Optional custom CA for Harbor
+#     - |
+#       if [ -n]()
