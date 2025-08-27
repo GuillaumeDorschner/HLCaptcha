@@ -1,16 +1,18 @@
-from .computer_vision import ComputerVision
-from utils.Logger import Logger
-
-from datetime import datetime
-import pandas as pd
 import json
-from scipy.spatial.distance import cdist
-from scipy.optimize import linear_sum_assignment
+from datetime import datetime
+from typing import TYPE_CHECKING, Type
+
 import numpy as np
+import pandas as pd
 from scipy import stats
+from scipy.optimize import linear_sum_assignment
+from scipy.spatial.distance import cdist
 from sklearn.cluster import DBSCAN
 
-from typing import TYPE_CHECKING, Type
+from utils.Logger import Logger
+
+from .computer_vision import ComputerVision
+
 if TYPE_CHECKING:
     from utils.Logger import Logger
 t_logger = Type["Logger"]

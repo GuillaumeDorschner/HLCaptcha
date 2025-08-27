@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-import os
-import sys
 import http.client
 import json
+import os
+import sys
+
 
 def main():
     port = os.getenv('CONSENSUS_ENGINE_PORT')

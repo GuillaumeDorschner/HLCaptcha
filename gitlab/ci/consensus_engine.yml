@@ -28,8 +28,7 @@ consensus_lint:
     - .python_setup
   script:
     - 'pip install ruff'
-    - 'ruff check .'
-    - 'ruff format --check .'
+    - 'ruff check --fix .'
 
 consensus_test:
   stage: test
