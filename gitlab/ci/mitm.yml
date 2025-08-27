@@ -30,7 +30,7 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-shared:lint:
+mitm:lint:
   stage: verify
   extends:
     - .only_shared_changes
@@ -38,21 +38,21 @@ shared:lint:
   script:
     - 'echo "TODO: lint"'
 
-shared:test:
+mitm:test:
   stage: test
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['shared:lint']
+  needs: ['mitm:lint']
   script:
     - 'pnpm --filter=mitm_server run test'
 
-shared:build:
+mitm:build:
   stage: build
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['shared:test']
+  needs: ['mitm:test']
   script:
     - 'pnpm --filter=shared run build'
   artifacts:
@@ -60,4 +60,3 @@ shared:build:
     expire_in: 1 week
     paths:
       - shared/dist/
-# hey
