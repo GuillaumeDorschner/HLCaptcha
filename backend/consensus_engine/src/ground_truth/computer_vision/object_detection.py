@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import datetime
-from typing import TYPE_CHECKING  # <- keep only this from typing
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
