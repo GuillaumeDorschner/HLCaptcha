@@ -31,7 +31,7 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-mitm:lint:
+mitm_lint:
   stage: verify
   extends:
     - .only_shared_changes
@@ -39,21 +39,21 @@ mitm:lint:
   script:
     - 'echo "TODO: lint"'
 
-mitm:test:
+mitm_test:
   stage: test
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['mitm:lint']
+  needs: ['mitm_lint']
   script:
     - 'pnpm --filter=mitm_server run test'
 
-mitm:build:
+mitm_build:
   stage: build
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['mitm:test']
+  needs: ['mitm_test']
   script:
     - 'pnpm --filter=shared run build'
   artifacts:
@@ -63,7 +63,7 @@ mitm:build:
       - shared/dist/
 # TODO: test publishing the Docker image
 
-# mitm:docker:publish:
+# mitm_docker:publish:
 #   stage: docker
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
@@ -81,7 +81,7 @@ mitm:build:
 #         - gitlab/ci/mitm.yml
 #         - mitm_server.Dockerfile
 #         - backend/mitm_server/**
-#   needs: ['mitm:build']
+#   needs: ['mitm_build']
 #   script:
 #     - set -euo pipefail
 #     # Optional custom CA for Harbor

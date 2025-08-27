@@ -30,7 +30,7 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-frontend:lint:
+frontend_lint:
   stage: verify
   extends:
     - .only_frontend_changes
@@ -38,21 +38,21 @@ frontend:lint:
   script:
     - echo "TODO: lint"
 
-frontend:test:
+frontend_test:
   stage: test
   extends:
     - .only_frontend_changes
     - .pnpm_setup
-  needs: ['frontend:lint']
+  needs: ['frontend_lint']
   script:
     - pnpm --filter=captcha run test
 
-frontend:build:
+frontend_build:
   stage: build
   extends:
     - .only_frontend_changes
     - .pnpm_setup
-  needs: ['frontend:test']
+  needs: ['frontend_test']
   script:
     - pnpm --filter=captcha run build
   artifacts:
@@ -64,7 +64,7 @@ frontend:build:
       - frontend/out/
 # TODO: test publishing the Docker image
 
-# frontend:docker:publish:
+# frontend_docker:publish:
 #   stage: docker
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
@@ -82,7 +82,7 @@ frontend:build:
 #         - gitlab/ci/frontend.yml
 #         - front.Dockerfile
 #         - frontend/**
-#   needs: ['frontend:build']
+#   needs: ['frontend_build']
 #   script:
 #     - set -euo pipefail
 #     # Optional custom CA for Harbor

@@ -54,7 +54,7 @@ consensus_build:
     paths:
       - backend/consensus_engine/dist/
 # TODO: test publishing the Docker image
-# consensus:docker:publish:
+# consensus_docker:publish:
 #   stage: docker
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
@@ -69,7 +69,7 @@ consensus_build:
 #         - gitlab/ci/consensus_engine.yml
 #         - consensus_engine.Dockerfile
 #         - backend/consensus_engine/**
-#   needs: ['consensus:build']
+#   needs: ['consensus_build']
 #   script:
 #     - set -euo pipefail
 #     - |

@@ -30,7 +30,7 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-shared:lint:
+shared_lint:
   stage: verify
   extends:
     - .only_shared_changes
@@ -38,21 +38,21 @@ shared:lint:
   script:
     - 'echo "TODO: lint"'
 
-shared:test:
+shared_test:
   stage: test
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['shared:lint']
+  needs: ['shared_lint']
   script:
     - 'pnpm --filter=shared run test'
 
-shared:build:
+shared_build:
   stage: build
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['shared:test']
+  needs: ['shared_test']
   script:
     - 'pnpm --filter=shared run build'
   artifacts:
