@@ -29,7 +29,7 @@ consensus_lint:
     - .only_consensus_changes
     - .python_setup
   script:
-    - 'echo "TODO: lint"'
+    - 'echo "TODO: lint"' # string inside an array
 
 consensus_test:
   stage: test
