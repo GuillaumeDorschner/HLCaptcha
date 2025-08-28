@@ -35,7 +35,7 @@ In this video, you can see the CAPTCHA tool in action. The video shows two scena
 
 For more information, see the activity diagram [here](./docs/Technical%20Design%20System.md#Annotation-Activity-Diagram).
 
-![HLCaptcha demo](./docs/hlcaptcha-demo.mp4){width=720}
+![HLCaptcha demo](./docs/hlcaptcha-demo.mp4)
 
 ## Key Features
 
