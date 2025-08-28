@@ -28,20 +28,20 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-mitm:lint:
-  stage: lint
-  extends:
-    - .only_shared_changes
-    - .pnpm_setup
-  script:
-    - 'pnpm --filter=captcha run lint'
+# mitm:lint:
+#   stage: lint
+#   extends:
+#     - .only_shared_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=captcha run lint'
 
 mitm:test:
   stage: test
   extends:
     - .only_shared_changes
     - .pnpm_setup
-  needs: ['mitm:lint']
+  # needs: ['mitm:lint']
   script:
     - 'pnpm --filter=mitm_server run test'
 

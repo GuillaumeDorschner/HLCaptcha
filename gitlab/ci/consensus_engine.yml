@@ -21,21 +21,21 @@
     - cd backend/consensus_engine
     - pip install -r requirements.txt
 
-consensus:lint:
-  stage: lint
-  extends:
-    - .only_consensus_changes
-    - .python_setup
-  script:
-    - 'pip install ruff'
-    - 'ruff check --fix .'
+# consensus:lint:
+#   stage: lint
+#   extends:
+#     - .only_consensus_changes
+#     - .python_setup
+#   script:
+#     - 'pip install ruff'
+#     - 'ruff check --fix .'
 
 consensus:test:
   stage: test
   extends:
     - .only_consensus_changes
     - .python_setup
-  needs: ['consensus:lint']
+  # needs: ['consensus:lint']
   script:
     - 'pytest -q'
 

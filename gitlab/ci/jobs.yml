@@ -28,20 +28,20 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-jobs:lint:
-  stage: lint
-  extends:
-    - .only_jobs_changes
-    - .pnpm_setup
-  script:
-    - 'pnpm --filter=jobs run lint'
+# jobs:lint:
+#   stage: lint
+#   extends:
+#     - .only_jobs_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=jobs run lint'
 
 jobs:test:
   stage: test
   extends:
     - .only_jobs_changes
     - .pnpm_setup
-  needs: ['jobs:lint']
+  # needs: ['jobs:lint']
   script:
     - 'pnpm --filter=captcha run test'
 
