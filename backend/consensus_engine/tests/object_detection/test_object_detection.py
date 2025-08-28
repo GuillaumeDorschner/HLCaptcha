@@ -1,5 +1,7 @@
 import pytest
+
 from src.ground_truth import ObjectDetection
+
 
 class MockLogger:
     """Mock logger to prevent real logging in tests."""

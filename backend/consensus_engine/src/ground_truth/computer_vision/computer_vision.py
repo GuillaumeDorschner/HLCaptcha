@@ -1,5 +1,6 @@
 from ..ground_truth import GroundTruth
 
+
 class ComputerVision(GroundTruth):
     """
     Base class for Vision use-cases.

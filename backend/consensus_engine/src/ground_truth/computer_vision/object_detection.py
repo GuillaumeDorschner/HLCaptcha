@@ -1,22 +1,25 @@
-from .computer_vision import ComputerVision
-from utils.Logger import Logger
+from __future__ import annotations
 
-from datetime import datetime
-import pandas as pd
 import json
-from scipy.spatial.distance import cdist
-from scipy.optimize import linear_sum_assignment
+from datetime import datetime
+from typing import TYPE_CHECKING
+
 import numpy as np
+import pandas as pd
 from scipy import stats
+from scipy.optimize import linear_sum_assignment
+from scipy.spatial.distance import cdist
 from sklearn.cluster import DBSCAN
 
-from typing import TYPE_CHECKING, Type
+from .computer_vision import ComputerVision
+
 if TYPE_CHECKING:
-    from utils.Logger import Logger
-t_logger = Type["Logger"]
+    from utils.Logger import Logger  # type-only import
+
 
 class ObjectDetection(ComputerVision):
-    def __init__(self, logger: t_logger):
+    def __init__(self, logger: Logger):
+
         """
         Initialize the ObjectDetection class. Inherits from ComputerVision.
         You shouldn't use the constructor directly, but rather call the compute_gt() and verify_annotations() methods.
@@ -258,7 +261,7 @@ class ObjectDetection(ComputerVision):
             df = df.reset_index(drop=True)  # Reset index to ensure consistent indexing
             iou_values = np.zeros(len(df))
 
-            for cluster_id, cluster_df in df.groupby("cluster"):
+            for _cluster_id, cluster_df in df.groupby("cluster"):
                 cluster_indices = cluster_df.index.tolist()
 
                 for i, idx in enumerate(cluster_indices):
@@ -313,7 +316,7 @@ class ObjectDetection(ComputerVision):
             # pairing
             gt_indices, user_indices = linear_sum_assignment(dist_matrix)
 
-            for gt_idx, user_idx in zip(gt_indices, user_indices):
+            for gt_idx, user_idx in zip(gt_indices, user_indices, strict=True):
                 gt_box = gt_df.iloc[gt_idx]
                 user_box = user_df.iloc[user_idx]
 
@@ -451,7 +454,7 @@ class ObjectDetection(ComputerVision):
                 "project": str(self.projectID)
             }
 
-            for id, box in df.groupby("cluster"):
+            for _cluster_id, box in df.groupby("cluster"):
                 gt_box = box.iloc[0]
 
                 annotation = {

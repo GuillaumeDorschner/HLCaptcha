@@ -28,22 +28,22 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-jobs:lint:
-  stage: verify
-  extends:
-    - .only_jobs_changes
-    - .pnpm_setup
-  script:
-    - 'echo "TODO: lint"' # TODO: implement linting
+# jobs:lint:
+#   stage: lint
+#   extends:
+#     - .only_jobs_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=jobs run lint'
 
 jobs:test:
   stage: test
   extends:
     - .only_jobs_changes
     - .pnpm_setup
-  needs: ['jobs:lint']
+  # needs: ['jobs:lint']
   script:
-    - 'pnpm --filter=captcha run lint'
+    - 'pnpm --filter=captcha run test'
 
 jobs:build:
   stage: build
@@ -61,7 +61,7 @@ jobs:build:
 # TODO: test publishing the Docker image
 
 # jobs:docker:publish:
-#   stage: docker
+#   stage: publish
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
 #   variables:

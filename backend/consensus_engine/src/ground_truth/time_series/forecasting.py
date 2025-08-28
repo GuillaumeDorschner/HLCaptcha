@@ -1,5 +1,7 @@
-from .time_series import TimeSeries
 import json
+
+from .time_series import TimeSeries
+
 
 class Forecasting(TimeSeries):
     def compute_gt(self, data_json: str) -> str:

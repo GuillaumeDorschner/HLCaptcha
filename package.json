@@ -6,6 +6,11 @@
     "name": "Guillaume Dorschner",
     "email": "guillaume.dorschner@gmail.com"
   },
+  "private": true,
+  "engines": {
+    "node": ">=23.11.0",
+    "pnpm": ">=10.13.1"
+  },
   "workspaces": [
     "frontend",
     "backend/mitm_server",
@@ -25,28 +30,32 @@
     "update": "pnpm up -r",
     "clean": "pnpm -r exec rm -rf dist",
     "rebuild": "pnpm run clean && pnpm run build",
-    "test": "pnpm -r run test",
-    "lint": "pnpm -r run lint",
-    "format": "pnpm -r exec prettier --write ."
+    "test": "pnpm -r --if-present --parallel --stream run test",
+    "format:check": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "lint": "pnpm -r --if-present --parallel --stream run lint",
+    "lint:all": "pnpm run lint"
   },
   "keywords": [],
-  "dependencies": {},
   "devDependencies": {
-    "@types/node": "^20.17.29",
-    "typescript": "^5.8.2",
-    "tsx": "^4.19.3",
-    "jest": "^29.7.0",
+    "@eslint/eslintrc": "^3.3.1",
+    "@eslint/js": "9.34.0",
     "@types/jest": "^29.5.14",
-    "ts-jest": "^29.3.1",
-    "eslint": "^9.23.0",
+    "@types/node": "^20.17.29",
+    "@typescript-eslint/eslint-plugin": "^8.29.0",
+    "@typescript-eslint/parser": "^8.29.0",
+    "eslint": "^9.28.0",
+    "eslint-config-next": "15.1.6",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-import": "^2.31.0",
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-prettier": "^5.2.5",
     "eslint-plugin-react": "^7.37.4",
     "eslint-plugin-react-hooks": "^5.2.0",
-    "@eslint/eslintrc": "^3.3.1",
-    "@typescript-eslint/eslint-plugin": "^8.29.0",
-    "@typescript-eslint/parser": "^8.29.0"
+    "jest": "^29.7.0",
+    "ts-jest": "^29.3.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "8.41.0"
   }
 }

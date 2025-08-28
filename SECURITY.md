@@ -8,7 +8,7 @@ Older versions may not receive patches unless explicitly stated.
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability, please report it responsibly.
-You can contact us at **[guillaume.dorschner@icloud.com](mailto:guillaume.dorschner@icloud.com)**.
+You can contact us at **[guillaume.dorschner@gmail.com](mailto:guillaume.dorschner@gmail.com)**.
 
 We will review your report as quickly as possible and get back to you by email.
 Please do not disclose the issue publicly until we have addressed it.

@@ -1,13 +1,12 @@
-from fastapi import FastAPI
-from fastapi import APIRouter
-from pydantic import BaseModel
-
-from ground_truth import ObjectDetection, Forecasting
 import json
-from utils.Logger import Logger
 import os
 import sys
 
+from fastapi import APIRouter, FastAPI
+from pydantic import BaseModel
+
+from ground_truth import Forecasting, ObjectDetection
+from utils.Logger import Logger
 
 # ------------------ INIT ------------------
 logger = Logger()

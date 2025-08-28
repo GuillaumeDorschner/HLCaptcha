@@ -21,10 +21,10 @@ variables:
 
 # Optional default stages if not set
 stages:
-  - verify
+  - lint
   - test
   - build
-  - docker
+  - publish
   - deploy
 
 workflow:

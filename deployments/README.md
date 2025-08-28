@@ -76,20 +76,23 @@ ingress:
 
 > Make sure your DNS and ingress controller are properly configured !!!!
 
-### Raw Kubernetes Manifests
-
-#### Requirements
+### Requirements
 
 - Kubernetes cluster
 - `kubectl` ≥ v1.24
 
+#### Kubernetes Manifests
+
 These are useful for Lightweight dev deployments and debugging the following commands are for deploy:
+
+<!-- TODO: create the classic manifest -->
 
 ```bash
 kubectl apply -f https://raw.githubusercontent.com/GuillaumeDorschner/captcha/refs/heads/main/deployments/deploy.yaml
 ```
 
-I didn't include the frontend in the raw manifests as it is a separate React app and should be deployed and managed by your self.
+> [!NOTE]
+> I didn't include the frontend in the raw manifests as it is a separate React app and should be deployed and managed by your self.
 
 Verify the deployment:
 
@@ -97,6 +100,17 @@ Verify the deployment:
 kubectl get all -n captcha
 kubectl get pvc -n captcha-system
 ```
+
+#### Helm deployment
+
+configure the values in `./captcha-chart/values.yaml`
+
+```bash
+helm install captcha ./captcha-chart --namespace captcha-system
+```
+
+> [!NOTE]
+> I didn't include the frontend in the raw manifests as it is a separate React app and should be deployed and managed by your self.
 
 ## Security Tips
 

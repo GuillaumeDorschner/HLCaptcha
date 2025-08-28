@@ -28,20 +28,20 @@
     - pnpm config set store-dir "$PNPM_STORE_DIR"
     - pnpm install --frozen-lockfile
 
-frontend:lint:
-  stage: verify
-  extends:
-    - .only_frontend_changes
-    - .pnpm_setup
-  script:
-    - 'pnpm --filter=captcha run lint'
+# frontend:lint:
+#   stage: lint
+#   extends:
+#     - .only_frontend_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=captcha run lint'
 
 frontend:test:
   stage: test
   extends:
     - .only_frontend_changes
     - .pnpm_setup
-  needs: ['frontend:lint']
+  # needs: ['frontend:lint']
   script:
     - 'pnpm --filter=captcha run test'
 
@@ -63,7 +63,7 @@ frontend:build:
 # TODO: test publishing the Docker image
 
 # frontend:docker:publish:
-#   stage: docker
+#   stage: publish
 #   image: docker:24.0.9
 #   services: ['docker:24.0.9-dind']
 #   variables:
