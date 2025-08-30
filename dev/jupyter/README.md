@@ -1,10 +1,12 @@
 # 📓 Jupyter Notebooks — Ground Truth & Verification
 
-These notebooks contains exploratory notebooks used for protoypoing through visual debugging and pandas-based iteration during the development of the [Captcha Consensus Engine](../../backend/consensus_engine/README.md). These notebooks were to prototype and manually validate:
+These notebooks contain exploratory work used for prototyping through visual debugging and pandas-based iteration during the development of the [Captcha Consensus Engine](../../backend/consensus_engine/README.md). They were used to prototype and manually validate:
 
 - Visual inspection of clustering, IoU thresholds, and label consensus
-- Ground Truth generation from raw annotation data
-- Annotation verification against computed ground truth
+- Ground truth generation from raw annotation data
+- Annotation verification against the computed ground truth
+
+Additional showcase examples are available in other branches. See the [street example](https://github.com/GuillaumeDorschner/HLCaptcha/blob/jupyter/car_street/dev/jupyter/groundTruth.ipynb) and the [car and dog example](https://github.com/GuillaumeDorschner/HLCaptcha/blob/jupyter/cat_dog/dev/jupyter/groundTruth.ipynb).
 
 ## Structure
 
