@@ -1,0 +1,86 @@
+import express, { Request, Response, Application } from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import bodyParser from 'body-parser';
+
+export class APIServer {
+  private app = express();
+
+  public constructor() {
+    this.setupProxy();
+    this.route();
+  }
+
+  private configureMiddleware() {
+    this.app.use(cors());
+    this.app.use(express.json());
+    this.app.use(cookieParser());
+    this.app.use(bodyParser.json());
+  }
+
+  public getApp(): Application {
+    return this.app;
+  }
+
+  private setupProxy() {
+    // TODO: the mitm will will catch data request from the nginx server and verify if the user is task on the annotation and pass the token to label studio
+    // this.app.use(
+    //   '/',
+    //   createProxyMiddleware({
+    //     target: `http://${DOMAIN}:${LABEL_PORT}`,
+    //     changeOrigin: true,
+    //     // pathFilter: ['/projects/*/*'],
+    //     on: {
+    //       proxyReq: (proxyReq, req, res) => {
+    //         if (req.method === 'POST' && (req as express.Request).body) {
+    //           console.log('POST intercepted:', req.url);
+    //           const bodyData = JSON.stringify((req as express.Request).body);
+    //           console.log('POST body:', bodyData);
+    //           proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData));
+    //           proxyReq.write(bodyData);
+    //           proxyReq.end();
+    //         }
+    //       },
+    //     },
+    //   }),
+    // );
+    // this.app.use((req, res) => {
+    //   res.status(404).send('Not found');
+    // });
+  }
+
+  public route(): void {
+    this.app.get('/', (req, res) => {
+      res.send('See the API server running on <a href="./api">/api</a>');
+    });
+    this.app.get('/api', (req, res) => {
+      res.send('nothing here for now');
+    });
+    this.app.get('/health', async (req: any, res: any) => {
+      this.healthCheck(req, res);
+    });
+    this.app.get('/api/health', async (req: any, res: any) => {
+      this.healthCheck(req, res);
+    });
+  }
+
+  private healthCheck(req: Request, res: Response): void {
+    try {
+      // TODO to the health check
+      //       // const redisHealthy = await this.redisHandler.healthCheck();
+      //       // const mongoHealthy = await this.mongoHandler.healthCheck();
+      //       // if (!redisHealthy || !mongoHealthy) {
+      //       //   return res.status(500).json({
+      //       //     status: 'unhealthy',
+      //       //     services: { redis: redisHealthy, mongo: mongoHealthy },
+      //       //   });
+      //       // }
+      res.json({ status: 'ok' });
+      console.log('API: Health check ok');
+    } catch (error: unknown) {
+      console.error('Health check error:', error);
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(500).json({ status: 'unhealthy', error: errorMessage });
+    }
+  }
+}
