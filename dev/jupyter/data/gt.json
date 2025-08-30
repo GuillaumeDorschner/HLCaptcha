@@ -1,0 +1,24 @@
+{
+  "result": [
+    {
+      "original_width": 300,
+      "original_height": 168,
+      "image_rotation": 0,
+      "value": {
+        "x": 23.145038167938935,
+        "y": 21.864776444929117,
+        "width": 54.9618320610687,
+        "height": 76.7175572519084,
+        "center": [50.62595419847329, 60.22355507088332],
+        "rotation": 0,
+        "rectanglelabels": ["Cat"]
+      },
+      "from_name": "label",
+      "to_name": "image",
+      "type": "rectanglelabels",
+      "origin": "groundtruth"
+    }
+  ],
+  "started_at": "2025-03-05T10:37:31.875790Z",
+  "project": "1"
+}

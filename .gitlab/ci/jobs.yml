@@ -1,0 +1,59 @@
+.only_shared_changes:
+  rules:
+    - changes:
+        - pnpm-lock.yaml
+        - pnpm-workspace.yaml
+        - package.json
+        - .gitlab-ci.yml
+        - .gitlab/ci/mitm.yml
+        - backend/jobs/**
+    - when: never
+
+.pnpm_setup:
+  image: node:${NODE_VERSION}
+  variables:
+    PNPM_HOME: '$CI_PROJECT_DIR/.pnpm'
+    PNPM_STORE_DIR: '$CI_PROJECT_DIR/.pnpm-store'
+    COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+  cache:
+    key: 'pnpm-${CI_COMMIT_REF_SLUG}'
+    paths:
+      - .pnpm-store/
+      - .pnpm/
+  before_script:
+    - set -euo pipefail
+    - export PATH="$PNPM_HOME:$PATH"
+    - npm i -g pnpm@10
+    - pnpm config set store-dir "$PNPM_STORE_DIR"
+    - pnpm install --frozen-lockfile
+
+# jobs:lint:
+#   stage: lint
+#   extends:
+#     - .only_shared_changes
+#     - .pnpm_setup
+#   script:
+#     - 'pnpm --filter=captcha run lint'
+
+jobs:test:
+  stage: test
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  # needs: ['jobs:lint']
+  script:
+    - 'pnpm --filter=shared run test'
+
+jobs:build:
+  stage: build
+  extends:
+    - .only_shared_changes
+    - .pnpm_setup
+  needs: ['jobs:test']
+  script:
+    - 'pnpm --filter=shared run build'
+  artifacts:
+    name: 'shared-dist-$CI_COMMIT_SHORT_SHA'
+    expire_in: 1 week
+    paths:
+      - shared/dist/

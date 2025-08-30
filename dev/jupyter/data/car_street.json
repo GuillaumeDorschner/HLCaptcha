@@ -1,0 +1,270 @@
+[
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:08.505Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.31788079470198,
+          "y": 74.40993788819875,
+          "width": 18.0463576158941,
+          "height": 12.422360248447117,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "ahRJmdxptN",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:21.234Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.31788079470199,
+          "y": 75.15527950310559,
+          "width": 18.211920529801322,
+          "height": 10.683229813664596,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "7BzsWhiD4w",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:29.167Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 76.82119205298014,
+          "y": 74.40993788819877,
+          "width": 19.039735099337747,
+          "height": 12.049689440993788,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "6dIZpeDlxN",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:37.042Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 16.225165562913908,
+          "y": 72.79503105590062,
+          "width": 21.52317880794702,
+          "height": 18.757763975155274,
+          "rotation": 0,
+          "rectanglelabels": ["Airplane"]
+        },
+        "id": "S1NOBFg3b_",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.31788079470199,
+          "y": 75.0310559006211,
+          "width": 19.205298013245034,
+          "height": 11.428571428571429,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "tGe9-qMEf0",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:43.843Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.81456953642383,
+          "y": 74.16149068322981,
+          "width": 17.715231788079468,
+          "height": 13.167701863354038,
+          "rotation": 0,
+          "rectanglelabels": ["Airplane"]
+        },
+        "id": "IoDB72u1mg",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:50.416Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 78.47682119205298,
+          "y": 75.27950310559007,
+          "width": 17.549668874172188,
+          "height": 11.677018633540373,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "Qcgy9mpD0K",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:28:58.327Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.15231788079471,
+          "y": 75.15527950310559,
+          "width": 19.70198675496689,
+          "height": 11.5527950310559,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "W2xrYXoTOY",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:29:16.587Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.15231788079471,
+          "y": 74.78260869565217,
+          "width": 20.86092715231788,
+          "height": 11.055900621118013,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "OPn8I5xEKt",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:29:26.951Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.98013245033113,
+          "y": 74.90683229813665,
+          "width": 18.37748344370861,
+          "height": 11.055900621118013,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "oCzH47eMiF",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-24T14:29:40.450Z",
+    "result": [
+      {
+        "original_width": 3000,
+        "original_height": 4000,
+        "image_rotation": 0,
+        "value": {
+          "x": 77.31788079470199,
+          "y": 74.78260869565217,
+          "width": 18.874172185430464,
+          "height": 11.428571428571429,
+          "rotation": 0,
+          "rectanglelabels": ["Car"]
+        },
+        "id": "BnLr8yXQhn",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  }
+]

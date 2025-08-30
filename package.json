@@ -1,0 +1,61 @@
+{
+  "name": "hlcaptcha",
+  "version": "0.2.0",
+  "license": "EUPL-1.2",
+  "author": {
+    "name": "Guillaume Dorschner",
+    "email": "guillaume.dorschner@gmail.com"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=23.11.0",
+    "pnpm": ">=10.13.1"
+  },
+  "workspaces": [
+    "frontend",
+    "backend/mitm_server",
+    "shared"
+  ],
+  "pnpm": {
+    "overrides": {
+      "@radix-ui/react-dialog": "1.1.13"
+    }
+  },
+  "description": "Captcha for generating crowdsourcing annotations.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "pnpm --filter front run dev",
+    "build": "pnpm -r run build",
+    "up": "pnpm up -r",
+    "update": "pnpm up -r",
+    "clean": "pnpm -r exec rm -rf dist",
+    "rebuild": "pnpm run clean && pnpm run build",
+    "test": "pnpm -r --if-present --parallel --stream run test",
+    "format:check": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "lint": "pnpm -r --if-present --parallel --stream run lint",
+    "lint:all": "pnpm run lint"
+  },
+  "keywords": [],
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@eslint/js": "9.34.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^20.17.29",
+    "@typescript-eslint/eslint-plugin": "^8.29.0",
+    "@typescript-eslint/parser": "^8.29.0",
+    "eslint": "^9.28.0",
+    "eslint-config-next": "15.1.6",
+    "eslint-config-prettier": "^10.1.1",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-prettier": "^5.2.5",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.3.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "8.41.0"
+  }
+}

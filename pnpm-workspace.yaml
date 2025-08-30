@@ -1,0 +1,8 @@
+packages:
+  - frontend
+  - backend/mitm_server
+  - backend/jobs
+  - shared
+onlyBuiltDependencies:
+  - esbuild
+  - sharp

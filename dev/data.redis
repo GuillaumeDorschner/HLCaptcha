@@ -1,0 +1,12 @@
+FLUSHALL
+
+HSET campagne:71483bc9-6a0c-4ced-9347-f81408c0f72a id 71483bc9-6a0c-4ced-9347-f81408c0f72a
+RPUSH campagne:71483bc9-6a0c-4ced-9347-f81408c0f72a:GT 98d146c7-cb18-4ba2-8f0a-1610307108ce c46e6de7-4fff-425f-abc8-acc8bf3193c3 f21e8900-d090-4aa6-abbc-fe98b00d725a
+RPUSH campagne:71483bc9-6a0c-4ced-9347-f81408c0f72a:NGT 7957f510-712a-460d-8b70-d7ca2e3b590e 5611708e-6641-42ba-a6b3-b99fb4f782d3
+
+HSET campagne:15cb2f39-03cd-4b9d-af21-3e4e67c0a2e2 id 15cb2f39-03cd-4b9d-af21-3e4e67c0a2e2
+RPUSH campagne:15cb2f39-03cd-4b9d-af21-3e4e67c0a2e2:GT 4f204f31-d511-4e68-9611-dcbe5937d2b7 c76acbb6-f433-4a4a-bd6f-3c178681904b
+RPUSH campagne:15cb2f39-03cd-4b9d-af21-3e4e67c0a2e2:NGT d990f3a8-9b08-4b14-82c9-51bfff3eda17 360e6ed1-ae6f-40b9-b4b5-2205081b5ada
+
+HSET user:9f768f0d-db5e-4532-9920-f103118e2227 id 9f768f0d-db5e-4532-9920-f103118e2227 session 47268b0e-6a1f-485f-b453-9e0e40d63ff5 campagne_en_cours 15cb2f39-03cd-4b9d-af21-3e4e67c0a2e2 score 19
+HSET user:ac905e9a-5023-4ca0-a915-6b89c429aa75 id ac905e9a-5023-4ca0-a915-6b89c429aa75 session bf87480e-a735-425f-9048-f8ce84fb6bd9 campagne_en_cours 71483bc9-6a0c-4ced-9347-f81408c0f72a score 91
