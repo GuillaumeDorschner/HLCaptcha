@@ -1,0 +1,346 @@
+[
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:07:48.572Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 27.278750401541927,
+          "y": 28.883495145631066,
+          "width": 19.421764039932754,
+          "height": 61.473962930273615,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "9qp553I1y2",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 47.93644488037949,
+          "y": 16.935989905119154,
+          "width": 28.779523077354906,
+          "height": 73.73038255736982,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "aMETqNllnN",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:07:58.801Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 25.777977725728935,
+          "y": 27.80229479258606,
+          "width": 21.452221189562096,
+          "height": 65.9532215357458,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "B4ovueWWx4",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 47.31847966092709,
+          "y": 16.318161131950575,
+          "width": 29.57404978807943,
+          "height": 75.12049729699912,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "iecNq0AOq2",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:08:17.118Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 26.219381453909225,
+          "y": 29.346866725507503,
+          "width": 20.216290750657283,
+          "height": 63.4819064430715,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "sDnajhiJpA",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.70051444147468,
+          "y": 16.627075518534863,
+          "width": 29.838892024987604,
+          "height": 75.42941168358341,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "nsgQC5VVvx",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:08:27.314Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 25.777977725728935,
+          "y": 29.96469549867608,
+          "width": 21.09909820701786,
+          "height": 62.86407766990292,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "QzF9vEEFBD",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.965356678382854,
+          "y": 18.017190258164163,
+          "width": 29.927172770623663,
+          "height": 72.64918220432482,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "T_rx-230cO",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:08:44.847Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 26.13110070827317,
+          "y": 28.883495145631066,
+          "width": 20.039729259385165,
+          "height": 62.246248896734315,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "UVoHuBc9g2",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.25911071329438,
+          "y": 16.16370393865843,
+          "width": 30.10373426189578,
+          "height": 74.19375413724623,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "JXqQOqtH39",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1234567890",
+    "started_at": "2025-06-30T11:08:53.418Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.17051236857432,
+          "y": 17.001856435643568,
+          "width": 32.30698050455201,
+          "height": 73.85519801980197,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "CRKMLdxJYF",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 23.14714695153726,
+          "y": 28.26423267326733,
+          "width": 22.590130046286358,
+          "height": 61.83477722772278,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "IKK8PCtp7b",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1238467890",
+    "started_at": "2025-06-30T11:09:07.005Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 24.97793468667255,
+          "y": 28.902627511591962,
+          "width": 21.80052956751986,
+          "height": 61.51468315301391,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "NlUazXm6e_",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.866725507502196,
+          "y": 16.69242658423493,
+          "width": 30.53839364518976,
+          "height": 73.87944358578052,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "PtA3j850vM",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  },
+  {
+    "created_username": "1234567890",
+    "started_at": "2025-06-30T11:09:15.715Z",
+    "result": [
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 46.47996620482483,
+          "y": 15.377475247524755,
+          "width": 31.254837461300315,
+          "height": 76.56250000000001,
+          "rotation": 0,
+          "rectanglelabels": ["Dog"]
+        },
+        "id": "xqimSiuDrd",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      },
+      {
+        "original_width": 630,
+        "original_height": 360,
+        "image_rotation": 0,
+        "value": {
+          "x": 23.580382322287964,
+          "y": 28.26423267326733,
+          "width": 22.404457744536064,
+          "height": 62.91769801980198,
+          "rotation": 0,
+          "rectanglelabels": ["Cat"]
+        },
+        "id": "XwNdCLXptD",
+        "from_name": "label",
+        "to_name": "image",
+        "type": "rectanglelabels",
+        "origin": "manual"
+      }
+    ],
+    "project": "1"
+  }
+]
