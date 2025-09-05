@@ -112,9 +112,8 @@ helm install captcha ./deployments/helm/captcha \
 kubectl get pods -n captcha-system
 ```
 
-:::info
-For a production deployment, you should use argoCD to follow the GitOps approach. Check the [argoCD documentation](https://argo-cd.readthedocs.io/en/stable/) for more information.
-:::
+> [!NOTE]
+> For a production deployment, you should use argoCD to follow the GitOps approach. Check the [argoCD documentation](https://argo-cd.readthedocs.io/en/stable/) for more information.
 
 ### Integraion inside you project/website
 
